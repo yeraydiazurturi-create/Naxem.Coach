@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-version" content="2026-11-15.108">
+<meta name="app-version" content="2026-11-15.109">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nexum</title>
@@ -723,7 +723,7 @@ const setsH=e=>multi(e)?`<div class="prgi prs"><b class="sh">Serie a serie</b>${
 const spT=x=>multi(x)?`<b class="sh">Serie a serie</b>${setsL(x)}`:"<small>Series distintas: escribe bloques «3x8» o «2x4 + 1x1», o una lista «8, 6, 4». Igual en kg («2x80 + 1x90» o «60, 65, 70»), % del 1RM y esfuerzo. Si faltan valores, se repite el último.</small>";
 const spH=e=>CLP()?"":`<div class="sph" data-sph>${spT(pctEff(e))}</div>`;
 document.addEventListener("input",ev=>{const t=ev.target,f=t.dataset&&t.dataset.f;if(!f||!["series","reps","load","pct","effVal"].includes(f)||CLP())return;const s=cur(),c=t.closest("[data-i]"),e=s&&c&&s.ex[+c.dataset.i],h=c&&c.querySelector("[data-sph]");if(f==="reps"&&e&&isBlk(t.value)){const n=blkX(t.value,false).length;if(n>0){e.series=String(n);const si=c.querySelector('[data-f="series"]');if(si)si.value=String(n)}}if(e&&h)h.innerHTML=spT(pctEff(Object.assign({},e,{[f]:t.value})))});
-function pctEff(e){e=norm(e);if(!pctOnE(e))return e;const r=rmRef(rmTid(e)),c=Object.assign({},e);if(r){const A=[...Array(setsOf(e).length)].map((_,k)=>{const p=pctN(setV(e.pct,k));return p?String(Math.round(r.v*p/100*2)/2):(setV(e.load,k).replace(",",".")||"-")});c.load=A.every(x=>x==="-")?"":A.every(x=>x===A[0])?A[0]:A.join(" / ");c.rm=r}return c}
+function pctEff(e){e=norm(e);if(!pctOnE(e))return e;const r=(e.pkb&&e.pkb.v>0?e.pkb:null)||rmRef(rmTid(e)),c=Object.assign({},e);if(r){const A=[...Array(setsOf(e).length)].map((_,k)=>{const p=pctN(setV(e.pct,k));return p?String(Math.round(r.v*p/100*2)/2):(setV(e.load,k).replace(",",".")||"-")});c.load=A.every(x=>x==="-")?"":A.every(x=>x===A[0])?A[0]:A.join(" / ");c.rm=r}return c}
 const exEff=(e,n)=>pctEff(n<0?e:prgAt(e,n));
 const pctOn=s=>!!s&&(s.ex||[]).some(e=>pctOnE(e)||prgPct(e));
 const loadShort=e=>{if(pctOnE(e))return lstT(e.pct)+" % 1RM"+(e.rm&&e.load?" · "+lstT(e.load)+" kg":"");return e.load?lstT(e.load)+" kg":""};
@@ -995,7 +995,7 @@ b.disabled=true;m("Guardando…");try{if(CLI()){const {data,error}=await SB.rpc(
 ["pw0","pw1","pw2"].forEach(i=>{if($(i))$(i).value=""});m("✓ Contraseña cambiada.")}catch(e){m("No se pudo cambiar: "+(e.message||e))}b.disabled=false});
 const accH=()=>(ROLE==="coach"&&!CL?coachAccH():(CLI()?avCard():"")+(CLI()?nameCard()+subCard()+wantCard()+invCardCl():"")+accH0()+pwCard())+(window.pushCard?window.pushCard():"");
 const accH0=()=>`<div class="card"><b>${esc(CL?CL.name:USER)}</b>${ROLE==="coach"&&CL?`<div class="bar" style="margin:10px 0 0"><button data-act="cDel">Eliminar este cliente</button></div>`:""}</div>${mailCard()}${payCard()}${verCard()}<div class="card"><b>Datos</b><div class="bar" style="margin:10px 0 0">${CLI()?(GATE&&GATE.suscrito?`<button data-act="stPortal">Mi suscripción</button>`:""):`<button data-act="exp">Exportar datos</button><button data-act="imp">Importar datos</button>`}${ROLE==="coach"&&CL?"":`<button data-sw="1">${ROLE==="client"?"Cambiar a modo entrenador":"Cambiar a modo atleta"}</button>`}<button data-act="logout">Salir</button></div></div>`;
-const TT={lib:["Biblioteca","del entrenador"],nut:["Nutrición","5 comidas"],nlg:["Registro","de comidas"],rev:["Revisión","semanal"],chat:["Chat","tus conversaciones"],pro:["Progreso","de cargas"],per:["Rendimiento","estimado"],acc:["Perfil","tu cuenta"],ent:["Sesiones","tus entrenos"],cal:["Calendario","tu planificación"],car:["Carga","análisis"],rec:["Hábitos","racha y diario"],cin:["Check-in","sueño y ánimo"],dia:["Diario","de hábitos"],tst:["Tests","rendimiento"],rnk:["Ranking","del equipo"],cpo:["Cuerpo","por músculos"],sal:["Salud","informes y pruebas"]};
+const TT={pks:["Método","Picos Escalonados"],lib:["Biblioteca","del entrenador"],nut:["Nutrición","5 comidas"],nlg:["Registro","de comidas"],rev:["Revisión","semanal"],chat:["Chat","tus conversaciones"],pro:["Progreso","de cargas"],per:["Rendimiento","estimado"],acc:["Perfil","tu cuenta"],ent:["Sesiones","tus entrenos"],cal:["Calendario","tu planificación"],car:["Carga","análisis"],rec:["Hábitos","racha y diario"],cin:["Check-in","sueño y ánimo"],dia:["Diario","de hábitos"],tst:["Tests","rendimiento"],rnk:["Ranking","del equipo"],cpo:["Cuerpo","por músculos"],sal:["Salud","informes y pruebas"]};
 const TABS=[["ini","Hoy"],["ent","Sesiones"],["cal","Agenda"],["car","Carga"],["rec","Diario"],["tst","Tests"]];
 const mt=(a,v,n,t,x,w)=>`<button class="mt${w?" wide":""}" data-act="${a}" data-v="${v}"><i>${/^\d+$/.test(String(n))?"":n}</i><span><b>${t}</b><small>${x}</small></span></button>`;
 function ydi(){const at=allT(),v=["Velocidad","Fuerza","Resistencia","Soporte"].map(p=>{const x=at.filter(t=>t.p===p).map(tsc).filter(y=>y!=null);return x.length?x.reduce((a,b)=>a+b)/x.length:null}).filter(y=>y!=null);return v.length?Math.round(v.reduce((a,b)=>a+b)/v.length):null}
@@ -1510,7 +1510,7 @@ var NAVOK=false;
 const SVG=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const IC={rnk:'<path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5v2a3 3 0 0 0 3 3M16 6h3v2a3 3 0 0 1-3 3"/><path d="M12 13v4M9 20h6M10 17h4"/>',home:'<path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',car:'<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',fcz:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.1-3.1a6 6 0 0 1-8.26 7.06l-7.91 7.91a1 1 0 0 1-3-3l7.91-7.91A6 6 0 0 1 17.8 3.2z"/>',acc:'<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/>',dia:'<path d="M6 3.5h11.5a1 1 0 0 1 1 1v16H7.5a2.5 2.5 0 0 1-2.5-2.5V4.5a1 1 0 0 1 1-1z"/><path d="M5 18a2.5 2.5 0 0 1 2.5-2.5h11"/>',plus:'<path d="M12 5v14M5 12h14"/>',ent:'<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',nut:'<path d="M12 7c-2-2-6-1.5-7 2s1 8 4 10c1.2.8 2.2.2 3 0 .8.2 1.8.8 3 0 3-2 5-6.5 4-10s-5-4-7-2z"/><path d="M12 7c0-2 1-3.5 3-4"/>',rec:'<path d="M3.5 4v14.5a2 2 0 0 0 2 2H20.5"/><path d="m7.5 15.5 4-4.5 3 3 5-6.5"/>',chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',tst:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',cli:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16.5 5a3.2 3.2 0 0 1 0 6M18 14.3c2 .8 3.5 2.8 3.5 5.7"/>',lib:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',cq:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',cob:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',sw:'<path d="M4 8h14l-3-3M20 16H6l3 3"/>'};
 const NAV_C=[["menu","Perfil"],["cli","Clientes"],["chat","Chat"],["lib","Biblioteca"]],NAV_CM=[["cq","Cuestionario"],["cob","Cobros"]],NAV_A=[["menu","Hoy"],["cal","Agenda"],["tst","Eval."],["rec","Monitor"]],NAV_M=[["ent","Carga","car","car"],["nut","Nutrición"],["lib","Biblioteca"],["fcz","Herramientas"],["rnk","Ranking y cuerpo","rnk","rnk"],["chat","Chat"]];
-const NAV_G={adm:"menu",menu:"menu",ini:"menu",cal:"cal",crt:"cal",ent:"car",car:"car",tst:"tst",apx:"tst",pro:"tst",per:"tst",rnk:"rnk",cpo:"rnk",rev:"rec",rec:"rec",cin:"rec",cue:"rec",sal:"rec",nlg:"nut",nut:"nut",lib:"lib",fcz:"fcz",acc:"acc",hlp:"acc",dia:"rec",chat:"chat",stz:"stz"};
+const NAV_G={adm:"menu",menu:"menu",ini:"menu",cal:"cal",crt:"cal",ent:"car",car:"car",tst:"tst",apx:"tst",pks:"tst",pro:"tst",per:"tst",rnk:"rnk",cpo:"rnk",rev:"rec",rec:"rec",cin:"rec",cue:"rec",sal:"rec",nlg:"nut",nut:"nut",lib:"lib",fcz:"fcz",acc:"acc",hlp:"acc",dia:"rec",chat:"chat",stz:"stz"};
 function render(){if(tab!=="menu")HOYT="h";spReg();try{seasonApply()}catch(e){}render0();navSync()}
 const coachName=()=>NUTRI?(NUN||""):COACH?`${COACH.nombre||""} ${COACH.apellidos||""}`.trim():"";
 const avGet=()=>ROLE==="client"?((S&&S.prof)||{}).photo||"":(lsG("nx_av_"+USER)||"");
@@ -1873,7 +1873,7 @@ else if(a==="saveCt"){const h=R().h;rtOpen("ct",{name:"",sau:h.sp_sau||"",frio:h
 else if(a==="pickMob"||a==="pickCt"){const t=a==="pickMob"?"mob":"ct",L=LIB.filter(x=>x.kind==="routine"&&x.data.rt===t);lbShow(`<div class="rcw"><button class="rcx" data-lb="close">✕ Cerrar</button><div class="lbc"><div class="rck">Rutinas de ${RTN[t].toLowerCase()}</div>${L.length?L.map(x=>`<div class="lbr"><div><b>${esc(x.name)}</b><br><small>${esc(rtSum(x.data))}</small></div><button class="on" data-rt="${t==="mob"?"useMob":"useCt"}" data-v="${x.id}">${t==="mob"?"Añadir":"Cargar"}</button></div>`).join(""):'<div class="empty" style="color:#6f685e">Aún no hay rutinas de este tipo en la biblioteca.</div>'}</div></div>`)}
 else if(a==="useMob"){const x=LIB.find(y=>y.id===v);if(x){(S.mob=S.mob||[]).push(...x.data.items.map(m=>Object.assign({},m,{id:uid()})));lbClose();save();render()}}
 else if(a==="useCt"){const x=LIB.find(y=>y.id===v);if(x){const h=R().h,d=x.data,has=["sp_sau","sp_frio","sp_turco","sp_nat","sp_natm","sp_rond","sp_ord","sp_nota"].some(k=>h[k]);if(has&&!confirm("Esto sustituye el circuito de este día. ¿Continuar?"))return;h.sp_sau=d.sau||"";h.sp_frio=d.frio||"";h.sp_turco=d.turco||"";h.sp_nat=d.nat||"";h.sp_natm=d.natm||"";h.sp_rond=d.rond||"";h.sp_ord=d.ord||"";h.sp_nota=d.nota||"";lbClose();save();render()}}});
-const APP_V="2026-11-15.108";
+const APP_V="2026-11-15.109";
 const prLaunch=()=>!(CFG&&CFG.cobro_premium===true);
 const nx66={lk:a=>typeof lgLinks==="function"?lgLinks(a):"",from:()=>{try{return"Desde "+pnE(pnTiers()[0].mensual)+"/mes + IVA · "+lgTrial()+" días de prueba gratis"}catch(e){return"Desde 17,90 €/mes + IVA · 7 días de prueba gratis"}}};
 const REFS=[["Foster C. Monitoring training in athletes with reference to overtraining syndrome. Med Sci Sports Exerc. 1998;30(7):1164-1168.",""],["Foster C, Florhaug JA, Franklin J, et al. A new approach to monitoring exercise training. J Strength Cond Res. 2001;15(1):109-115.",""],["Gabbett TJ. The training-injury prevention paradox: should athletes be training smarter and harder? Br J Sports Med. 2016;50(5):273-280.","10.1136/bjsports-2015-095788"],["Impellizzeri FM, Tenan MS, Kempton T, Novak A, Coutts AJ. Acute:chronic workload ratio: conceptual issues and fundamental pitfalls. Int J Sports Physiol Perform. 2020;15(6):907-913.","10.1123/ijspp.2019-0864"],["Saw AE, Main LC, Gastin PB. Monitoring the athlete training response: subjective self-reported measures trump commonly used objective measures: a systematic review. Br J Sports Med. 2016;50(5):281-291.","10.1136/bjsports-2015-094758"],["Hooper SL, Mackinnon LT. Monitoring overtraining in athletes: recommendations. Sports Med. 1995;20(5):321-327.",""],["Walsh NP, Halson SL, Sargent C, et al. Sleep and the athlete: narrative review and 2021 expert consensus recommendations. Br J Sports Med. 2021;55(7):356-368.","10.1136/bjsports-2020-102025"],["Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass: a systematic review and meta-analysis. J Sports Sci. 2017;35(11):1073-1082.","10.1080/02640414.2016.1210197"],["Garthe I, Raastad T, Refsnes PE, Koivisto A, Sundgot-Borgen J. Effect of two different weight-loss rates on body composition and strength and power-related performance in elite athletes. Int J Sport Nutr Exerc Metab. 2011;21(2):97-104.",""],["Bull FC, Al-Ansari SS, Biddle S, et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med. 2020;54(24):1451-1462.","10.1136/bjsports-2020-102955"],["World Health Organization. Global Physical Activity Questionnaire (GPAQ): Analysis Guide. Geneva: WHO, Surveillance and Population-Based Prevention, Department of Chronic Diseases and Health Promotion.",""],["IPAQ Research Committee. Guidelines for Data Processing and Analysis of the International Physical Activity Questionnaire (IPAQ) - Short and Long Forms. 2005.",""]];
@@ -1961,8 +1961,8 @@ return`<details class="tmd"><summary>Protocolo y base científica</summary><p><b
 function trefsH(){return`<div class="card"><b>Referencias de los tests</b><ol class="refs">${TREFS.map(r=>`<li>${esc(r[0])}${r[2]?" †":""}${r[1]?` <a href="https://doi.org/${r[1]}" target="_blank" rel="noopener">doi:${r[1]}</a>`:""}</li>`).join("")}</ol><small>† Cita escrita de memoria, sin comprobar en esta sesión: verifica el DOI antes de difundirla. Las referencias de base y élite del índice son criterios orientativos de rendimiento; no proceden de una tabla normativa publicada.</small></div>`}
 const verCard=()=>`<div class="card"><b>Versión de la web</b><br><small>Esta pantalla usa la versión <b>${APP_V}</b>.</small><p id="vermsg" class="qmsg" style="color:#1a1a1c"></p><button class="on" data-ver="1">Buscar actualización</button></div>`;
 document.addEventListener("click",async ev=>{const b=ev.target.closest("[data-ver]");if(!b)return;const m=$("vermsg");if(m)m.textContent="Comprobando…";try{const r=await fetch(location.pathname+"?v="+Date.now(),{cache:"reload"}),t=await r.text(),x=(t.match(/name="app-version" content="([^"]+)"/)||[])[1];if(!m)return;if(!x){m.textContent="No he podido leer la versión del servidor.";return}if(x!==APP_V){m.textContent="Hay una versión nueva ("+x+"). Recargando…";setTimeout(()=>location.replace(location.pathname+"?v="+x),900)}else m.textContent="Ya tienes la última versión publicada en el servidor ("+x+")."}catch(e){if(m)m.textContent="No hay conexión con el servidor."}});
-const GRP=[["Carga",["ent","car"]],["Monitor",["rec","cin","rev","sal"]],["Eval.",["tst","apx","pro","per"]],["Ranking y cuerpo",["rnk","cpo"]],["Nutrición",["nlg","nut"]],["Perfil",["acc","hlp"]]],GLB={nlg:"Registro",nut:"Plan",lib:"Biblioteca",ent:"Sesiones",cal:"Calendario",car:"Análisis",rec:"Hábitos",cin:"Check-in",fcz:"Herramientas",tst:"Tests",apx:"Hybrid test",pro:"Progreso",per:"Rendimiento",rnk:"Ranking",cpo:"Cuerpo",rev:"Revisión",ini:"Hoy",cue:"Cuestionario",sal:"Salud",acc:"Cuenta",hlp:"Ayuda"};
-function gtBar(t){const g=GRP.find(x=>x[1].includes(t));if(!g)return"";const L=g[1].filter(k=>(k!=="sal"||!NUTRI)&&(k!=="per"||!NUTRI)&&(k!=="apx"||S.hyOn||ROLE==="coach")&&(k!=="hlp"||ROLE!=="coach")&&((k!=="rnk"&&k!=="cpo"&&k!=="nlg")||typeof fnOn!=="function"||fnOn(k)));return`<div class="gtb"><div class="gtt">${g[0]}</div><div class="gtr">${L.map(k=>`<button class="gtp${k===t?" on":""}" data-act="tab" data-v="${k}">${k==="nut"&&typeof SOLO==="function"&&SOLO()?"Recetas":GLB[k]}</button>`).join("")}</div></div>`}
+const GRP=[["Carga",["ent","car"]],["Monitor",["rec","cin","rev","sal"]],["Eval.",["tst","apx","pks","pro","per"]],["Ranking y cuerpo",["rnk","cpo"]],["Nutrición",["nlg","nut"]],["Perfil",["acc","hlp"]]],GLB={nlg:"Registro",nut:"Plan",lib:"Biblioteca",ent:"Sesiones",cal:"Calendario",car:"Análisis",rec:"Hábitos",cin:"Check-in",fcz:"Herramientas",tst:"Tests",apx:"Hybrid test",pks:"Picos",pro:"Progreso",per:"Rendimiento",rnk:"Ranking",cpo:"Cuerpo",rev:"Revisión",ini:"Hoy",cue:"Cuestionario",sal:"Salud",acc:"Cuenta",hlp:"Ayuda"};
+function gtBar(t){const g=GRP.find(x=>x[1].includes(t));if(!g)return"";const L=g[1].filter(k=>(k!=="sal"||!NUTRI)&&(k!=="per"||!NUTRI)&&(k!=="apx"||S.hyOn||ROLE==="coach")&&(k!=="pks"||(typeof pkOk==="function"&&pkOk()))&&(k!=="hlp"||ROLE!=="coach")&&((k!=="rnk"&&k!=="cpo"&&k!=="nlg")||typeof fnOn!=="function"||fnOn(k)));return`<div class="gtb"><div class="gtt">${g[0]}</div><div class="gtr">${L.map(k=>`<button class="gtp${k===t?" on":""}" data-act="tab" data-v="${k}">${k==="nut"&&typeof SOLO==="function"&&SOLO()?"Recetas":GLB[k]}</button>`).join("")}</div></div>`}
 let WV=null,wvOk=false,wvBusy=false,wvErr="",wvLast=0,wvW=0;
 async function wvLoad(){if(wvBusy)return;wvBusy=true;try{if(ROLE==="client"&&CL){const r=await SB.rpc("welcome_video",{p_u:CL.usr,p_p:CL.pwd});if(r.error)throw r.error;WV=r.data||null}wvOk=true;wvErr=""}catch(e){wvErr=e.message||String(e)}wvBusy=false;render()}
 const wvCur=()=>ROLE==="coach"?((LIB.find(x=>x.kind==="welcome")||{}).data||null):WV,wvFmt=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0"),wvDate=d=>new Date(d).toLocaleDateString("es-ES");
@@ -2208,7 +2208,7 @@ $("who").innerHTML=!USER||!ready?"":(ROLE==="coach"&&CL?(NUTRI?'<button data-nu=
 if(!ready){$("app").innerHTML='<div class="empty">Cargando…</div>';return}
 if(cfgBad()){$("app").innerHTML='<div class="card"><b>Falta conectar la base de datos</b><br><small>Pega tu URL y tu clave de Supabase en SUPA_URL y SUPA_KEY, al principio del script de este archivo.</small></div>';return}
 if(NUTRI&&!CL){nutriShell();return}if(ROLE==="coach"&&USER&&COACH&&COACH.suspendido&&!ISADM){susH();return}if(ROLE==="coach"&&USER&&!ISADM&&vidNeed("coach")){vidScreen("coach");return}if(ROLE==="coach"&&USER&&CQE&&!CL&&!CS){if(!($("cqf")&&$("cqf").contains(document.activeElement)))cqeH();NAVOK=true;return}if(CS&&ROLE==="coach"){regH();return}if(ROLE==="coach"&&USER&&!NUTRI&&!CL&&COACH&&(presEdit||(!ISADM&&!COACH.presentacion))){presH();return}if(!USER){loginH();return}if(ROLE==="client"&&GATE&&!GATE.ok){payGateH();return}if(CLI()&&S&&vidNeed("client")){vidScreen("client");return}if(cqNeed()){cqGate();return}if(CLI()&&S&&!okMail((S.prof||{}).email)){mailH();return}if(CLI()&&S&&!S.wv){if(!wvOk&&!wvBusy&&!wvErr)wvLoad();if(!wvOk&&!wvErr){$("who").innerHTML="";$("app").innerHTML='<div class="empty">Cargando…</div>';return}if(WV&&WV.u){if(!$("wvv"))wvGate();return}}if(CLI()&&S){const g=gateNext();if(g){gateH(g);return}}document.body.classList.toggle("plon",!!(PW&&CLI()));if(PW&&CLI()){plRender();return}
-NAVOK=true;$("app").innerHTML=tab==="agd"&&ROLE==="coach"&&!CL?'<div class="sec" style="margin-top:4px">Agenda <span class="script">equipo y atletas</span></div>'+agendaH():tab==="cli"?cliH():m?(ROLE==="coach"&&!CL?coachHomeH():hoyT(profH())):gtBar(tab)+(TT[tab]?'<div class="sec" style="margin-top:4px">'+TT[tab][0]+' <span class="script">'+TT[tab][1]+'</span></div>':"")+({ini:iniH,ent:entH,cal:calH,car:carH,rec:recH2,cin:cinH,dia:diaH,tst:tstH2,pro:progH,per:()=>rzPage(),chat:chatH,nut:nutH,nlg:nlgH,rev:revH,acc:accH,lib:libH,cue:cueH,apx:apxH,crt:crtH,hlp:hlpH,fcz:fczH,cob:cobH,adm:adH,rnk:()=>window.rnkH(),cpo:()=>window.cpoH(),sal:()=>window.salH(),pat:()=>window.patH(),stz:()=>stzH()}[tab]||nxBad)()}
+NAVOK=true;$("app").innerHTML=tab==="agd"&&ROLE==="coach"&&!CL?'<div class="sec" style="margin-top:4px">Agenda <span class="script">equipo y atletas</span></div>'+agendaH():tab==="cli"?cliH():m?(ROLE==="coach"&&!CL?coachHomeH():hoyT(profH())):gtBar(tab)+(TT[tab]?'<div class="sec" style="margin-top:4px">'+TT[tab][0]+' <span class="script">'+TT[tab][1]+'</span></div>':"")+({ini:iniH,ent:entH,cal:calH,car:carH,rec:recH2,cin:cinH,dia:diaH,tst:tstH2,pro:progH,per:()=>rzPage(),chat:chatH,nut:nutH,nlg:nlgH,rev:revH,acc:accH,lib:libH,cue:cueH,apx:apxH,pks:pkH,crt:crtH,hlp:hlpH,fcz:fczH,cob:cobH,adm:adH,rnk:()=>window.rnkH(),cpo:()=>window.cpoH(),sal:()=>window.salH(),pat:()=>window.patH(),stz:()=>stzH()}[tab]||nxBad)()}
 
 document.addEventListener("click",ev=>{const t=ev.target.closest("[data-act]");if(!t)return;const a=t.dataset.act,v=t.dataset.v,s=cur();if(["cLogin","logout","cOpen","cNew","cList","cDel","wa","cp","cSend","cDelMsg","mic","pick","pRole","cRole","cReg","cRegBack","cReg1","cReg2","cEdit",...GA].includes(a)){(["pRole","cRole","cReg","cRegBack","cReg1","cReg2","cEdit",...GA].includes(a)?xact:cact)(a,v);return}
 if(CLP()&&!(a==="newS"&&LG.includes(et))&&!(a==="delS"&&(d=>d&&canDel(d))(S.sessions.find(x=>x.id===(t.dataset.v||S.cur))))&&["addMob","delMob","newS","delS","addEx","delEx","dup","planS","addCT","undoT","bm","imp"].includes(a))return;
@@ -3900,6 +3900,223 @@ document.addEventListener("keydown",ev=>{const t=ev.target;if((ev.key==="Enter"|
 
 /* ---- entrenos: primero el que toca (fecha más próxima); los que no tienen fecha, al final ---- */
 const ordSes=(a,b)=>{const x=a.date||"",y=b.date||"";if(!x&&!y)return 0;if(!x)return 1;if(!y)return -1;return x<y?-1:x>y?1:((a.pgh||"")<(b.pgh||"")?-1:(a.pgh||"")>(b.pgh||"")?1:0)};
+/* ===== v109 · Método Híbrido de Picos Escalonados (v1.4) · solo el entrenador Yeray Diaz Urturi =====
+   Pestaña «Picos» (Evaluación) con interruptor Activado/Desactivado por cliente (S.pkOn), como el Hybrid test.
+   Al crear el ciclo (6 semanas · 36 sesiones) se leen los tests del cliente:
+     · 1RM de banca (pb), peso muerto hex (pmh) y sentadilla (ss) → los kg salen del % del método y quedan FIJADOS con ese 1RM (e.pkb)
+     · FC máxima (Zonas de FC) y VAM del último test aeróbico → zonas Z1-Z4 en ppm (Tabla 9) y ritmos orientativos
+     · carga del test AMRAP de 60 s (opcional) → kg de las series de 60 s
+   «Recalcular» vuelve a leer los tests y actualiza solo lo que está sin hacer (entre ciclos el método recalcula con el último pico). */
+const PK_MAIL=["yeraydiazurturi@gmail.com"];
+const pkOk=()=>ROLE==="coach"&&!NUTRI&&!!USER&&PK_MAIL.indexOf(String(USER).trim().toLowerCase())>=0;
+const PK={m:"",cf:"",d:"",ok:0};
+const PKZ={Z1:[50,65],Z2:[65,78],Z3:[78,85],Z4:[85,95]},PKZI={Z1:0,Z2:1,Z3:2,Z4:3};
+const PKRM=[["pb","Press banca"],["pmh","Peso muerto hex"],["ss","Sentadilla"]];
+const PKPR=/\s?Ritmo orientativo Z\d: [^()]*\([^()]*\)\./;
+const pkR=v=>Math.round(v*2)/2,pkKg=v=>String(pkR(v)).replace(".",","),pkDm=d=>d?d.slice(8)+"/"+d.slice(5,7):"";
+const pkIs=s=>!!s&&!!(s.pkg||/^Picos S[1-6] · /.test(s.name||""));
+/* lo que el método usaría ahora mismo: tests de 1RM, FC y VAM del cliente */
+function pkBaseNow(){
+  const o={rm:{},fc:null,vam:null};
+  PKRM.forEach(a=>{const r=rmRef(a[0]);if(r&&r.v>0)o.rm[a[0]]={v:r.v,d:r.d||"",n:r.n||a[1],a:r.a?1:0}});
+  let c=null;try{c=fzCalc(fzGet())}catch(e){}
+  if(c&&c.max>=100&&c.max<=230)o.fc={max:c.max,rest:c.rest||0};
+  const h=pkVam();if(h)o.vam={v:+h.vam,d:h.d,t:h.t};
+  return o}
+function pkZt(z,B){const r=PKZ[z];let s=z;if(B&&B.fc)s+=" · "+Math.round(B.fc.max*r[0]/100)+"-"+Math.round(B.fc.max*r[1]/100)+" ppm";return s}
+/* último test aeróbico (S.aerH, el del analizador de VAM) y zonas de ritmo con los mismos cortes del analizador (% de la VAM) */
+const PKFB=[.685,.765,.845,.93,1.01];
+const pkPc=v=>{if(!(v>0))return"–";const m=60/v;let mm=Math.floor(m),ss=Math.round((m-mm)*60);if(ss===60){mm++;ss=0}return mm+":"+String(ss).padStart(2,"0")};
+function pkVam(){const L=(Array.isArray(S.aerH)?S.aerH:[]).filter(x=>x&&typeof x==="object"&&/^\d{4}-\d\d-\d\d$/.test(x.d)&&isFinite(+x.vam)&&+x.vam>0).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);return L[0]||null}
+function pkPace(z,B){
+  if(!B||!B.vam||!(B.vam.v>0))return"";const b=PKFB.map(x=>B.vam.v*x),i=PKZI[z];if(i===undefined)return"";
+  return i===0?"más lento de "+pkPc(b[0])+" /km":pkPc(b[i-1])+"–"+pkPc(b[i])+" /km"}
+function pkPaceS(z,B){const p=pkPace(z,B);return p?" Ritmo orientativo "+z+": "+p+" (según tu VAM de "+fmtKg(B.vam.v)+" km/h).":""}
+
+/* ---------- el ciclo: Tablas 1-8, 10-11, B1 y B2 del método ---------- */
+const PKB1={1:[3,80,50,30,[3,30],[3,"5"],60],2:[3,85,55,30,[4,40],[2,"5"],65],3:[3,80,55,30,[4,40],[2,"4 ligeros"],65],4:[2,75,45,20,[2,30],[3,"5"],40],5:[2,70,40,20,[2,30],[3,"5"],40],6:[2,70,40,20,null,[3,"5"],50]};
+const PKIMP={1:"Alto",2:"Máximo",3:"Alto",4:"Bajo",5:"Bajo",6:"Bajo (sin drop jumps)"};
+const PKWT={1:"Banca TAPER 1 · PM hex R",2:"Banca TAPER 2 · PM hex H/R",3:"Banca PICO · PM hex H",4:"PM hex TAPER 1 · Banca R",5:"PM hex TAPER 2 · Banca H/R",6:"PM hex PICO · Banca H"};
+const PKVB="https://youtube.com/shorts/PQAw7SCfhU4?si=V3BVIvgZpMa4Emue",PKVC="https://youtube.com/shorts/OyvQIzAyrcU?si=akUdxNpaAPXU_oZb",PKVA="https://youtube.com/shorts/jbucfFPxVmI?si=rOoETykcLgk3svo-";
+function pkGen(mon,B,A){
+  const g=uid(),dt=(w,k)=>ymd(new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+7*(w-1)+k)),RIR=v=>["RIR",v];
+  const ex=(name,series,reps,rest,o)=>{o=o||{};const f=o.eff||["RPE",""];
+    const e={id:uid(),name:name,series:String(series),reps:String(reps),rest:rest||"",effType:f[0],effVal:f[1],obs:o.obs||"",load:"",video:o.video||"",material:"",t:["","","",""]};
+    if(o.cat)e.cat=o.cat;if(o.pct)e.pct=o.pct;if(o.ss)e.ss=true;if(o.rmT)e.rmT=o.rmT;
+    if(o.pka){e.pka=o.pka;const c=+((A||{})[o.pka[0]]);if(c>0)e.load=String(pkR(c*o.pka[1]/100))}
+    return e};
+  const zx=(name,series,reps,rest,z,o)=>{o=Object.assign({},o||{});const run=!!o.run;delete o.run;o.eff=["Zona cardíaca",pkZt(z,B)];
+    const e=ex(name,series,reps,rest,o);e.pkz=z;if(run){e.pkr=1;e.obs=(e.obs+pkPaceS(z,B)).trim()}return e};
+  const ses=(w,k,name,typ,total,exs)=>({id:uid(),name:name,date:dt(w,k),total:String(total),rpe:"",done:false,type:typ,prog:true,pkg:g,pkw:w,ex:exs});
+  /* LUNES · potencia, pliometría y lanzamientos */
+  const lunes=w=>{const [n,pa,vh,pc,dj,lz,cont]=PKB1[w],des=w<=3?"3:30":"2 min";
+    const L=[
+      ex("Calentamiento · CMJ de control",3,1,"60 s",{cat:"Pliometría",eff:["RPE","7"],obs:`Calentamiento de 12 min (movilidad y activación) y 3 CMJ de control: anota el mejor. Si el CMJ cae más de un 5-8 % respecto a tu mejor marca, quita un complejo y los drop jumps. Impacto de la semana: ${PKIMP[w]} · ${cont} contactos de salto.`}),
+      ex("A · Sentadilla alta",n,3,"15 s",{cat:"Fuerza",pct:String(pa),rmT:"ss",eff:RIR("3-5"),obs:`Contraste francés: ${n} complejos A-B-C-D encadenados, 10-20 s entre ejercicios y ${w<=3?"3-4":"2"} min entre complejos. Barra sobre trapecios, misma profundidad siempre.`+(w===3?" Esta semana baja al 80 % porque el miércoles el peso muerto está en fase H.":"")}),
+      ex("B · Saltos de vallas",n,5,"15 s",{cat:"Pliometría",ss:1,obs:`Vallas de ${vh} cm. Contacto mínimo, tobillo rígido, despegue rápido.`}),
+      ex("C · Jump squat",n,5,"15 s",{cat:"Pliometría",pct:String(pc),rmT:"ss",ss:1,obs:`${pc} % del 1RM de sentadilla. Bajada breve y salto explosivo, aterrizaje amortiguado. Si la carga frena el salto, baja la carga.`}),
+      ex("D · Salto asistido con banda",n,5,des,{cat:"Pliometría",ss:1,obs:"Máxima velocidad con ayuda de la banda elástica."})];
+    if(dj)L.push(ex("Drop jumps",dj[0],5,"2 min",{cat:"Pliometría",eff:["RPE","8"],obs:`Desde cajón de ${dj[1]} cm: paso al vacío, aterriza sobre el antepié y despega al instante (contacto < 0,20-0,25 s). Entre series 2-3 min. Corta la serie si el contacto se alarga o la altura cae más de un 5-10 %.`}));
+    else L.push(ex("Pogos",2,10,"60 s",{cat:"Pliometría",eff:["RPE","6"],obs:"Semana de pico de peso muerto hex: sin drop jumps, solo pogos (contacto corto, tobillo rígido)."}));
+    L.push(ex("Pase de pecho con balón medicinal (3-4 kg)",lz[0],lz[1],"60 s",{cat:"Lanzamientos",obs:"A máxima velocidad, con transferencia directa a la banca."+(w===2||w===3?" Se reducen y van ligeros por el pico de banca del miércoles.":"")}));
+    L.push(ex("Lanzamiento rotacional con balón medicinal",lz[0],"4 por lado","60 s",{cat:"Lanzamientos",obs:"Rotación desde la cadera, no solo con los brazos."+(w===2||w===3?" Ligero esta semana.":"")}));
+    L.push(ex("Vuelta a la calma",1,"6 min","",{cat:"Soporte",obs:"Suave, respiración tranquila."}));
+    return ses(w,0,`Picos S${w} · Lun · Potencia y pliometría`,"fuerza",60,L)};
+  /* MARTES · aeróbico cíclico sin impacto */
+  const martes=w=>{const pico=w===3||w===6,mins=pico?20:30;
+    const ob="Bicicleta, remoergómetro, elíptica, SkiErg o natación continua (una sola modalidad). Ritmo conversacional, Z1-2. Nunca corriendo."+(pico?" Semana de pico: 20 min en Z1.":" Máximo 30 min.");
+    return ses(w,1,`Picos S${w} · Mar · Aeróbico sin impacto`,"ciclismo",mins,[zx("Aeróbico cíclico sin impacto",1,`${mins} min`,"",pico?"Z1":"Z2",{obs:ob})])};
+  /* MIÉRCOLES · fuerza máxima */
+  const RAMPA={series:7,reps:"5, 3, 2, 1, 1, 1, 1",pct:"50, 65, 75, 85, 97.5, 100, 102.5",eff:"-, -, -, -, 0-1, 0-1, 0-1"};
+  const PICO="PICO. Rampa de aproximación (5 reps al 50 %, 3 al 65 %, 2 al 75 %, 1 al 85 %; descanso creciente de 1 a 5 min) y hasta 3 intentos: 97,5 / 100 / 102,5 %. Solo subes al siguiente intento si el anterior salió limpio y rápido; si la técnica se rompe, vale el último intento válido. No insistir si falla.";
+  const banca=w=>{
+    if(w===1)return[ex("Press banca",4,3,"3 min",{cat:"Fuerza",pct:"85",rmT:"pb",eff:RIR("2-3"),video:PKVB,obs:"TAPER 1 · 4×3 @85 %. Subida explosiva, bajada controlada 2-3 s. Siempre con ayudante o safeties."})];
+    if(w===2)return[ex("Press banca",3,"2, 2, 1","3:30",{cat:"Fuerza",pct:"90, 90, 92.5",rmT:"pb",eff:RIR("1-2"),video:PKVB,obs:"TAPER 2 · 2×2 @90 % + 1×1 @92,5 %. Descanso 3-4 min. Subida explosiva. Con ayudante."})];
+    if(w===3)return[ex("Press banca",RAMPA.series,RAMPA.reps,"4 min",{cat:"Fuerza",pct:RAMPA.pct,rmT:"pb",eff:RIR(RAMPA.eff),video:PKVB,obs:PICO+" Banca siempre con ayudante; sin ayudante: 1 serie de 3 reps a RIR 0-1 y e1RM = peso × [1 + (reps + RIR)/30]."})];
+    if(w===4)return[ex("Press banca",2,8,"90 s",{cat:"Fuerza",pct:"65",rmT:"pb",eff:RIR("6+"),video:PKVB,obs:"R · descarga activa tras el pico: ejecución rápida, sin acercarte al fallo."}),
+      ex("Press banca · test real de 60 s",1,'60"',"",{cat:"Fuerza",eff:["RPE","9"],pka:["pb",100],obs:"Test real del AMRAP: máximo de repeticiones en 60 s con la carga del test (la misma que en todos los ciclos), ritmo constante. Anota carga y repeticiones. Sustituye a la serie de 60 s de esta semana."})];
+    if(w===5)return[ex("Press banca",3,8,"2 min",{cat:"Fuerza",pct:"75",rmT:"pb",eff:RIR("2-3"),video:PKVB,obs:"H/R · hipertrofia-resistencia. Bajada controlada 2-3 s, máxima intención en la subida."}),
+      ex("Press banca · serie de 60 s",1,'60"',"",{cat:"Fuerza",eff:["RPE","8"],pka:["pb",85],obs:"1×60 s al 85 % de la carga del test (AMRAP). Ritmo constante y sin llegar al fallo."})];
+    return[ex("Press banca",4,6,"2 min",{cat:"Fuerza",pct:"80",rmT:"pb",eff:RIR("2"),video:PKVB,obs:"H · hipertrofia-fuerza. Bajada controlada 2-3 s, máxima intención en la subida."})]};
+  const pmhex=w=>{const OB=" Dead-stop: apoyas la barra en el suelo en cada repetición; asas siempre las mismas; espalda neutra.";
+    if(w===1)return[ex("Peso muerto hex",2,8,"2 min",{cat:"Fuerza",pct:"65",rmT:"pmh",eff:RIR("6+"),obs:"R · descarga activa: ejecución rápida."+OB}),
+      ex("Peso muerto hex · serie de 60 s",1,'60"',"",{cat:"Fuerza",eff:RIR("6+"),pka:["pmh",70],obs:"1×60 s al 70 % de la carga del test (AMRAP), ritmo constante y sin fallo."})];
+    if(w===2)return[ex("Peso muerto hex",3,6,"2:30",{cat:"Fuerza",pct:"77.5",rmT:"pmh",eff:RIR("2-3"),obs:"H/R · hipertrofia-resistencia. Descanso 2-3 min."+OB}),
+      ex("Peso muerto hex · serie de 60 s",1,'60"',"",{cat:"Fuerza",eff:RIR("2-3"),pka:["pmh",85],obs:"1×60 s al 85 % de la carga del test (AMRAP), ritmo constante y sin fallo."})];
+    if(w===3)return[ex("Peso muerto hex",4,5,"2:30",{cat:"Fuerza",pct:"80",rmT:"pmh",eff:RIR("2"),obs:"H · hipertrofia-fuerza. Descanso 2-3 min."+OB})];
+    if(w===4)return[ex("Peso muerto hex",3,3,"3:30",{cat:"Fuerza",pct:"85",rmT:"pmh",eff:RIR("2"),obs:"TAPER 1 · 3×3 @85 %. Subida explosiva. Descanso 3-4 min."+OB})];
+    if(w===5)return[ex("Peso muerto hex",3,"2, 2, 1","3:30",{cat:"Fuerza",pct:"90, 90, 92.5",rmT:"pmh",eff:RIR("1-2"),obs:"TAPER 2 · 2×2 @90 % + 1×1 @92,5 %. Descanso 3-4 min."+OB})];
+    return[ex("Peso muerto hex",RAMPA.series,RAMPA.reps,"4 min",{cat:"Fuerza",pct:RAMPA.pct,rmT:"pmh",eff:RIR(RAMPA.eff),obs:PICO+OB})]};
+  const miercoles=w=>{const bp=w<=3,pri=bp?banca(w):pmhex(w),seg=bp?pmhex(w):banca(w),nom1=bp?"Press banca":"peso muerto hex",r=8+(w-1);
+    const evita=w<=3?"Semanas 1-3: evita el press de hombro pesado y los fondos.":"Semanas 4-6: evita remos pesados sin apoyo, peso muerto rumano y suspensiones.";
+    const comp=[
+      ex("Remo con apoyo pectoral",2,r,"45 s",{cat:"Fuerza",eff:RIR("2"),obs:`Complementarios: 3 superseries de 2 series (semana de taper o pico), RIR 2, 45-60 s entre ejercicios. Progresan +1 repetición por semana hasta 12-15 y entonces sube la carga. ${evita} Remo: retrae antes de tirar.`}),
+      ex("Face pull",2,r,"60 s",{cat:"Fuerza",eff:RIR("2"),ss:1,obs:"Codos altos y rotación externa."}),
+      ex("Elevaciones laterales",2,r,"45 s",{cat:"Fuerza",eff:RIR("2")}),
+      ex("Curl martillo / Extensión de tríceps",2,r,"60 s",{cat:"Fuerza",eff:RIR("2"),ss:1,obs:"A elegir una de las dos."}),
+      ex("Pallof press",2,"10 por lado","45 s",{cat:"Soporte",eff:RIR("2"),obs:"Resiste la rotación."}),
+      ex("Gemelo de pie",2,r,"45 s",{cat:"Fuerza",eff:RIR("2"),ss:1}),
+      ex("Tibial anterior",2,r,"60 s",{cat:"Fuerza",eff:RIR("2"),ss:1})];
+    const cal=ex("Calentamiento · rampa específica",1,"10 min","",{cat:"Soporte",obs:`Movilidad y rampa de aproximación con ${nom1}. El ejercicio en taper o pico va siempre primero para ejecutarse fresco. Las cargas salen del % del 1RM según tus tests (banca y peso muerto hex).`});
+    const cool=ex("Vuelta a la calma",1,"5 min","",{cat:"Soporte",obs:"Suave."});
+    return ses(w,2,`Picos S${w} · Mié · Fuerza máxima (${PKWT[w]})`,"fuerza",70,[cal].concat(pri,seg,comp,[cool]))};
+  /* JUEVES · movilidad sin carga */
+  const jueves=w=>ses(w,3,`Picos S${w} · Jue · Movilidad`,"movilidad",30,[
+    ex("Cat-Camel",2,"10","",{cat:"Soporte",video:PKVC,obs:"Movilidad sin carga (~30 min), 2 rondas con calma. Día de recuperación entre la fuerza del miércoles y el fartlek del viernes: no añadas fatiga."}),
+    ex("Side-Kneeling Adductor Stretch with Toracic Rotation",2,"6 por lado","",{cat:"Soporte",video:PKVA}),
+    ex("Swimmers",2,"4","",{cat:"Soporte"}),ex("Rotación de tronco con isquio estirado a 90º",2,"6","",{cat:"Soporte"}),
+    ex("Rotación torácica con pierna estirada",2,"10","",{cat:"Soporte"}),ex("Rotación interna en posición de 90/90",2,"10","",{cat:"Soporte"}),
+    ex("Rotación externa en posición de 90/90",2,"5","",{cat:"Soporte"}),ex("Activación de psoas",2,"30 s","",{cat:"Soporte"}),
+    ex("Flexión de tobillo",2,"10 por lado","",{cat:"Soporte"}),ex("Estiramiento de isquios dinámico",2,"8 por lado","",{cat:"Soporte"})]);
+  /* VIERNES · fartlek */
+  const viernes=w=>{
+    const pes=" Si llegas con las piernas pesadas, los tramos Z4 pasan a Z3; si el CMJ del lunes cayó más de un 5-8 %, hoy Z2 suave sin cambios de ritmo.",TR="Los tramos suaves son trote en Z2, nunca pausas.";
+    const cal=ex0=>zx("Calentamiento",1,"10 min","","Z2",{run:1,obs:"Trote suave en Z1-2."+(ex0||"")}),cool=rpe=>zx("Vuelta a la calma",1,"8 min","","Z1",{run:1,obs:`Suave. RPE de la sesión: ${rpe}.`});
+    let E,nom,tot;
+    if(w===1){E=[cal(pes),zx("Tramos Z3",3,"4 min","","Z3",{run:1,obs:"3×(4 min Z3 / 2 min Z2) + 3×(1 min Z4 / 1 min Z2). "+TR}),zx("Trote Z2",3,"2 min","","Z2",{run:1,ss:1}),zx("Tramos Z4",3,"1 min","","Z4",{run:1}),zx("Trote Z2",3,"1 min","","Z2",{run:1,ss:1}),cool("6-7")];nom="3×(4' Z3 / 2' Z2) + 3×(1' Z4 / 1' Z2)";tot=42}
+    else if(w===2){E=[cal(pes),zx("Tramos Z4",5,"3 min","","Z4",{run:1,obs:"5×(3 min Z4 / 2 min Z2). "+TR}),zx("Trote Z2",5,"2 min","","Z2",{run:1,ss:1}),cool("8")];nom="5×(3' Z4 / 2' Z2)";tot=43}
+    else if(w===3){E=[cal(pes),zx("Pirámide Z4",7,"1 min, 2 min, 3 min, 4 min, 3 min, 2 min, 1 min","","Z4",{run:1,obs:"Pirámide 1-2-3-4-3-2-1 min en Z4 con recuperación de la mitad del tramo en Z2. "+TR}),zx("Trote Z2",7,"30 s, 60 s, 90 s, 120 s, 90 s, 60 s, 30 s","","Z2",{run:1,ss:1}),cool("8-9")];nom="Pirámide 1-2-3-4-3-2-1 Z4";tot=42}
+    else if(w===4){E=[cal(pes),zx("Tramos Z3",4,"5 min","","Z3",{run:1,obs:"4×(5 min Z3 / 2 min Z2). "+TR}),zx("Trote Z2",4,"2 min","","Z2",{run:1,ss:1}),cool("6")];nom="4×(5' Z3 / 2' Z2)";tot=46}
+    else if(w===5){E=[zx("Rodaje Z2 con 6×20 s vivos",1,"35 min","","Z2",{run:1,obs:"Z2 (RPE 3-4) con 6 cambios de ritmo vivos de 20 s repartidos por el rodaje; trota entre ellos. Llegas fresco al pico de peso muerto hex."})];nom="Z2 35' con 6×20'' vivos";tot=35}
+    else{E=[zx("Rodaje Z2 con 6×30 s en Z3",1,"40 min","","Z2",{run:1,obs:"Z2 con 6 tramos de 30 s en Z3 (RPE 4) repartidos por el rodaje; trota entre ellos. Vienes del pico de peso muerto hex: recupera."})];nom="Z2 40' con 6×30'' en Z3";tot=40}
+    return ses(w,4,`Picos S${w} · Vie · Fartlek ${nom}`,"running",tot,E)};
+  /* SÁBADO · hipertrofia de cuerpo completo */
+  const sabado=w=>{const sPress=w===2?2:3,sElev=w===2?2:3,red=w===1||w===2||w===6,sPrensa=red?2:3,sHip=(red||w===5)?2:3,sCurl=w===5?0:(red?1:2),rirC=(w===1||w===6)?"2":"1-2",rirD=(w===1||w===6)?"2":"0-1";
+    const mod={1:"Semana 1: prensa y glúteo/isquios −1 serie, RIR 2 (el lunes siguiente es de impacto máximo).",2:"Semana 2: press inclinado, elevaciones, prensa y glúteo/isquios −1 serie (pico de banca el miércoles siguiente).",3:"Semana 3: sesión completa.",4:"Semana 4: sesión completa.",5:"Semana 5: sin curl femoral y hip thrust −1 serie (pico de peso muerto hex el miércoles siguiente).",6:"Semana 6: prensa y glúteo/isquios −1 serie, RIR 2 (tras el pico; el lunes siguiente es de impacto alto)."}[w];
+    const E=[
+      ex("Calentamiento · movilidad y serie ligera",1,"6 min","",{cat:"Soporte",obs:"5-8 min de movilidad y una serie ligera del primer ejercicio. "+mod}),
+      ex("Jalón al pecho (o dominadas asistidas)",3,"8-12","90 s",{cat:"Fuerza",eff:RIR("1-2"),obs:"Doble progresión: cuando completes el máximo del rango en todas las series, sube la carga un 2,5-5 %. Bajada 2-3 s. Compuestos a RIR 1-2, aislados a RIR 0-1."}),
+      ex("Press inclinado con mancuernas",sPress,"8-10","90 s",{cat:"Fuerza",eff:RIR("1-2"),ss:1}),
+      ex("Remo con apoyo pectoral",3,"10-12","90 s",{cat:"Fuerza",eff:RIR("1-2")}),
+      ex("Elevaciones laterales en polea",sElev,"12-15","90 s",{cat:"Fuerza",eff:RIR("0-1"),ss:1}),
+      ex("Prensa de piernas",sPrensa,"10-12","2 min",{cat:"Fuerza",eff:RIR(rirC),obs:"Rango completo sin despegar la zona lumbar del respaldo. Si el fartlek del viernes fue exigente y llegas con las piernas pesadas, el tren inferior se limita a hip thrust y gemelo."}),
+      ex("Hip thrust",sHip,"8-10","90 s",{cat:"Fuerza",eff:RIR(rirC),obs:"Pausa arriba, mentón recogido y costillas abajo."})];
+    if(sCurl)E.push(ex("Curl femoral tumbado",sCurl,"10-12","90 s",{cat:"Fuerza",eff:RIR(rirD),ss:1}));
+    E.push(ex("Face pull",2,"12-15","45 s",{cat:"Fuerza",eff:RIR("0-1")}),ex("Gemelo de pie",2,"10-15","45 s",{cat:"Fuerza",eff:RIR("0-1"),ss:1}),ex("Pallof press",2,"10 por lado","60 s",{cat:"Soporte",eff:RIR("0-1"),ss:1}),
+      ex("Extensión de tríceps sobre la cabeza",2,"10-12","60 s",{cat:"Fuerza",eff:RIR("0-1")}),ex("Curl de bíceps inclinado",2,"10-12","60 s",{cat:"Fuerza",eff:RIR("0-1"),ss:1}),ex("Vuelta a la calma",1,"5 min","",{cat:"Soporte",obs:"Suave."}));
+    return ses(w,5,`Picos S${w} · Sáb · Hipertrofia cuerpo completo`,"fuerza",60,E)};
+  const out=[];for(let w=1;w<=6;w++)out.push(lunes(w),martes(w),miercoles(w),jueves(w),viernes(w),sabado(w));
+  /* el 1RM de partida queda fijado en cada ejercicio con % (los kg no cambian si luego se registra otro test) */
+  out.forEach(s=>s.ex.forEach(e=>{if(e.pct&&e.rmT&&B.rm[e.rmT])e.pkb=Object.assign({},B.rm[e.rmT])}));
+  out.sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+  return{g:g,L:out}}
+
+/* ---------- acciones ---------- */
+const pkNextMon=()=>{const d=new Date();d.setDate(d.getDate()+((8-d.getDay())%7||7));return ymd(d)};
+const pkMon=v=>{const d=new Date(v+"T00:00");if(isNaN(d))return null;const o=(d.getDay()+6)%7;if(o)d.setDate(d.getDate()+7-o);return d};
+function pkSt(){return S.pk&&typeof S.pk==="object"?S.pk:(S.pk={})}
+function pkCreate(){
+  const d=pkMon(PK.d||pkNextMon());if(!d){PK.m="Elige la fecha de inicio.";return}
+  if(ymd(d)<today){PK.m="El ciclo tiene que empezar hoy o más adelante (el primer día es un lunes).";return}
+  const prev=S.sessions.filter(s=>pkIs(s)&&!s.done);
+  if(prev.length&&PK.cf!=="gen"){PK.cf="gen";PK.m="Ya hay un ciclo con "+prev.length+" sesiones sin hacer. Al crear uno nuevo se sustituyen (lo ya hecho se conserva). Pulsa otra vez para confirmar.";return}
+  const B=pkBaseNow(),A=Object.assign({},pkSt().amrap),G=pkGen(d,B,A);
+  S.sessions=G.L.concat(S.sessions.filter(s=>!(pkIs(s)&&!s.done)));
+  const st=pkSt();st.g=G.g;st.d=ymd(d);st.at=Date.now();st.base=B;st.amrap=A;
+  S.pu=Date.now();save();PK.cf="";PK.d=ymd(d);
+  const f=[];PKRM.forEach(a=>{if(!B.rm[a[0]])f.push(a[1])});
+  PK.m="✓ Creadas "+G.L.length+" sesiones del "+pkDm(G.L[G.L.length-1].date)+" al "+pkDm(G.L[0].date)+"."+(f.length?" Sin test de 1RM de "+f.join(", ")+": esos kg se calcularán en cuanto registres el test (o pulsa «Recalcular»).":"")+(B.fc?"":" Sin FC máxima en «Zonas de FC»: las zonas salen sin pulsaciones.")}
+function pkRecalc(){
+  const B=pkBaseNow(),A=Object.assign({},pkSt().amrap);let n=0;
+  S.sessions.forEach(s=>{if(!pkIs(s)||s.done)return;s.ex.forEach(e=>{
+    if(e.pct){const k=e.rmT||rmAuto(e.name);if(k&&B.rm[k]){e.pkb=Object.assign({},B.rm[k]);n++}}
+    if(e.pka){const c=+A[e.pka[0]];if(c>0)e.load=String(pkR(c*e.pka[1]/100))}
+    if(e.pkz){e.effType="Zona cardíaca";e.effVal=pkZt(e.pkz,B);e.obs=String(e.obs||"").replace(PKPR,"").trim();if(e.pkr)e.obs=(e.obs+pkPaceS(e.pkz,B)).trim()}})});
+  const st=pkSt();st.base=B;st.at=Date.now();st.amrap=A;S.pu=Date.now();save();PK.cf="";
+  PK.m="✓ Recalculado con los tests de hoy: "+n+" ejercicios con % del 1RM y las zonas aeróbicas de las sesiones sin hacer."}
+function pkRemove(){
+  const n=S.sessions.filter(s=>pkIs(s)&&!s.done).length;if(!n){PK.m="No hay sesiones del método sin hacer.";return}
+  if(PK.cf!=="del"){PK.cf="del";PK.m="Se van a quitar "+n+" sesiones sin hacer del ciclo (lo ya hecho se conserva). Pulsa otra vez para confirmar.";return}
+  S.sessions=S.sessions.filter(s=>!(pkIs(s)&&!s.done));if(S.cur&&!cur()&&S.sessions[0])S.cur=S.sessions[0].id;
+  S.pu=Date.now();save();PK.cf="";PK.m="✓ Quitadas "+n+" sesiones."}
+
+/* ---------- pantalla ---------- */
+const pkHero=()=>`<div class="hero"><small>MÉTODO HÍBRIDO</small><div class="hh">Picos escalonados</div><div class="script">ciclo de 6 semanas</div></div>`;
+const pkTg=()=>`<div class="card"><b>Método de Picos Escalonados para este cliente</b><br><small>Actívalo solo si este cliente va a seguir el método. Si lo desactivas, dejas de ver el generador, pero sus sesiones y datos se conservan.</small><div class="qch" style="margin-top:8px"><button class="qc${S.pkOn?" on":""}" data-pk="tog" data-v="1">Activado</button><button class="qc${S.pkOn?"":" on"}" data-pk="tog" data-v="0">Desactivado</button></div></div>`;
+function pkH(){
+  if(!pkOk())return"";
+  if(!CL||!S)return pkHero()+'<div class="empty">Abre la ficha de un cliente para usar el método.</div>';
+  if(!S.pkOn)return pkHero()+pkTg();
+  const B=pkBaseNow(),st=S.pk||{},A=st.amrap||{},L=S.sessions.filter(pkIs),P=L.filter(s=>!s.done),ds=L.map(s=>s.date).filter(Boolean).sort();
+  const rows=PKRM.map(a=>{const r=B.rm[a[0]];return`<tr><td>${a[1]}</td><td class="r">${r?"<b>"+fmtKg(r.v)+" kg</b>":'<span class="pkw">Falta</span>'}</td><td class="r"><small>${r?(r.a?"estimado ":"test ")+pkDm(r.d):"regístralo en Tests"}</small></td></tr>`}).join("");
+  const zr=Object.keys(PKZ).map(z=>{const r=PKZ[z],pc=pkPace(z,B);return`<tr><td><b>${z}</b></td><td class="r">${r[0]}-${r[1]} %</td><td class="r">${B.fc?Math.round(B.fc.max*r[0]/100)+"-"+Math.round(B.fc.max*r[1]/100)+" ppm":"–"}</td><td class="r">${pc||"–"}</td></tr>`}).join("");
+  const kr=[65,70,75,77.5,80,85,90,92.5,97.5,100,102.5].map(p=>`<tr><td>${String(p).replace(".",",")} %</td>${PKRM.map(a=>`<td class="r">${B.rm[a[0]]?pkKg(B.rm[a[0]].v*p/100):"–"}</td>`).join("")}</tr>`).join("");
+  const sb=st.base;
+  return pkHero()+pkTg()+
+`<div class="card"><b>Tests de partida</b><br><small>Los kg y las zonas de este ciclo salen de aquí. Se leen al crearlo y quedan fijados: si luego el cliente hace un pico y registra otro 1RM, el resto del ciclo no cambia hasta que pulses «Recalcular».</small>
+<table class="pkt"><tr><th>1RM</th><th class="r">Valor</th><th class="r">Origen</th></tr>${rows}</table>
+<table class="pkt"><tr><th>FC y VAM</th><th class="r">Valor</th><th class="r">Origen</th></tr>
+<tr><td>FC máxima</td><td class="r">${B.fc?"<b>"+B.fc.max+" ppm</b>":'<span class="pkw">Falta</span>'}</td><td class="r"><small>${B.fc?"Zonas de FC":"rellénala en Herramientas"}</small></td></tr>
+<tr><td>VAM</td><td class="r">${B.vam?"<b>"+fmtKg(B.vam.v)+" km/h</b>":'<span class="pkw">Falta</span>'}</td><td class="r"><small>${B.vam?"test "+pkDm(B.vam.d):"haz un test de resistencia"}</small></td></tr></table></div>
+<div class="card"><b>Carga del test AMRAP de 60 s (opcional)</b><br><small>Es el peso fijo del test de la semana 0. La serie de 60 s va al 70 % (R) o 85 % (H/R) de esa carga y el test real de banca (semana 4) con el 100 %. Sin ella, esas series se crean sin kg.</small>
+<div class="qn" style="margin-top:8px"><span style="min-width:120px">Press banca</span><input inputmode="decimal" data-pk="am" data-k="pb" value="${esc(A.pb!=null&&A.pb!==""?String(A.pb).replace(".",","):"")}" placeholder="p. ej. 60"><span>kg</span></div>
+<div class="qn" style="margin-top:6px"><span style="min-width:120px">Peso muerto hex</span><input inputmode="decimal" data-pk="am" data-k="pmh" value="${esc(A.pmh!=null&&A.pmh!==""?String(A.pmh).replace(".",","):"")}" placeholder="p. ej. 100"><span>kg</span></div></div>
+<div class="card"><b>Zonas aeróbicas del método</b><br><small>Pulsaciones: % de la FC máxima (Tabla 9 del método). Ritmos orientativos con su VAM, solo para correr.</small>
+<table class="pkt"><tr><th>Zona</th><th class="r">% FCmáx</th><th class="r">Pulsaciones</th><th class="r">Ritmo</th></tr>${zr}</table></div>
+<div class="card"><b>Crear el ciclo</b><br><small>6 semanas · 36 sesiones: lunes potencia, martes aeróbico, miércoles fuerza máxima, jueves movilidad, viernes fartlek y sábado hipertrofia. Empieza siempre en lunes.</small>
+<label>Fecha de inicio (lunes)</label><input type="date" data-pk="date" value="${esc(PK.d||pkNextMon())}" min="${today}">
+<div class="bar" style="margin-top:8px"><button class="w" data-pk="gen">${PK.cf==="gen"?"Confirmar: sustituir el ciclo":"＋ Crear las 36 sesiones"}</button></div>
+${L.length?`<div class="pkn"><b>Ciclo en la ficha:</b> ${L.length} sesiones (${L.length-P.length} hechas · ${P.length} sin hacer) del ${pkDm(ds[0])} al ${pkDm(ds[ds.length-1])}.${sb&&sb.rm?" Creado con: "+PKRM.filter(a=>sb.rm[a[0]]).map(a=>a[1].toLowerCase()+" "+fmtKg(sb.rm[a[0]].v)+" kg").join(" · ")+(sb.fc?" · FC máx. "+sb.fc.max+" ppm":"")+".":" Creado antes de este módulo."}</div>
+<div class="qch" style="margin-top:8px"><button class="qc" data-pk="rec">↻ Recalcular con los tests de hoy</button><button class="qc" data-pk="del">${PK.cf==="del"?"Confirmar: quitar sin hacer":"Quitar lo que no se ha hecho"}</button></div>`:""}
+${PK.m?`<div class="pkm" role="status">${esc(PK.m)}</div>`:""}</div>
+<div class="card"><b>Cargas por % del 1RM</b><br><small>Con los tests de arriba, redondeadas a 0,5 kg.</small>
+<table class="pkt"><tr><th>%</th>${PKRM.map(a=>`<th class="r">${a[1]}</th>`).join("")}</tr>${kr}</table></div>`}
+
+/* ---------- eventos ---------- */
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-pk]");if(!b||b.tagName==="INPUT")return;if(!pkOk()||!S||!CL)return;ev.stopPropagation();
+  const k=b.dataset.pk;
+  if(k==="tog"){S.pkOn=b.dataset.v==="1";PK.m="";PK.cf="";S.pu=Date.now();save();render();return}
+  if(!S.pkOn)return;
+  if(k==="gen")pkCreate();else if(k==="rec")pkRecalc();else if(k==="del")pkRemove();else return;
+  render()},true);
+document.addEventListener("change",ev=>{const t=ev.target;if(!t.dataset||t.dataset.pk!=="date"||!pkOk())return;ev.stopPropagation();PK.d=t.value;PK.cf="";PK.m="";render()},true);
+let pkT=0;
+document.addEventListener("input",ev=>{const t=ev.target;if(!t.dataset||t.dataset.pk!=="am"||!pkOk()||!S||!CL)return;ev.stopPropagation();
+  const v=parseFloat(String(t.value).replace(",","."));const A=pkSt().amrap=pkSt().amrap||{};
+  if(v>0&&v<1000)A[t.dataset.k]=v;else delete A[t.dataset.k];
+  clearTimeout(pkT);pkT=setTimeout(()=>{S.pu=Date.now();save()},700)},true);
+/* si alguien llega a la pestaña sin ser el entrenador del método, vuelve a Tests */
+{const _pr=render;render=function(){try{if(tab==="pks"&&!pkOk())tab="tst"}catch(e){}return _pr.apply(this,arguments)}}
 render();boot();const lp=(f,a,b)=>{const t=()=>{try{f()}catch(e){}setTimeout(t,a+Math.random()*b)};setTimeout(t,a+Math.random()*b)};lp(poll,9000,4000);lp(ntf,40000,15000);lp(()=>{if((tab==="chat"||(tab==="adm"&&adT==="ch"))&&USER&&!document.hidden)chatFetch()},4000,1500);setInterval(()=>{const e=$("rtl");if(e&&rt.on)e.textContent="⏱ "+fmtT((Date.now()-rt.t0)/1000)},500);document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
 </script>
 <script>
@@ -4761,6 +4978,17 @@ html[data-theme=light] .rgsub,html[data-theme=light] .rgo{color:#5d564c}
 .ivc i{font-style:normal;font-size:24px;line-height:1;color:var(--wine);padding:0 4px}
 .ivc:active{background:rgba(134,34,47,.07)}
 .ivc:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+.pkt{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+.pkt th,.pkt td{padding:7px 4px;border-top:1px solid rgba(0,0,0,.12);text-align:left;vertical-align:baseline}
+.pkt tr:first-child th{border-top:0}
+.pkt th{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#6b665d}
+.pkt .r{text-align:right;font-variant-numeric:tabular-nums}
+.pkt small{display:inline}
+.pkw{color:var(--wine);font-weight:600}
+.pkn{margin-top:10px;font-size:13px;line-height:1.45;color:#6b665d}
+.pkm{margin-top:10px;font-size:13px;line-height:1.45;color:var(--wine);font-weight:500}
+.pkt td,.pkt th{white-space:nowrap}
+.pkt td:last-child,.pkt th:last-child{white-space:normal}
 </style>
 <script>
 (function(){
