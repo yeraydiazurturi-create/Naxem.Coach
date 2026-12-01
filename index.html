@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-version" content="2026-11-15.114">
+<meta name="app-version" content="2026-11-15.115">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nexum</title>
@@ -1922,7 +1922,7 @@ else if(a==="saveCt"){const h=R().h;rtOpen("ct",{name:"",sau:h.sp_sau||"",frio:h
 else if(a==="pickMob"||a==="pickCt"){const t=a==="pickMob"?"mob":"ct",L=LIB.filter(x=>x.kind==="routine"&&x.data.rt===t);lbShow(`<div class="rcw"><button class="rcx" data-lb="close">✕ Cerrar</button><div class="lbc"><div class="rck">Rutinas de ${RTN[t].toLowerCase()}</div>${L.length?L.map(x=>`<div class="lbr"><div><b>${esc(x.name)}</b><br><small>${esc(rtSum(x.data))}</small></div><button class="on" data-rt="${t==="mob"?"useMob":"useCt"}" data-v="${x.id}">${t==="mob"?"Añadir":"Cargar"}</button></div>`).join(""):'<div class="empty" style="color:#6f685e">Aún no hay rutinas de este tipo en la biblioteca.</div>'}</div></div>`)}
 else if(a==="useMob"){const x=LIB.find(y=>y.id===v);if(x){(S.mob=S.mob||[]).push(...x.data.items.map(m=>Object.assign({},m,{id:uid()})));lbClose();save();render()}}
 else if(a==="useCt"){const x=LIB.find(y=>y.id===v);if(x){const h=R().h,d=x.data,has=["sp_sau","sp_frio","sp_turco","sp_nat","sp_natm","sp_rond","sp_ord","sp_nota"].some(k=>h[k]);if(has&&!confirm("Esto sustituye el circuito de este día. ¿Continuar?"))return;h.sp_sau=d.sau||"";h.sp_frio=d.frio||"";h.sp_turco=d.turco||"";h.sp_nat=d.nat||"";h.sp_natm=d.natm||"";h.sp_rond=d.rond||"";h.sp_ord=d.ord||"";h.sp_nota=d.nota||"";lbClose();save();render()}}});
-const APP_V="2026-11-15.114";
+const APP_V="2026-11-15.115";
 const prLaunch=()=>!(CFG&&CFG.cobro_premium===true);
 const nx66={lk:a=>typeof lgLinks==="function"?lgLinks(a):"",from:()=>{try{return"Desde "+pnE(pnTiers()[0].mensual)+"/mes + IVA · "+lgTrial()+" días de prueba gratis"}catch(e){return"Desde 17,90 €/mes + IVA · 7 días de prueba gratis"}}};
 const REFS=[["Foster C. Monitoring training in athletes with reference to overtraining syndrome. Med Sci Sports Exerc. 1998;30(7):1164-1168.",""],["Foster C, Florhaug JA, Franklin J, et al. A new approach to monitoring exercise training. J Strength Cond Res. 2001;15(1):109-115.",""],["Gabbett TJ. The training-injury prevention paradox: should athletes be training smarter and harder? Br J Sports Med. 2016;50(5):273-280.","10.1136/bjsports-2015-095788"],["Impellizzeri FM, Tenan MS, Kempton T, Novak A, Coutts AJ. Acute:chronic workload ratio: conceptual issues and fundamental pitfalls. Int J Sports Physiol Perform. 2020;15(6):907-913.","10.1123/ijspp.2019-0864"],["Saw AE, Main LC, Gastin PB. Monitoring the athlete training response: subjective self-reported measures trump commonly used objective measures: a systematic review. Br J Sports Med. 2016;50(5):281-291.","10.1136/bjsports-2015-094758"],["Hooper SL, Mackinnon LT. Monitoring overtraining in athletes: recommendations. Sports Med. 1995;20(5):321-327.",""],["Walsh NP, Halson SL, Sargent C, et al. Sleep and the athlete: narrative review and 2021 expert consensus recommendations. Br J Sports Med. 2021;55(7):356-368.","10.1136/bjsports-2020-102025"],["Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass: a systematic review and meta-analysis. J Sports Sci. 2017;35(11):1073-1082.","10.1080/02640414.2016.1210197"],["Garthe I, Raastad T, Refsnes PE, Koivisto A, Sundgot-Borgen J. Effect of two different weight-loss rates on body composition and strength and power-related performance in elite athletes. Int J Sport Nutr Exerc Metab. 2011;21(2):97-104.",""],["Bull FC, Al-Ansari SS, Biddle S, et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med. 2020;54(24):1451-1462.","10.1136/bjsports-2020-102955"],["World Health Organization. Global Physical Activity Questionnaire (GPAQ): Analysis Guide. Geneva: WHO, Surveillance and Population-Based Prevention, Department of Chronic Diseases and Health Promotion.",""],["IPAQ Research Committee. Guidelines for Data Processing and Analysis of the International Physical Activity Questionnaire (IPAQ) - Short and Long Forms. 2005.",""]];
@@ -3998,14 +3998,18 @@ function pkGen(mon,B,A){
   const zx=(name,series,reps,rest,z,o)=>{o=Object.assign({},o||{});const run=!!o.run;delete o.run;o.eff=["Zona cardíaca",pkZt(z,B)];
     const e=ex(name,series,reps,rest,o);e.pkz=z;if(run){e.pkr=1;e.obs=(e.obs+pkPaceS(z,B)).trim()}return e};
   const ses=(w,k,name,typ,total,exs)=>({id:uid(),name:name,date:dt(w,k),total:String(total),rpe:"",done:false,type:typ,prog:true,pkg:g,pkw:w,ex:exs});
+  /* v115 · superseries de movilidad y activación (de las plantillas «Pliometria» y «Fuerza e hipertrofia» del entrenador): 1 ronda, sin pausa */
+  const PKSS1=[["Flexión de tobillo","10 por lado"],["Estiramiento de isquios dinámico","8 por lado"],["Hell tups 90/90","10"],["Rotación interna en posición de 90/90","10"],["Rotación externa en posición de 90/90","5"],["Cat-Camel","8"],["Rotación torácica con pierna estirada","10"],["Activación de psoas","30 s"]];
+  const PKSS2=[["Cat-Camel","10"],["Side-Kneeling Adductor Stretch with Toracic Rotation","6 por lado"],["Swimmers","4"],["Rotación de tronco con isquio estirado a 90º","6"],["Rotación con manos estiradas en posición de A-skip","4"],["Rotación espinal con MB","4"]];
+  const sup=(L,rpe,ob)=>L.map((r,i)=>ex(r[0],1,r[1],"",{cat:"Soporte",ss:i?1:0,eff:rpe?["RPE",rpe]:null,obs:i?"":ob}));
   /* LUNES · potencia, pliometría y lanzamientos */
   const lunes=w=>{const [n,pa,vh,pc,dj,lz,cont]=PKB1[w],des=w<=3?"3:30":"2 min";
-    const L=[
+    const L=sup(PKSS1,"7","Superserie de movilidad y activación (1 ronda, sin pausa entre ejercicios): encadena los 8 ejercicios de seguido antes de los CMJ.").concat([
       ex("Calentamiento · CMJ de control",3,1,"60 s",{cat:"Pliometría",eff:["RPE","7"],obs:`Calentamiento de 12 min (movilidad y activación) y 3 CMJ de control: anota el mejor. Si el CMJ cae más de un 5-8 % respecto a tu mejor marca, quita un complejo y los drop jumps. Impacto de la semana: ${PKIMP[w]} · ${cont} contactos de salto.`}),
       ex("A · Sentadilla alta",n,3,"15 s",{cat:"Fuerza",pct:String(pa),rmT:"ss",eff:RIR("3-5"),obs:`Contraste francés: ${n} complejos A-B-C-D encadenados, 10-20 s entre ejercicios y ${w<=3?"3-4":"2"} min entre complejos. Barra sobre trapecios, misma profundidad siempre.`+(w===3?" Esta semana baja al 80 % porque el miércoles el peso muerto está en fase H.":"")}),
       ex("B · Saltos de vallas",n,5,"15 s",{cat:"Pliometría",ss:1,obs:`Vallas de ${vh} cm. Contacto mínimo, tobillo rígido, despegue rápido.`}),
       ex("C · Jump squat",n,5,"15 s",{cat:"Pliometría",pct:String(pc),rmT:"ss",ss:1,obs:`${pc} % del 1RM de sentadilla. Bajada breve y salto explosivo, aterrizaje amortiguado. Si la carga frena el salto, baja la carga.`}),
-      ex("D · Salto asistido con banda",n,5,des,{cat:"Pliometría",ss:1,obs:"Máxima velocidad con ayuda de la banda elástica."})];
+      ex("D · Salto asistido con banda",n,5,des,{cat:"Pliometría",ss:1,obs:"Máxima velocidad con ayuda de la banda elástica."})]);
     if(dj)L.push(ex("Drop jumps",dj[0],5,"2 min",{cat:"Pliometría",eff:["RPE","8"],obs:`Desde cajón de ${dj[1]} cm: paso al vacío, aterriza sobre el antepié y despega al instante (contacto < 0,20-0,25 s). Entre series 2-3 min. Corta la serie si el contacto se alarga o la altura cae más de un 5-10 %.`}));
     else L.push(ex("Pogos",2,10,"60 s",{cat:"Pliometría",eff:["RPE","6"],obs:"Semana de pico de peso muerto hex: sin drop jumps, solo pogos (contacto corto, tobillo rígido)."}));
     L.push(ex("Pase de pecho con balón medicinal (3-4 kg)",lz[0],lz[1],"60 s",{cat:"Lanzamientos",obs:"A máxima velocidad, con transferencia directa a la banca."+(w===2||w===3?" Se reducen y van ligeros por el pico de banca del miércoles.":"")}));
@@ -4049,7 +4053,7 @@ function pkGen(mon,B,A){
       ex("Tibial anterior",2,r,"60 s",{cat:"Fuerza",eff:RIR("2"),ss:1})];
     const cal=ex("Calentamiento · rampa específica",1,"10 min","",{cat:"Soporte",obs:`Movilidad y rampa de aproximación con ${nom1}. El ejercicio en taper o pico va siempre primero para ejecutarse fresco. Las cargas salen del % del 1RM según tus tests (banca y peso muerto hex).`});
     const cool=ex("Vuelta a la calma",1,"5 min","",{cat:"Soporte",obs:"Suave."});
-    return ses(w,2,`Picos S${w} · Mié · Fuerza máxima (${PKWT[w]})`,"fuerza",70,[cal].concat(pri,seg,comp,[cool]))};
+    return ses(w,2,`Picos S${w} · Mié · Fuerza máxima (${PKWT[w]})`,"fuerza",70,sup(PKSS2,"","Superserie de movilidad y activación (1 ronda, sin pausa entre ejercicios): encadena los 6 ejercicios de seguido antes de la rampa.").concat([cal],pri,seg,comp,[cool]))};
   /* JUEVES · movilidad sin carga */
   const jueves=w=>ses(w,3,`Picos S${w} · Jue · Movilidad`,"movilidad",30,[
     ex("Cat-Camel",2,"10","",{cat:"Soporte",video:PKVC,obs:"Movilidad sin carga (~30 min), 2 rondas con calma. Día de recuperación entre la fuerza del miércoles y el fartlek del viernes: no añadas fatiga."}),
