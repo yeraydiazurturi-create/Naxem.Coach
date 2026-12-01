@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-version" content="2026-11-15.113">
+<meta name="app-version" content="2026-11-15.114">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nexum</title>
@@ -1922,7 +1922,7 @@ else if(a==="saveCt"){const h=R().h;rtOpen("ct",{name:"",sau:h.sp_sau||"",frio:h
 else if(a==="pickMob"||a==="pickCt"){const t=a==="pickMob"?"mob":"ct",L=LIB.filter(x=>x.kind==="routine"&&x.data.rt===t);lbShow(`<div class="rcw"><button class="rcx" data-lb="close">✕ Cerrar</button><div class="lbc"><div class="rck">Rutinas de ${RTN[t].toLowerCase()}</div>${L.length?L.map(x=>`<div class="lbr"><div><b>${esc(x.name)}</b><br><small>${esc(rtSum(x.data))}</small></div><button class="on" data-rt="${t==="mob"?"useMob":"useCt"}" data-v="${x.id}">${t==="mob"?"Añadir":"Cargar"}</button></div>`).join(""):'<div class="empty" style="color:#6f685e">Aún no hay rutinas de este tipo en la biblioteca.</div>'}</div></div>`)}
 else if(a==="useMob"){const x=LIB.find(y=>y.id===v);if(x){(S.mob=S.mob||[]).push(...x.data.items.map(m=>Object.assign({},m,{id:uid()})));lbClose();save();render()}}
 else if(a==="useCt"){const x=LIB.find(y=>y.id===v);if(x){const h=R().h,d=x.data,has=["sp_sau","sp_frio","sp_turco","sp_nat","sp_natm","sp_rond","sp_ord","sp_nota"].some(k=>h[k]);if(has&&!confirm("Esto sustituye el circuito de este día. ¿Continuar?"))return;h.sp_sau=d.sau||"";h.sp_frio=d.frio||"";h.sp_turco=d.turco||"";h.sp_nat=d.nat||"";h.sp_natm=d.natm||"";h.sp_rond=d.rond||"";h.sp_ord=d.ord||"";h.sp_nota=d.nota||"";lbClose();save();render()}}});
-const APP_V="2026-11-15.113";
+const APP_V="2026-11-15.114";
 const prLaunch=()=>!(CFG&&CFG.cobro_premium===true);
 const nx66={lk:a=>typeof lgLinks==="function"?lgLinks(a):"",from:()=>{try{return"Desde "+pnE(pnTiers()[0].mensual)+"/mes + IVA · "+lgTrial()+" días de prueba gratis"}catch(e){return"Desde 17,90 €/mes + IVA · 7 días de prueba gratis"}}};
 const REFS=[["Foster C. Monitoring training in athletes with reference to overtraining syndrome. Med Sci Sports Exerc. 1998;30(7):1164-1168.",""],["Foster C, Florhaug JA, Franklin J, et al. A new approach to monitoring exercise training. J Strength Cond Res. 2001;15(1):109-115.",""],["Gabbett TJ. The training-injury prevention paradox: should athletes be training smarter and harder? Br J Sports Med. 2016;50(5):273-280.","10.1136/bjsports-2015-095788"],["Impellizzeri FM, Tenan MS, Kempton T, Novak A, Coutts AJ. Acute:chronic workload ratio: conceptual issues and fundamental pitfalls. Int J Sports Physiol Perform. 2020;15(6):907-913.","10.1123/ijspp.2019-0864"],["Saw AE, Main LC, Gastin PB. Monitoring the athlete training response: subjective self-reported measures trump commonly used objective measures: a systematic review. Br J Sports Med. 2016;50(5):281-291.","10.1136/bjsports-2015-094758"],["Hooper SL, Mackinnon LT. Monitoring overtraining in athletes: recommendations. Sports Med. 1995;20(5):321-327.",""],["Walsh NP, Halson SL, Sargent C, et al. Sleep and the athlete: narrative review and 2021 expert consensus recommendations. Br J Sports Med. 2021;55(7):356-368.","10.1136/bjsports-2020-102025"],["Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass: a systematic review and meta-analysis. J Sports Sci. 2017;35(11):1073-1082.","10.1080/02640414.2016.1210197"],["Garthe I, Raastad T, Refsnes PE, Koivisto A, Sundgot-Borgen J. Effect of two different weight-loss rates on body composition and strength and power-related performance in elite athletes. Int J Sport Nutr Exerc Metab. 2011;21(2):97-104.",""],["Bull FC, Al-Ansari SS, Biddle S, et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med. 2020;54(24):1451-1462.","10.1136/bjsports-2020-102955"],["World Health Organization. Global Physical Activity Questionnaire (GPAQ): Analysis Guide. Geneva: WHO, Surveillance and Population-Based Prevention, Department of Chronic Diseases and Health Promotion.",""],["IPAQ Research Committee. Guidelines for Data Processing and Analysis of the International Physical Activity Questionnaire (IPAQ) - Short and Long Forms. 2005.",""]];
@@ -3959,7 +3959,7 @@ const ordSes=(a,b)=>{const x=a.date||"",y=b.date||"";if(!x&&!y)return 0;if(!x)re
    «Recalcular» vuelve a leer los tests y actualiza solo lo que está sin hacer (entre ciclos el método recalcula con el último pico). */
 const PK_MAIL=["yeraydiazurturi@gmail.com"];
 const pkOk=()=>ROLE==="coach"&&!NUTRI&&!!USER&&PK_MAIL.indexOf(String(USER).trim().toLowerCase())>=0;
-const PK={m:"",cf:"",d:"",ok:0,dm:""};
+const PK={m:"",cf:"",d:"",ok:0,dm:"",ve:"",vu:null,vm:""};
 const PKZ={Z1:[50,65],Z2:[65,78],Z3:[78,85],Z4:[85,95]},PKZI={Z1:0,Z2:1,Z3:2,Z4:3};
 const PKRM=[["pb","Press banca"],["pmh","Peso muerto hex"],["ss","Sentadilla"]];
 const PKPR=/\s?Ritmo orientativo Z\d: [^()]*\([^()]*\)\./;
@@ -3991,7 +3991,7 @@ const PKVB="https://youtube.com/shorts/PQAw7SCfhU4?si=V3BVIvgZpMa4Emue",PKVC="ht
 function pkGen(mon,B,A){
   const g=uid(),dt=(w,k)=>ymd(new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+7*(w-1)+k)),RIR=v=>["RIR",v];
   const ex=(name,series,reps,rest,o)=>{o=o||{};const f=o.eff||["RPE",""];
-    const e={id:uid(),name:name,series:String(series),reps:String(reps),rest:rest||"",effType:f[0],effVal:f[1],obs:o.obs||"",load:"",video:o.video||"",material:"",t:["","","",""]};
+    const e={id:uid(),name:name,series:String(series),reps:String(reps),rest:rest||"",effType:f[0],effVal:f[1],obs:o.obs||"",load:"",video:pkVidFor(name,o.video),material:"",t:["","","",""]};
     if(o.cat)e.cat=o.cat;if(o.pct)e.pct=o.pct;if(o.ss)e.ss=true;if(o.rmT)e.rmT=o.rmT;
     if(o.pka){e.pka=o.pka;const c=+((A||{})[o.pka[0]]);if(c>0)e.load=String(pkR(c*o.pka[1]/100))}
     return e};
@@ -4149,6 +4149,7 @@ function pkH(){
 ${L.length?`<div class="pkn"><b>Ciclo en la ficha:</b> ${L.length} sesiones (${L.length-P.length} hechas · ${P.length} sin hacer) del ${pkDm(ds[0])} al ${pkDm(ds[ds.length-1])}.${sb&&sb.rm?" Creado con: "+PKRM.filter(a=>sb.rm[a[0]]).map(a=>a[1].toLowerCase()+" "+fmtKg(sb.rm[a[0]].v)+" kg").join(" · ")+(sb.fc?" · FC máx. "+sb.fc.max+" ppm":"")+".":" Creado antes de este módulo."}</div>
 <div class="qch" style="margin-top:8px"><button class="qc" data-pk="rec">↻ Recalcular con los tests de hoy</button><button class="qc" data-pk="del">${PK.cf==="del"?"Confirmar: quitar sin hacer":"Quitar lo que no se ha hecho"}</button></div>`:""}
 ${PK.m?`<div class="pkm" role="status">${esc(PK.m)}</div>`:""}</div>
+${pkVidH()}
 <div class="card"><b>Cargas por % del 1RM</b><br><small>Con los tests de arriba, redondeadas a 0,5 kg.</small>
 <table class="pkt"><tr><th>%</th>${PKRM.map(a=>`<th class="r">${a[1]}</th>`).join("")}</tr>${kr}</table></div>`}
 
@@ -4179,6 +4180,72 @@ function pkPdf(){
     const bin=atob(b64.replace(/\s+/g,"")),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
     const bl=new Blob([u8],{type:"application/pdf"}),u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download=PKDOC.n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
   catch(e){PK.dm="No se ha podido preparar el documento. Recarga la app e inténtalo de nuevo."}}
+/* v114 · vídeos de la galería en los ejercicios del método de picos + editor del entrenador.
+   PKV = [ejercicio del método, ejercicio equivalente de la galería (biblioteca común), enlace del vídeo]. Al crear un ciclo se usa el vídeo actual de la galería (si está cargada) y, si no, este enlace. */
+const PKV=[
+["Press banca","Barbell Banch Press","https://youtube.com/shorts/PQAw7SCfhU4?si=V3BVIvgZpMa4Emue"],
+["Peso muerto hex","Hex Bar Deadlift","https://youtube.com/shorts/RCt7M1jGX7A?si=HYYrnoFgdLJIkRbu"],
+["Sentadilla alta","Back Squat","https://youtube.com/shorts/UrTqdln26pA?si=PSKNEVVglIWZkaoX"],
+["Prensa de piernas","Bilateral 45º Inclined Machine Leg Press","https://youtube.com/shorts/kEgJi7He130?si=2AhYQYHMM673q_av"],
+["Remo con apoyo pectoral","Chest-Supported T Ror","https://youtube.com/shorts/fowW9y-SiH8?si=orm_WEn-tQjNmnVg"],
+["Jalón al pecho (o dominadas asistidas)","Seated Machine Lat Pulldown","https://youtube.com/shorts/tt3XEVyS868?si=WWFJh-ocnpjcm8mz"],
+["Elevaciones laterales","Standing Dumbble Lateral Raise","https://youtube.com/shorts/UpmbFE2GfUM?si=HAtvQm8w7ddEQmcd"],
+["Pallof press","Standing Pallof Press","https://youtube.com/shorts/wQYzUdUQW1E?si=FqgBsw2oQ3BKpxo7"],
+["Drop jumps","Drop jump","https://youtube.com/shorts/oonXHens11c?si=55yDFVTboT8vPXuX"],
+["Pogos","Front Pogo Jumps","https://youtube.com/shorts/VO1Z97AgY7c?si=frjKRsCALdHBbSiO"],
+["Calentamiento · CMJ de control","CMJ","https://youtube.com/shorts/V_8-A4z75PY?si=YRlV8KZNnfUkqyOe"],
+["Estiramiento de isquios dinámico","Half-Knee Dynamic Hamstring Stretch","https://youtube.com/shorts/teIAACI9Awg?si=on4MmLgEiWsR0bGI"],
+["Rotación externa en posición de 90/90","Seated Hip External Rotation","https://youtube.com/shorts/-ZNU56Nyjro?si=e_F-mV70q1OpIiWP"],
+["Rotación interna en posición de 90/90","Seated Hip Internal Rotation","https://youtube.com/shorts/0PvEc_-Ee2Y?si=NcJ0NdZRZCv8JJQh"],
+["Cat-Camel","Cat-Camel","https://youtube.com/shorts/OyvQIzAyrcU?si=akUdxNpaAPXU_oZb"],
+["Side-Kneeling Adductor Stretch with Toracic Rotation","Side-Kneeling Adductor Stretch with Toracic Rotation","https://youtube.com/shorts/jbucfFPxVmI?si=rOoETykcLgk3svo-"],
+["Lanzamiento rotacional con balón medicinal","Standing Rotational MB Throw","https://youtube.com/shorts/trUeIh5nx-4?si=wmZDhR-2kWL-fzdM"],
+["Pase de pecho con balón medicinal (3-4 kg)","Standing Horizontal MB Chest Pass","https://youtube.com/shorts/6S_GKFqhugs?si=4lSbI0_aut3dUQSq"]];
+/* «nz» de la app se define más abajo (otro bloque de script): aquí se necesita ya al cargar, así que hay copia propia */
+const pkNz=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+/* clave de un ejercicio del método: sin «· serie de 60 s» / «· test real de 60 s» ni la letra del contraste («A · …») */
+const pkDisp=n=>String(n||"").replace(/ · (serie|test real) de 60 s$/,"").replace(/^[A-D] · /,"").trim(),
+pkKey=n=>pkNz(pkDisp(n)),PKVM=new Map(PKV.map(a=>[pkKey(a[0]),a])),
+pkBlk=n=>/^(Calentamiento$|Calentamiento · (movilidad|rampa)|Vuelta a la calma|Aeróbico|Trote|Tramos|Pirámide|Rodaje)/i.test(String(n||"").trim()),
+pkUrl=u=>/^https?:\/\/[^\s<>"']+$/i.test(String(u||"")),
+pkGal=()=>(typeof LIB!=="undefined"&&Array.isArray(LIB)?LIB:[]).filter(g=>g&&g.kind==="exercise"&&g.data&&pkUrl(g.data.video));
+/* vídeo que le toca a un ejercicio: 1) el que el entrenador haya puesto (S.pkv; vacío = «sin vídeo» a propósito) · 2) el de la galería común · 3) el enlace guardado en PKV · 4) fb (el que traiga el generador) */
+function pkVidFor(name,fb){const k=pkKey(name),o=S&&S.pkv&&typeof S.pkv==="object"?S.pkv:null;
+ if(o&&Object.prototype.hasOwnProperty.call(o,k))return pkUrl(o[k])?o[k]:"";
+ const m=PKVM.get(k);if(!m)return fb||"";
+ const g=pkGal().find(x=>!x.coach&&pkNz(x.name)===pkNz(m[1]));return g?g.data.video:m[2]}
+/* ejercicios del método que tiene el cliente: clave, nombre, nº de veces, con y sin vídeo */
+function pkVL(){const M=new Map();S.sessions.filter(pkIs).forEach(s=>(s.ex||[]).forEach(e=>{const k=pkKey(e.name);if(!k)return;let o=M.get(k);
+ if(!o)M.set(k,o={k,n:pkDisp(e.name),v:"",c:0,q:0,blk:pkBlk(pkDisp(e.name))});o.c++;if(pkUrl(e.video)){if(!o.v)o.v=e.video}else o.q++}));return[...M.values()]}
+/* pone (o quita, con "") el vídeo en todas las apariciones de ese ejercicio y lo recuerda para los ciclos nuevos */
+function pkVidSet(k,u){let n=0;S.sessions.filter(pkIs).forEach(s=>(s.ex||[]).forEach(e=>{if(pkKey(e.name)===k){e.video=u;n++}}));
+ if(!S.pkv||typeof S.pkv!=="object")S.pkv={};S.pkv[k]=u;S.pu=Date.now();save();return n}
+/* completa con los vídeos de la galería los ejercicios que no tienen (no toca los que ya tienen) */
+function pkVidAll(){let n=0,m=0;S.sessions.filter(pkIs).forEach(s=>{let t=0;(s.ex||[]).forEach(e=>{if(pkUrl(e.video))return;const v=pkVidFor(e.name);if(v){e.video=v;n++;t=1}});m+=t});if(n){S.pu=Date.now();save()}return{n,m}}
+function pkVE(x){const G=pkGal().sort((a,b)=>pkNz(a.name)<pkNz(b.name)?-1:1),cur=PK.vu!=null?PK.vu:x.v;
+ return`<div class="pkve"><label>Enlace del vídeo</label><input data-pk="vu" inputmode="url" autocomplete="off" placeholder="https://youtube.com/shorts/…" value="${esc(cur)}"><label>O elige uno de tu galería</label><select data-pk="vg"><option value="">${G.length?"— Elegir de la galería ("+G.length+" con vídeo) —":(typeof libOk!=="undefined"&&libOk?"La galería no tiene ejercicios con vídeo":"Cargando la galería…")}</option>${G.map(g=>`<option value="${esc(g.data.video)}">${esc(g.name)}</option>`).join("")}</select><div class="bar" style="margin-top:10px"><button class="w" data-pk="vs">Guardar en todo el método</button>${x.v?`<button class="qc" data-pk="vx">Quitar vídeo</button>`:""}<button class="qc" data-pk="vc">Cancelar</button></div></div>`}
+function pkVidH(){const L=S.sessions.filter(pkIs);if(!L.length)return"";
+ if(typeof libOk!=="undefined"&&!libOk&&!libBusy&&!libErr&&!PK.ll&&typeof libLoad==="function"){PK.ll=1;setTimeout(()=>{PK.ll=0;libLoad()},0)}
+ const V=pkVL().sort((a,b)=>pkNz(a.n)<pkNz(b.n)?-1:1),ex=V.filter(x=>!x.blk),bl=V.filter(x=>x.blk),sin=ex.filter(x=>!x.v||x.q>0),con=ex.filter(x=>x.v&&!x.q),
+ pend=L.reduce((a,s)=>a+(s.ex||[]).filter(e=>!pkUrl(e.video)&&pkVidFor(e.name)).length,0),
+ row=x=>`<div class="pkv${PK.ve===x.k?" on":""}"><div class="pkvn"><b>${esc(x.n)}</b><span>${x.v&&x.q?"Falta en "+x.q+" de "+x.c:x.v?"Con vídeo":"Sin vídeo"} · ${x.c} ${x.c===1?"vez":"veces"}</span></div>${x.v?`<a class="pkvl" href="${esc(x.v)}" target="_blank" rel="noopener">Ver</a>`:""}<button class="qc" data-pk="ve" data-v="${esc(x.k)}">${x.v?"Editar":"Añadir"}</button></div>${PK.ve===x.k?pkVE(x):""}`,
+ grp=(t,A)=>A.length?`<div class="pkh">${t} · ${A.length}</div>${A.map(row).join("")}`:"";
+ return`<div class="card"><b>Vídeos de los ejercicios</b><br><small>Los ejercicios del método llevan el vídeo de la galería (biblioteca común). Si falta alguno, pulsa «Añadir» y pega un enlace o elígelo de la galería: se pone en todas las sesiones del método y en los ciclos nuevos. También puedes cambiarlo en cada ejercicio, dentro de la sesión.</small>
+<div class="pkn">${con.length} de ${ex.length} ejercicios con vídeo${sin.length?" · <b>"+sin.length+" sin vídeo</b>":" ✓"}.</div>
+${pend?`<div class="bar" style="margin-top:8px"><button class="qc" data-pk="vall">Completar con la galería (${pend})</button></div>`:""}
+${grp("Sin vídeo",sin)}${grp("Con vídeo",con)}${grp("Calentamiento y cardio (sin vídeo de ejercicio)",bl)}
+${PK.vm?`<div class="pkm" role="status">${esc(PK.vm)}</div>`:""}</div>`}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-pk]");if(!b)return;const k=b.dataset.pk;if(!/^(ve|vs|vx|vc|vall)$/.test(k))return;if(!pkOk()||!S||!CL||!S.pkOn)return;ev.stopPropagation();
+ if(k==="ve"){PK.ve=PK.ve===b.dataset.v?"":b.dataset.v;PK.vu=null;PK.vm="";render();return}
+ if(k==="vc"){PK.ve="";PK.vu=null;PK.vm="";render();return}
+ if(k==="vall"){const r=pkVidAll();PK.vm=r.n?"✓ Vídeos de la galería puestos en "+r.n+(r.n===1?" ejercicio":" ejercicios")+" de "+r.m+(r.m===1?" sesión.":" sesiones."):"Todos los ejercicios con vídeo en la galería ya lo tienen.";render();return}
+ const key=PK.ve;if(!key)return;
+ if(k==="vx"){const n=pkVidSet(key,"");PK.ve="";PK.vu=null;PK.vm="✓ Vídeo quitado de "+n+(n===1?" ejercicio":" ejercicios")+" del método.";render();return}
+ if(k==="vs"){const i=document.querySelector('input[data-pk="vu"]'),u=(i?i.value:"").trim();
+  if(!/^https:\/\/[^\s<>"']+$/i.test(u)||u.length>300){PK.vu=u;PK.vm="Pega un enlace que empiece por https:// (por ejemplo, el de YouTube).";render();return}
+  const n=pkVidSet(key,u);PK.ve="";PK.vu=null;PK.vm="✓ Vídeo guardado en "+n+(n===1?" ejercicio":" ejercicios")+" del método (y se usará en los ciclos nuevos).";render()}},true);
+document.addEventListener("input",ev=>{const t=ev.target;if(!t.dataset||t.dataset.pk!=="vu"||!pkOk())return;ev.stopPropagation();PK.vu=t.value},true);
+document.addEventListener("change",ev=>{const t=ev.target;if(!t.dataset||t.dataset.pk!=="vg"||!pkOk())return;ev.stopPropagation();if(t.value){PK.vu=t.value;PK.vm="";render()}},true);
 render();boot();const lp=(f,a,b)=>{const t=()=>{try{f()}catch(e){}setTimeout(t,a+Math.random()*b)};setTimeout(t,a+Math.random()*b)};lp(poll,9000,4000);lp(ntf,40000,15000);lp(()=>{if((tab==="chat"||(tab==="adm"&&adT==="ch"))&&USER&&!document.hidden)chatFetch()},4000,1500);setInterval(()=>{const e=$("rtl");if(e&&rt.on)e.textContent="⏱ "+fmtT((Date.now()-rt.t0)/1000)},500);document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
 </script>
 <script>
@@ -5081,6 +5148,17 @@ html[data-theme=light] .rgsub,html[data-theme=light] .rgo{color:#5d564c}
 .plsn{font-size:11.5px;line-height:1.35;color:#6b665d;margin-top:10px}
 .plsm .plgo{display:block;width:100%;margin:12px 0 0}
 @media (max-width:380px){.plsm{padding:14px 12px 12px}.pllg li{font-size:11px;gap:5px}.pldn{width:108px;height:108px}}
+/* v114 · vídeos del método de picos */
+.pkh{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#6b665d;margin:16px 0 2px}
+.pkv{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid rgba(0,0,0,.12)}
+.pkv.on{border-top-color:var(--wine)}
+.pkvn{flex:1;min-width:0}
+.pkvn b{display:block;font-size:14px;font-weight:600;line-height:1.25}
+.pkvn span{display:block;font-size:12px;color:#6b665d;margin-top:1px}
+.pkvl{flex:none;font-size:13px;font-weight:600;color:var(--wine);text-decoration:none;padding:8px 4px}
+.pkv .qc{flex:none;margin:0}
+.pkve{background:#f4f0e8;border-radius:12px;padding:4px 12px 12px;margin:0 0 8px}
+.pkve input,.pkve select{width:100%}
 </style>
 <script>
 (function(){
