@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-version" content="2026-11-15.112">
+<meta name="app-version" content="2026-11-15.113">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nexum</title>
@@ -1216,7 +1216,7 @@ function plStart(id){const s=S.sessions.find(x=>x.id===id);if(!s)return;if(!(s.e
 if(PW&&PW.sid!==id&&!confirm("Ya tienes un entrenamiento en marcha. ¿Descartarlo y empezar este?"))return;
 if(!PW||PW.sid!==id)PW={sid:id,t0:Date.now(),pt:0,pz:0,i:0,rest:null,fin:false,L:{},v:2,n:s.rec?occN(s,today):0};plSave();plWake(true);document.body.classList.add("plon");plRender(true);window.scrollTo(0,0)}
 function plH(s,sig){const st=plSteps(s),c=st[Math.min(PW.i,st.length-1)],e=s.ex[c.ei],last=PW.i>=st.length-1,nx=st[PW.i+1];
-if(PW.fin)return`<div id="pl" class="pl" data-sig="${sig}"><div class="card"><h2 class="plx">Entrenamiento terminado</h2><small>Has entrenado <b>${plF(PW.fe)}</b>. Ajusta la duración si hace falta y valora el esfuerzo.</small><div class="grid" style="margin-top:10px"><div><label>Duración (min)</label><input id="plmin" type="number" inputmode="numeric" min="1" value="${PW.fm}"></div><div><label>RPE sesión (1-10)</label><input id="plrpe" type="number" inputmode="numeric" min="1" max="10" placeholder="7"></div></div>${rzFin(s)}<label>Notas</label><textarea id="plobs" placeholder="Sensaciones, ruta, clima…"></textarea><div class="plb"><button data-pl="back">Seguir entrenando</button><button class="plgo" data-pl="save">Guardar entrenamiento</button></div></div></div>`;
+if(PW.fin)return`<div id="pl" class="pl" data-sig="${sig}"><div class="card"><h2 class="plx">Entrenamiento terminado</h2><small>Has entrenado <b>${plF(PW.fe)}</b>. Ajusta la duración si hace falta y valora el esfuerzo.</small><div class="grid" style="margin-top:10px"><div><label>Duración (min)</label><input id="plmin" type="number" inputmode="numeric" min="1" value="${PW.fm}"></div><div><label>RPE sesión (1-10)</label><input id="plrpe" type="number" inputmode="numeric" min="1" max="10" placeholder="7"></div></div>${rzFin(s)}<label>Notas</label><textarea id="plobs" placeholder="Sensaciones, ruta, clima…"></textarea><div class="plb"><button data-pl="back">Seguir entrenando</button><button class="plgo" data-pl="save">Guardar entrenamiento</button></div></div>${PW.sm?plSumH(s):""}</div>`;
 const l=plDef(e,c.k),CK=cdk(e,s),chips=CK?cdChips(e,c.k,CK):[e.uni?"⇆ Unilateral":"",e.prgI!=null?"📈 Sesión "+((PW.n||0)+1):"",e.reps?schT(e," × "):"",multi(e)?"Serie "+(c.k+1)+": "+setT(e,c.k):"",loadShort(e),(e.t||[]).some(x=>x)?"Tempo "+e.t.join("-"):"",effT(e),velT(e,c.k)?"Vel. objetivo "+velT(e,c.k)+" m/s":""].filter(Boolean);
 const LB=gl(s),nxt=last?"Terminar entrenamiento ✓":(nx.ei===c.ei?"Siguiente serie ›":(c.sup&&nx.g===c.g&&nx.r>c.r?"Siguiente ronda ›":"Siguiente ejercicio ›")),
 up=nx?(nx.sup?(c.sup&&nx.g===c.g&&nx.r===c.r?"":"Ronda "+(nx.r+1)+" · ")+LB[nx.ei]+" · "+esc(s.ex[nx.ei].name||"Ejercicio"):esc(s.ex[nx.ei].name||"Ejercicio")+(nx.ei===c.ei?" · serie "+(nx.k+1)+" de "+nx.n:"")):"",
@@ -1229,12 +1229,43 @@ ${CK?cdIn(e,l,c.k,CK):`<div class="grid" style="margin-top:10px;${velOn(s,e)&&is
 <div class="plb">${PW.i?'<button data-pl="prev">‹ Anterior</button>':""}<button class="plgo" data-pl="next">${nxt}</button></div>${up?`<small style="display:block;margin:8px 2px;color:#b9b2a6">${!last&&restSec(e.rest)>0?"⏱ Descanso: "+restTxt(e.rest)+" · ":""}Después: ${up}</small>`:""}
 <div class="plb"><button data-pl="fin">Terminar ahora</button><button data-pl="quit">Salir sin guardar</button></div></div>`}
 function plRender(force){const s=plS();if(!s||!plSteps(s).length){PW=null;plSave();plWake(false);render();return}
-const sig=[PW.i,PW.fin?1:0,PW.pz?1:0,PW.rest?PW.rest.end:0].join();if(!force&&$("pl")&&$("pl").dataset.sig===sig)return;
-$("who").innerHTML="";$("app").innerHTML=plH(s,sig);plTick()}
+const sig=[PW.i,PW.fin?1:0,PW.sm?1:0,PW.pz?1:0,PW.rest?PW.rest.end:0].join();if(!force&&$("pl")&&$("pl").dataset.sig===sig)return;
+$("who").innerHTML="";$("app").innerHTML=plH(s,sig);plTick();const kc=$("plscont");if(kc)try{kc.focus({preventScroll:true})}catch(e){}}
 function plTick(){if(!PW||!$("pl"))return;const c=$("plc");if(c&&!PW.fin)c.textContent=plF(plEl());const r=$("plr");
 if(r&&PW.rest){const m=PW.rest.end-Date.now();if(m>0)r.textContent=plF(m);else{r.textContent="¡Listo!";if(!PW.rest.ok){PW.rest.ok=1;try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}}}}
 setInterval(plTick,400);
-function plFin(){if(!PW.pz)PW.pz=Date.now();PW.fe=plEl();PW.fm=Math.max(1,Math.round(PW.fe/6e4));PW.fin=true;plSave();plRender(true)}
+function plFin(d){if(!PW.pz)PW.pz=Date.now();PW.fe=plEl();PW.fm=Math.max(1,Math.round(PW.fe/6e4));PW.fd=d==null?null:d;PW.sm=1;PW.fin=true;plSave();plRender(true)}
+/* v113 · resumen al terminar el entrenamiento: ventana pequeña con tiempo total, kg movidos y dos gráficos circulares (tipo de fuerza y músculos principales), calculado con las series completadas (PW.L) */
+const plDi=m=>m>=1000?stzF(m/1000,2)+" km":Math.round(m)+" m",
+PLT=[["fmax","Fuerza máxima","#86222f"],["hip","Hipertrofia","#c9a96a"],["rm","Resist. muscular","#3d3b40"],["pot","Potencia","#d9818b"],["iso","Isométrica","#7d8f69"],["vel","Velocidad","#8a6d3b"],["sop","Soporte","#9aa3ad"],["aer","Resistencia","#5f7f9c"]],
+PLC=["#86222f","#c9a96a","#3d3b40","#d9818b","#7d8f69","#8a6d3b"],PLO="#b8b2a6";
+function plSumD(s){const st=plSteps(s),n=Math.max(0,Math.min(PW.fd==null?(PW.i>=st.length-1?st.length:PW.i):PW.fd,st.length)),T={},Mu={},un=[],tot={sets:0,plan:st.length,kg:0,m:0,reps:0,ex:new Set()};
+ st.slice(0,n).forEach(c=>{const e=s.ex[c.ei],l=PW.L[e.id+"_"+c.k];if(!l)return;const K=cdk(e,s);tot.sets++;tot.ex.add(c.ei);
+  if(K){tot.m+=cdLg(l,K).m;T.aer=(T.aer||0)+1;return}
+  const tm=/["'″′]|\b(s|seg|min)\b/i.test(String(repAt(e,c.k))),f=(r,w)=>{r=stzN(r);if(r>0&&!tm){tot.reps+=r;tot.kg+=r*stzN(w)}};f(l.r,l.w);if(e.uni)f(l.r2,l.w2);
+  let ca="";try{ca=nz(exCat(e))}catch(_){}const r=stzN(l.r),t=tm?"iso":/^pliom|^lanz/.test(ca)?"pot":/^veloc/.test(ca)?"vel":/^sopor/.test(ca)?"sop":r>0?(r<=5?"fmax":r<=12?"hip":"rm"):"";
+  if(t)T[t]=(T[t]||0)+1;
+  const nm=(e.name||"").trim(),mp=nm?exMap(nm):null;if(mp){mp.p.forEach(m=>{Mu[m]=(Mu[m]||0)+1});mp.s.forEach(m=>{Mu[m]=(Mu[m]||0)+.4})}else if(nm&&!un.includes(nm))un.push(nm)});
+ return{T,Mu,un,tot}}
+/* ojo: «MN» a secas es otra constante de la app (ancla de la ventana); el diccionario de músculos es window.MN */
+/* porcentajes enteros que suman 100 */
+function plPc(v){const t=v.reduce((a,b)=>a+b,0);if(!(t>0))return v.map(()=>0);const q=v.map(x=>x/t*100),f=q.map(Math.floor);let r=100-f.reduce((a,b)=>a+b,0);q.map((x,i)=>[x-f[i],i]).sort((a,b)=>b[0]-a[0]).forEach(p=>{if(r>0){f[p[1]]++;r--}});return f}
+function plDn(L,ct,sb,lab){const R=38,C=2*Math.PI*R,tot=L.reduce((a,x)=>a+x.v,0),g=L.length>1?1.4:0;let o=0;
+ return`<svg viewBox="0 0 100 100" class="pldn" role="img" aria-label="${esc(lab)}"><circle cx="50" cy="50" r="${R}" fill="none" stroke="#e7e0d2" stroke-width="14"/>${L.map(x=>{const l=x.v/tot*C,d=Math.max(0,l-g),z=`<circle cx="50" cy="50" r="${R}" fill="none" stroke="${x.c}" stroke-width="14" stroke-dasharray="${d.toFixed(2)} ${(C-d).toFixed(2)}" stroke-dashoffset="${(-o).toFixed(2)}" transform="rotate(-90 50 50)"/>`;o+=l;return z}).join("")}<text x="50" y="52" text-anchor="middle" class="pln">${ct}</text><text x="50" y="63" text-anchor="middle" class="pls">${sb}</text></svg>`}
+function plSumH(s){const D=plSumD(s),T=D.tot;if(!T.sets)return"";
+ /* tipo de fuerza: reparto de las series */
+ const ty=PLT.filter(x=>D.T[x[0]]>0).map(x=>({n:x[1],v:D.T[x[0]],c:x[2]})).sort((a,b)=>b.v-a.v),tp=plPc(ty.map(x=>x.v));ty.forEach((x,i)=>x.p=tp[i]);
+ /* músculos: principal 1 · secundario 0,4 por serie (igual que «Cuerpo por músculos»); los 5 más trabajados y el resto junto */
+ let mu=Object.keys(D.Mu).filter(k=>window.MN[k]&&D.Mu[k]>0).map(k=>({n:window.MN[k],v:D.Mu[k]})).sort((a,b)=>b.v-a.v);const nm=mu.length;
+ if(mu.length>6){const r=mu.slice(5);mu=mu.slice(0,5).concat({n:"Otros ("+r.length+")",v:r.reduce((a,x)=>a+x.v,0),o:1})}
+ mu.forEach((x,i)=>x.c=x.o?PLO:PLC[i]);const mp=plPc(mu.map(x=>x.v));mu.forEach((x,i)=>x.p=mp[i]);
+ const lg=L=>`<ul class="pllg">${L.map(x=>`<li><i style="background:${x.c}"></i><span>${esc(x.n)}</span><b>${x.p} %</b></li>`).join("")}</ul>`,
+ col=(t,L,ct,sb,lab,vac)=>`<div class="plsd"><div class="plst">${t}</div>${L.length?plDn(L,ct,sb,lab+": "+L.map(x=>x.n+" "+x.p+" %").join(", "))+lg(L):`<div class="pldx">${vac}</div>`}</div>`,
+ K=(l,v,x)=>`<div><i>${l}</i><b>${v}${x?` <small>${x}</small>`:""}</b></div>`,
+ t2=T.kg>0?K("Peso movido",stzF(T.kg),"kg"):T.m>0?K("Distancia",plDi(T.m)):K("Series",stzF(T.sets)),
+ inf=[esc(s.name||"Entrenamiento"),T.sets>=T.plan?stzF(T.sets)+(T.sets===1?" serie":" series"):stzF(T.sets)+" de "+stzF(T.plan)+" series",T.ex.size+(T.ex.size===1?" ejercicio":" ejercicios")].join(" · ");
+ return`<div class="plso" id="plso" role="dialog" aria-modal="true" aria-labelledby="plsti"><div class="plsm"><div class="plsh"><b id="plsti">Resumen del entreno</b><span>${inf}</span></div><div class="plsk">${K("Tiempo total",plF(PW.fe||0))}${t2}</div><div class="plsg">${col("Tipo de fuerza",ty,stzF(ty.reduce((a,x)=>a+x.v,0)),"series","Tipo de fuerza","Sin repeticiones registradas")}${col("Músculos",mu,nm,nm===1?"músculo":"músculos","Músculos trabajados","Sin músculos asignados a estos ejercicios")}</div>${D.un.length&&nm?`<div class="plsn">Sin músculo asignado: ${esc(D.un.slice(0,2).join(", "))}${D.un.length>2?" y "+(D.un.length-2)+" más":""}</div>`:""}<button class="plgo" id="plscont" data-pl="cont">Continuar</button></div></div>`}
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&PW&&PW.fin&&PW.sm){PW.sm=0;plSave();plRender(true)}});
 function plSaveRun(){const s=plS(),m=Math.round(parseFloat(($("plmin")||{}).value)),r=parseFloat(($("plrpe")||{}).value),ob=(($("plobs")||{}).value||"").trim();
 if(!(m>0)){alert("Indica la duración en minutos.");return}if(!(r>=1&&r<=10)){alert("Indica el RPE de la sesión, de 1 a 10.");return}
 const L=PW.L,fill=e=>[...Array(Math.max(1,parseInt(e.series)||1))].map((_,k)=>{const l=L[e.id+"_"+k],CK=l&&cdk(e,s);if(CK)return cdSv(l,CK);return l?Object.assign({r:l.r||"",w:l.w||"",s:"",v:l.v||"",h:l.h||""},e.uni?{r2:l.r2||"",w2:l.w2||""}:{}):{r:"",w:"",s:"",v:"",h:""}});let t;
@@ -1246,12 +1277,13 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-pl]");if
 if(a==="start"){plStart(b.dataset.v);return}
 if(!PW)return;const s=plS();if(!s){PW=null;plSave();render();return}
 const st=plSteps(s),c=st[Math.min(PW.i,st.length-1)],e=s.ex[c.ei];
-if(a==="next"){if(PW.i>=st.length-1){plFin();return}const sec=plRest(e.rest);PW.rest=sec>0?{end:Date.now()+sec*1000,tot:sec}:null;PW.i++}
+if(a==="next"){if(PW.i>=st.length-1){plFin(st.length);return}const sec=plRest(e.rest);PW.rest=sec>0?{end:Date.now()+sec*1000,tot:sec}:null;PW.i++}
 else if(a==="prev"){if(PW.i>0){PW.i--;PW.rest=null}}
 else if(a==="skip")PW.rest=null;
 else if(a==="pz"){if(PW.pz){PW.pt+=Date.now()-PW.pz;PW.pz=0}else PW.pz=Date.now()}
-else if(a==="fin"){plFin();return}
-else if(a==="back"){PW.pt+=Date.now()-PW.pz;PW.pz=0;PW.fin=false}
+else if(a==="fin"){plFin(PW.i);return}
+else if(a==="cont"){PW.sm=0}
+else if(a==="back"){PW.pt+=Date.now()-PW.pz;PW.pz=0;PW.fin=false;PW.sm=0;PW.fd=null}
 else if(a==="quit"){if(!confirm("¿Salir sin guardar? Se perderá este entrenamiento."))return;PW=null;plSave();plWake(false);render();return}
 else if(a==="save"){plSaveRun();return}
 plSave();plRender(true)});
@@ -1890,7 +1922,7 @@ else if(a==="saveCt"){const h=R().h;rtOpen("ct",{name:"",sau:h.sp_sau||"",frio:h
 else if(a==="pickMob"||a==="pickCt"){const t=a==="pickMob"?"mob":"ct",L=LIB.filter(x=>x.kind==="routine"&&x.data.rt===t);lbShow(`<div class="rcw"><button class="rcx" data-lb="close">✕ Cerrar</button><div class="lbc"><div class="rck">Rutinas de ${RTN[t].toLowerCase()}</div>${L.length?L.map(x=>`<div class="lbr"><div><b>${esc(x.name)}</b><br><small>${esc(rtSum(x.data))}</small></div><button class="on" data-rt="${t==="mob"?"useMob":"useCt"}" data-v="${x.id}">${t==="mob"?"Añadir":"Cargar"}</button></div>`).join(""):'<div class="empty" style="color:#6f685e">Aún no hay rutinas de este tipo en la biblioteca.</div>'}</div></div>`)}
 else if(a==="useMob"){const x=LIB.find(y=>y.id===v);if(x){(S.mob=S.mob||[]).push(...x.data.items.map(m=>Object.assign({},m,{id:uid()})));lbClose();save();render()}}
 else if(a==="useCt"){const x=LIB.find(y=>y.id===v);if(x){const h=R().h,d=x.data,has=["sp_sau","sp_frio","sp_turco","sp_nat","sp_natm","sp_rond","sp_ord","sp_nota"].some(k=>h[k]);if(has&&!confirm("Esto sustituye el circuito de este día. ¿Continuar?"))return;h.sp_sau=d.sau||"";h.sp_frio=d.frio||"";h.sp_turco=d.turco||"";h.sp_nat=d.nat||"";h.sp_natm=d.natm||"";h.sp_rond=d.rond||"";h.sp_ord=d.ord||"";h.sp_nota=d.nota||"";lbClose();save();render()}}});
-const APP_V="2026-11-15.112";
+const APP_V="2026-11-15.113";
 const prLaunch=()=>!(CFG&&CFG.cobro_premium===true);
 const nx66={lk:a=>typeof lgLinks==="function"?lgLinks(a):"",from:()=>{try{return"Desde "+pnE(pnTiers()[0].mensual)+"/mes + IVA · "+lgTrial()+" días de prueba gratis"}catch(e){return"Desde 17,90 €/mes + IVA · 7 días de prueba gratis"}}};
 const REFS=[["Foster C. Monitoring training in athletes with reference to overtraining syndrome. Med Sci Sports Exerc. 1998;30(7):1164-1168.",""],["Foster C, Florhaug JA, Franklin J, et al. A new approach to monitoring exercise training. J Strength Cond Res. 2001;15(1):109-115.",""],["Gabbett TJ. The training-injury prevention paradox: should athletes be training smarter and harder? Br J Sports Med. 2016;50(5):273-280.","10.1136/bjsports-2015-095788"],["Impellizzeri FM, Tenan MS, Kempton T, Novak A, Coutts AJ. Acute:chronic workload ratio: conceptual issues and fundamental pitfalls. Int J Sports Physiol Perform. 2020;15(6):907-913.","10.1123/ijspp.2019-0864"],["Saw AE, Main LC, Gastin PB. Monitoring the athlete training response: subjective self-reported measures trump commonly used objective measures: a systematic review. Br J Sports Med. 2016;50(5):281-291.","10.1136/bjsports-2015-094758"],["Hooper SL, Mackinnon LT. Monitoring overtraining in athletes: recommendations. Sports Med. 1995;20(5):321-327.",""],["Walsh NP, Halson SL, Sargent C, et al. Sleep and the athlete: narrative review and 2021 expert consensus recommendations. Br J Sports Med. 2021;55(7):356-368.","10.1136/bjsports-2020-102025"],["Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass: a systematic review and meta-analysis. J Sports Sci. 2017;35(11):1073-1082.","10.1080/02640414.2016.1210197"],["Garthe I, Raastad T, Refsnes PE, Koivisto A, Sundgot-Borgen J. Effect of two different weight-loss rates on body composition and strength and power-related performance in elite athletes. Int J Sport Nutr Exerc Metab. 2011;21(2):97-104.",""],["Bull FC, Al-Ansari SS, Biddle S, et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med. 2020;54(24):1451-1462.","10.1136/bjsports-2020-102955"],["World Health Organization. Global Physical Activity Questionnaire (GPAQ): Analysis Guide. Geneva: WHO, Surveillance and Population-Based Prevention, Department of Chronic Diseases and Health Promotion.",""],["IPAQ Research Committee. Guidelines for Data Processing and Analysis of the International Physical Activity Questionnaire (IPAQ) - Short and Long Forms. 2005.",""]];
@@ -5021,6 +5053,34 @@ html[data-theme=light] .rgsub,html[data-theme=light] .rgo{color:#5d564c}
 .pkt td:last-child,.pkt th:last-child{white-space:normal}
 .pkd{display:flex;gap:12px;align-items:center;margin-top:12px}
 .pkdi{flex:none;width:42px;height:54px;border-radius:6px;border:1.5px solid var(--wine);color:var(--wine);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;letter-spacing:.06em}
+/* v113 · resumen de fin de entrenamiento */
+.plso{position:fixed;inset:0;z-index:9998;background:rgba(10,10,12,.62);display:flex;align-items:center;justify-content:center;padding:16px;animation:plsf .18s ease-out}
+@keyframes plsf{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.plso{animation:none}}
+.plsm{width:100%;max-width:360px;max-height:92vh;overflow:auto;background:#fffdf9;color:#1a1a1c;border-radius:20px;padding:16px 16px 14px;box-shadow:0 24px 60px -18px rgba(0,0,0,.6)}
+.plsh{margin-bottom:12px}
+.plsh b{display:block;font-size:19px;font-weight:700;letter-spacing:-.01em}
+.plsh span{display:block;font-size:13px;color:#6b665d;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plsk{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
+.plsk>div{background:#f4f0e8;border-radius:12px;padding:9px 11px}
+.plsk i{display:block;font-style:normal;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#6b665d}
+.plsk b{display:block;margin-top:3px;font-size:22px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
+.plsk b small{display:inline;font-size:12px;font-weight:600;color:#6b665d}
+.plsg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.plsd{min-width:0}
+.plst{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#6b665d;margin-bottom:6px;text-align:center}
+.pldn{display:block;width:118px;height:118px;margin:0 auto 8px}
+.pldn .pln{font:800 19px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#1a1a1c}
+.pldn .pls{font:600 8.5px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#6b665d}
+.pllg{list-style:none;margin:0;padding:0}
+.pllg li{display:grid;grid-template-columns:10px 1fr auto;gap:6px;align-items:center;font-size:12px;line-height:1.2;padding:2.5px 0}
+.pllg i{width:10px;height:10px;border-radius:3px}
+.pllg span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pllg b{font-weight:700;font-variant-numeric:tabular-nums}
+.pldx{font-size:12px;line-height:1.35;color:#6b665d;text-align:center;padding:36px 4px}
+.plsn{font-size:11.5px;line-height:1.35;color:#6b665d;margin-top:10px}
+.plsm .plgo{display:block;width:100%;margin:12px 0 0}
+@media (max-width:380px){.plsm{padding:14px 12px 12px}.pllg li{font-size:11px;gap:5px}.pldn{width:108px;height:108px}}
 </style>
 <script>
 (function(){
