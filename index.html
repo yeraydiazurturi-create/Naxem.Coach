@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-version" content="2026-11-15.115">
+<meta name="app-version" content="2026-11-15.116">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nexum</title>
@@ -1087,7 +1087,7 @@ const first=!(COACH&&COACH.empresa_nombre);COACH=Object.assign({},COACH,row);if(
 }catch(e){msg="Error: "+(e.message||e);render()}}
 
 /* ===== Acceso del cliente: formulario del entrenador completo + pago ===== */
-let GATE=null,PLSEL=0;const GA=["gRetry","gPay","setPaid","stConnect","stDash","stPortal","cqOpen","cqClose","cqTog","cqDel","cqAdd","cqSave","aNew","aReg","aRegBack","aReg1","gPlan","gPrem","gWant"];
+let GATE=null,PLSEL=0;const GA=["gRetry","gPay","setPaid","stConnect","stDash","stPortal","cqOpen","cqClose","cqTog","cqPos","cqDel","cqAdd","cqSave","aNew","aReg","aRegBack","aReg1","gPlan","gPrem","gWant"];
 const coachDataOk=()=>!!(COACH&&COACH.empresa_nombre&&COACH.nif&&COACH.iban_fin&&+COACH.precio_3>0&&+COACH.precio_6>0&&+COACH.precio_9>0);
 const trialLeft=()=>{const t=COACH&&COACH.prueba_hasta;return t?Math.max(0,Math.ceil((new Date(t)-Date.now())/864e5)):Infinity};
 const subOk=()=>{if(!(CFG&&CFG.cobro_entrenadores===true))return true;const t=COACH&&COACH.sub_estado;return ["active","trialing","gratis","past_due"].includes(t)||trialLeft()>0};
@@ -1631,10 +1631,11 @@ fzPaint();clearTimeout(fzT);fzT=setTimeout(save,700)},true);
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-fzb]");if(!b||!S)return;S.fcz=S.fcz||{};if(b.dataset.fzb==="m")S.fcz.m=b.dataset.v;else if(b.dataset.fzb==="reset")S.fcz.z=[];save();render()});
 
 const QS_ALL=QS.slice(),QS_LOCK="salud";let CQCFG={off:[],extra:[]},CQE=false;
-function qsApply(c){c=isO(c)?c:{};const off=Array.isArray(c.off)?c.off:[],ex=(Array.isArray(c.extra)?c.extra:[]).filter(x=>x&&x.i&&x.q);CQCFG={off:off.slice(),extra:ex.map(x=>({...x}))};
+function qsApply(c){c=isO(c)?c:{};const off=Array.isArray(c.off)?c.off:[],ex=(Array.isArray(c.extra)?c.extra:[]).filter(x=>x&&x.i&&x.q);CQCFG={off:off.slice(),extra:ex.map(x=>({...x})),pos:c.pos?1:0};
 const L=QS_ALL.filter((t,i)=>t.s===QS_LOCK||!off.includes(i));
 if(ex.length){const st={e:"📝",t:"Preguntas de tu",s:"entrenador",d:"Tu entrenador quiere conocerte un poco mejor.",q:ex.map(x=>{const q={i:x.i,k:x.k,q:x.q,r:x.r?1:0};if(x.k==="c"||x.k==="m")q.o=x.o||[];if(x.k==="x")q.p="Tu respuesta";return q})};
 st.q.forEach(q=>{QI[q.i]=q});const at=L.findIndex(t=>t.s==="paso");if(at<0)L.push(st);else L.splice(at,0,st)}
+if(c.pos){const ps={e:"📸",t:"Tus",s:"fotos",d:"Para ver tu postura con precisión (opcional).",pos:1,q:[]},at2=L.findIndex(t=>t.s==="paso");if(at2<0)L.push(ps);else L.splice(at2,0,ps)}
 QS.length=0;L.forEach(t=>QS.push(t))}
 const cqNeed=()=>!!(CLI()&&S&&QS.length&&!(S.q&&S.q.done));
 function cqGate(){$("who").innerHTML="";$("app").innerHTML=cueH0()+'<div class="bar"><button data-act="logout">Salir</button></div>'}
@@ -1642,16 +1643,17 @@ const CQK=[["x","Texto libre"],["c","Una opción"],["m","Varias opciones"],["n",
 const cqCard=()=>`<div class="card"><b>Cuestionario inicial</b><br><small>Tus atletas lo rellenan al entrar. Elige qué secciones ven y añade tus propias preguntas.</small><button data-act="cqOpen" style="margin-top:8px">Personalizar cuestionario</button></div>`;
 function cqeH(){$("who").innerHTML="";const std=QS_ALL.map((t,i)=>{const lock=t.s===QS_LOCK,on=lock||!CQCFG.off.includes(i);return`<div class="qa"><span style="text-align:left">${t.e} ${esc(t.t+" "+t.s)}</span>${lock?`<small>Obligatoria</small>`:`<button class="${on?"on":""}" data-act="cqTog" data-v="${i}">${on?"Incluida":"Quitada"}</button>`}</div>`}).join("");
 const ex=CQCFG.extra.map((x,i)=>`<div class="qa"><span style="text-align:left">${esc(x.q)}${x.r?" *":""}<br><small>${esc((CQK.find(k=>k[0]===(x.yn?"yn":x.k))||["",x.k])[1])}${x.o&&!x.yn?" · "+esc(x.o.join(", ")):""}</small></span><button data-act="cqDel" data-v="${i}">✕</button></div>`).join("")||'<small>Aún no has añadido preguntas propias.</small>';
-$("app").innerHTML=`<div class="hero"><small style="color:#ccc;letter-spacing:.25em">TUS ATLETAS</small><div class="hh">Cuestionario inicial</div><div class="script">hazlo a tu medida</div></div><div class="card"><b>Secciones</b><br><small>La de salud es obligatoria por seguridad.</small>${std}</div><div class="card"><b>Tus preguntas</b>${ex}</div><div class="card" id="cqf"><b>Añadir pregunta</b><label>Pregunta</label><input id="cqt" maxlength="140" placeholder="Ej.: ¿Tienes algún torneo próximo?"><label>Tipo</label><select id="cqk">${CQK.map(k=>`<option value="${k[0]}">${k[1]}</option>`).join("")}</select><label>Opciones (una por línea, solo para «opción» y «varias»)</label><textarea id="cqo" rows="3"></textarea><label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input id="cqr" type="checkbox" style="width:auto"> Respuesta obligatoria</label>${msg?`<p style="color:${/✓/.test(msg)?"#2f6b3a":"#86222f"};margin:8px 0"><b>${esc(msg)}</b></p>`:""}<button data-act="cqAdd" style="margin-top:8px">Añadir pregunta</button></div><div class="bar"><button class="on" data-act="cqSave">Guardar cuestionario</button><button data-act="cqClose">‹ Volver</button></div>`}
+$("app").innerHTML=`<div class="hero"><small style="color:#ccc;letter-spacing:.25em">TUS ATLETAS</small><div class="hh">Cuestionario inicial</div><div class="script">hazlo a tu medida</div></div><div class="card"><b>Secciones</b><br><small>La de salud es obligatoria por seguridad.</small>${std}</div>${cqPosH()}<div class="card"><b>Tus preguntas</b>${ex}</div><div class="card" id="cqf"><b>Añadir pregunta</b><label>Pregunta</label><input id="cqt" maxlength="140" placeholder="Ej.: ¿Tienes algún torneo próximo?"><label>Tipo</label><select id="cqk">${CQK.map(k=>`<option value="${k[0]}">${k[1]}</option>`).join("")}</select><label>Opciones (una por línea, solo para «opción» y «varias»)</label><textarea id="cqo" rows="3"></textarea><label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input id="cqr" type="checkbox" style="width:auto"> Respuesta obligatoria</label>${msg?`<p style="color:${/✓/.test(msg)?"#2f6b3a":"#86222f"};margin:8px 0"><b>${esc(msg)}</b></p>`:""}<button data-act="cqAdd" style="margin-top:8px">Añadir pregunta</button></div><div class="bar"><button class="on" data-act="cqSave">Guardar cuestionario</button><button data-act="cqClose">‹ Volver</button></div>`}
 async function cqAct(a,v){const f=id=>(($(id)||{}).value||"");
 if(a==="cqOpen"){CQE=true;msg="";render();window.scrollTo(0,0);return}
 if(a==="cqClose"){CQE=false;msg="";render();return}
 if(a==="cqTog"){const i=+v,k=CQCFG.off.indexOf(i);if(k<0)CQCFG.off.push(i);else CQCFG.off.splice(k,1)}
+else if(a==="cqPos")CQCFG.pos=CQCFG.pos?0:1;
 else if(a==="cqDel")CQCFG.extra.splice(+v,1);
 else if(a==="cqAdd"){const q=f("cqt").trim(),k=f("cqk")||"x",o=f("cqo").split("\n").map(x=>x.trim()).filter(Boolean),r=($("cqr")||{}).checked;
 if(q.length<3)msg="Escribe la pregunta.";else if((k==="c"||k==="m")&&o.length<2)msg="Escribe al menos 2 opciones, una por línea.";else if(CQCFG.extra.length>=15)msg="Máximo 15 preguntas propias.";
 else{msg="";const x={i:"cx"+Date.now().toString(36),q,r:r?1:0,k:k==="yn"?"c":k};if(k==="yn"){x.o=["Sí","No"];x.yn=1}else if(k==="c"||k==="m")x.o=o;CQCFG.extra.push(x)}}
-else if(a==="cqSave"){const cfg={off:CQCFG.off,extra:CQCFG.extra},u=(await SB.auth.getUser()).data.user;const {error}=await SB.from("coaches").update({cuestionario:cfg}).eq("id",u.id);
+else if(a==="cqSave"){const cfg={off:CQCFG.off,extra:CQCFG.extra,pos:CQCFG.pos?1:0},u=(await SB.auth.getUser()).data.user;const {error}=await SB.from("coaches").update({cuestionario:cfg}).eq("id",u.id);
 if(error)msg="No se pudo guardar ("+error.message+"). Ejecuta migracion-onboarding.sql en Supabase.";else{if(COACH)COACH.cuestionario=cfg;qsApply(cfg);msg="Guardado ✓"}}
 if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();render()}
 
@@ -1677,12 +1679,12 @@ function cueSum(){const Q=S.q,a=(Q&&Q.a)||{};if(!Object.keys(a).length)return'<d
 const F=[],has=k=>(a[k]||[]).some(x=>x!=="Ninguna"&&x!=="Ninguno");if(has("les"))F.push("Lesiones: "+a.les.join(", ")+(a.lesd?" — "+a.lesd:""));if(has("med"))F.push("Condiciones médicas: "+a.med.join(", ")+(a.med2?" ("+a.med2+")":""));if(["pq1","pq2","pq3"].some(k=>a[k]==="Sí"))F.push("Ha respondido «Sí» en las preguntas de seguridad (PAR-Q). Valora pedir visto bueno médico antes de entrenar.");if(has("aler"))F.push("Alergias o intolerancias: "+a.aler.join(", "));
 const st=Q.done?"Completado el "+new Date(Q.done).toLocaleDateString("es-ES"):"En curso · paso "+(Math.min(Math.max(Q.step,0),QS.length-1)+1)+" de "+QS.length;
 const R=[["Objetivo",a.obj],["Plazo",a.plazo],["Días/semana",a.dias],["Duración",a.dur],["Nivel",a.nivel],["Estilo",(a.tipo||[]).join(", ")]].filter(x=>x[1]).map(x=>`<div class="tile"><small>${x[0]}</small><b>${esc(x[1])}</b></div>`).join("");
-return`<div class="card"><b>Cuestionario inicial</b><br><small>${st}</small></div>${F.length?`<div class="card" style="border-top-color:#86222f"><b>⚠️ Revisar antes de planificar</b>${F.map(x=>`<div class="qa"><span style="text-align:left;font-weight:500;color:#1a1a1c">${esc(x)}</span></div>`).join("")}</div>`:""}${R?`<div class="card"><b>Resumen rápido</b><div class="grid" style="margin-top:8px">${R}</div></div>`:""}`+QS.map(t=>{const rows=qvis(t,a).map(q=>`<div class="qa"><span>${esc(q.q)}</span><span>${esc(qShow(q,a[q.i]))}</span></div>`).join("");return`<div class="card"><b>${t.e} ${t.t} ${t.s}</b>${rows}</div>`}).join("")}
-function cueH(){return ROLE!=="client"?cueSum():cueH0()}
+return`<div class="card"><b>Cuestionario inicial</b><br><small>${st}</small></div>${F.length?`<div class="card" style="border-top-color:#86222f"><b>⚠️ Revisar antes de planificar</b>${F.map(x=>`<div class="qa"><span style="text-align:left;font-weight:500;color:#1a1a1c">${esc(x)}</span></div>`).join("")}</div>`:""}${R?`<div class="card"><b>Resumen rápido</b><div class="grid" style="margin-top:8px">${R}</div></div>`:""}`+QS.filter(t=>!t.pos).map(t=>{const rows=qvis(t,a).map(q=>`<div class="qa"><span>${esc(q.q)}</span><span>${esc(qShow(q,a[q.i]))}</span></div>`).join("");return`<div class="card"><b>${t.e} ${t.t} ${t.s}</b>${rows}</div>`}).join("")}
+function cueH(){return ROLE!=="client"?posH()+cueSum():cueH0()}
 function cueH0(){const Q=S.q||{a:{},step:-1},N=QS.length,n=((S.prof||{}).n||(CL||{}).name||"").split(" ")[0];
 if(Q.step<0)return`<div class="hero"><small>CUESTIONARIO INICIAL</small><div class="hh">Vamos a conocerte</div><div class="script">en menos de 10 minutos</div></div><div class="card"><b>Qué te espera</b><div class="qa"><span>Pantallas</span><span>${N} rápidas</span></div><div class="qa"><span>Duración</span><span>7-10 min</span></div><div class="qa"><span>Cómo se responde</span><span>Casi todo con un toque</span></div><small style="display:block;margin-top:8px">Se guarda solo: puedes parar y seguir cuando quieras. Con tus respuestas prepararé un plan hecho a tu medida.</small></div><button class="w" data-q="start" style="width:100%;padding:14px">Empezar</button>`;
-if(Q.step>=N)return`<div class="hero"><small>¡LISTO!</small><div class="hh">Gracias${n?", "+esc(n):""}</div><div class="script">ya te conozco mejor</div></div><div class="card"><small>Tu entrenador ya tiene todo lo necesario para preparar tu plan. Si algo cambia, puedes editar tus respuestas cuando quieras.</small></div><div class="bar"><button class="on" data-act="tab" data-v="menu">Volver al menú</button><button data-q="edit">Editar respuestas</button></div>`;
-const t=QS[Q.step];return`<div class="qtop"><small>PASO ${Q.step+1} DE ${N}</small><div class="pb" style="margin-top:6px"><i style="width:${Math.round((Q.step+1)/N*100)}%"></i></div></div><div class="sec" style="margin:16px 0 4px">${t.e} ${t.t} <span class="script">${t.s}</span></div><small style="display:block;margin-bottom:10px;color:#b9b2a6">${t.d}</small><div class="card">${qvis(t,Q.a).map(q=>qQ(q,Q.a)).join("")}${qmsg?`<div class="qmsg">${qmsg}</div>`:""}</div><div class="qnav">${Q.step>0?'<button data-q="prev">‹ Atrás</button>':""}<button class="w" data-q="${Q.step===N-1?"fin":"next"}">${Q.step===N-1?"Enviar ✓":"Siguiente ›"}</button></div>`}
+if(Q.step>=N)return`<div class="hero"><small>¡LISTO!</small><div class="hh">Gracias${n?", "+esc(n):""}</div><div class="script">ya te conozco mejor</div></div><div class="card"><small>Tu entrenador ya tiene todo lo necesario para preparar tu plan. Si algo cambia, puedes editar tus respuestas cuando quieras.</small></div>${posCardH()}<div class="bar"><button class="on" data-act="tab" data-v="menu">Volver al menú</button><button data-q="edit">Editar respuestas</button></div>`;
+const t=QS[Q.step];return`<div class="qtop"><small>PASO ${Q.step+1} DE ${N}</small><div class="pb" style="margin-top:6px"><i style="width:${Math.round((Q.step+1)/N*100)}%"></i></div></div><div class="sec" style="margin:16px 0 4px">${t.e} ${t.t} <span class="script">${t.s}</span></div><small style="display:block;margin-bottom:10px;color:#b9b2a6">${t.d}</small><div class="card">${t.pos?posStepH():qvis(t,Q.a).map(q=>qQ(q,Q.a)).join("")}${qmsg?`<div class="qmsg">${qmsg}</div>`:""}</div><div class="qnav">${Q.step>0?'<button data-q="prev">‹ Atrás</button>':""}<button class="w" data-q="${Q.step===N-1?"fin":"next"}">${Q.step===N-1?"Enviar ✓":"Siguiente ›"}</button></div>`}
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-q]");if(!b||ROLE!=="client")return;const a=b.dataset.q,nav=["start","edit","prev","next","fin"].includes(a);qAct(a,b.dataset.id,+b.dataset.v);save();render();if(nav)window.scrollTo(0,0)});
 document.addEventListener("input",ev=>{const t=ev.target;if(!t.dataset||t.dataset.qi===undefined||ROLE!=="client")return;ev.stopPropagation();S.q=S.q||{a:{},step:-1};S.q.a[t.dataset.qi]=t.value;if(t.dataset.qi==="nac"&&t.value){S.prof=S.prof||{};if(!S.prof.dob)S.prof.dob=t.value}clearTimeout(qT);qT=setTimeout(save,700)},true);
 const tmOpen=new Set();let tfT=0;
@@ -1922,7 +1924,7 @@ else if(a==="saveCt"){const h=R().h;rtOpen("ct",{name:"",sau:h.sp_sau||"",frio:h
 else if(a==="pickMob"||a==="pickCt"){const t=a==="pickMob"?"mob":"ct",L=LIB.filter(x=>x.kind==="routine"&&x.data.rt===t);lbShow(`<div class="rcw"><button class="rcx" data-lb="close">✕ Cerrar</button><div class="lbc"><div class="rck">Rutinas de ${RTN[t].toLowerCase()}</div>${L.length?L.map(x=>`<div class="lbr"><div><b>${esc(x.name)}</b><br><small>${esc(rtSum(x.data))}</small></div><button class="on" data-rt="${t==="mob"?"useMob":"useCt"}" data-v="${x.id}">${t==="mob"?"Añadir":"Cargar"}</button></div>`).join(""):'<div class="empty" style="color:#6f685e">Aún no hay rutinas de este tipo en la biblioteca.</div>'}</div></div>`)}
 else if(a==="useMob"){const x=LIB.find(y=>y.id===v);if(x){(S.mob=S.mob||[]).push(...x.data.items.map(m=>Object.assign({},m,{id:uid()})));lbClose();save();render()}}
 else if(a==="useCt"){const x=LIB.find(y=>y.id===v);if(x){const h=R().h,d=x.data,has=["sp_sau","sp_frio","sp_turco","sp_nat","sp_natm","sp_rond","sp_ord","sp_nota"].some(k=>h[k]);if(has&&!confirm("Esto sustituye el circuito de este día. ¿Continuar?"))return;h.sp_sau=d.sau||"";h.sp_frio=d.frio||"";h.sp_turco=d.turco||"";h.sp_nat=d.nat||"";h.sp_natm=d.natm||"";h.sp_rond=d.rond||"";h.sp_ord=d.ord||"";h.sp_nota=d.nota||"";lbClose();save();render()}}});
-const APP_V="2026-11-15.115";
+const APP_V="2026-11-15.116";
 const prLaunch=()=>!(CFG&&CFG.cobro_premium===true);
 const nx66={lk:a=>typeof lgLinks==="function"?lgLinks(a):"",from:()=>{try{return"Desde "+pnE(pnTiers()[0].mensual)+"/mes + IVA · "+lgTrial()+" días de prueba gratis"}catch(e){return"Desde 17,90 €/mes + IVA · 7 días de prueba gratis"}}};
 const REFS=[["Foster C. Monitoring training in athletes with reference to overtraining syndrome. Med Sci Sports Exerc. 1998;30(7):1164-1168.",""],["Foster C, Florhaug JA, Franklin J, et al. A new approach to monitoring exercise training. J Strength Cond Res. 2001;15(1):109-115.",""],["Gabbett TJ. The training-injury prevention paradox: should athletes be training smarter and harder? Br J Sports Med. 2016;50(5):273-280.","10.1136/bjsports-2015-095788"],["Impellizzeri FM, Tenan MS, Kempton T, Novak A, Coutts AJ. Acute:chronic workload ratio: conceptual issues and fundamental pitfalls. Int J Sports Physiol Perform. 2020;15(6):907-913.","10.1123/ijspp.2019-0864"],["Saw AE, Main LC, Gastin PB. Monitoring the athlete training response: subjective self-reported measures trump commonly used objective measures: a systematic review. Br J Sports Med. 2016;50(5):281-291.","10.1136/bjsports-2015-094758"],["Hooper SL, Mackinnon LT. Monitoring overtraining in athletes: recommendations. Sports Med. 1995;20(5):321-327.",""],["Walsh NP, Halson SL, Sargent C, et al. Sleep and the athlete: narrative review and 2021 expert consensus recommendations. Br J Sports Med. 2021;55(7):356-368.","10.1136/bjsports-2020-102025"],["Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass: a systematic review and meta-analysis. J Sports Sci. 2017;35(11):1073-1082.","10.1080/02640414.2016.1210197"],["Garthe I, Raastad T, Refsnes PE, Koivisto A, Sundgot-Borgen J. Effect of two different weight-loss rates on body composition and strength and power-related performance in elite athletes. Int J Sport Nutr Exerc Metab. 2011;21(2):97-104.",""],["Bull FC, Al-Ansari SS, Biddle S, et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med. 2020;54(24):1451-1462.","10.1136/bjsports-2020-102955"],["World Health Organization. Global Physical Activity Questionnaire (GPAQ): Analysis Guide. Geneva: WHO, Surveillance and Population-Based Prevention, Department of Chronic Diseases and Health Promotion.",""],["IPAQ Research Committee. Guidelines for Data Processing and Analysis of the International Physical Activity Questionnaire (IPAQ) - Short and Long Forms. 2005.",""]];
@@ -2246,7 +2248,7 @@ if(ROLE==="client"&&CL&&GATE&&GATE.nutri){try{const r=await SB.rpc("client_nutri
 if(ROLE==="coach"&&NUTRI){const r=await SB.from("chat_nutri").select("id,client_id").eq("is_nutri",false).order("id",{ascending:false}).limit(200);(r.data||[]).forEach(m=>{const k="n_"+m.client_id;if(first)sn[k]=Math.max(sn[k]||0,m.id);else if(m.id>(sn[k]||0))n[k]=(n[k]||0)+1});try{const sr=await SB.from("chat_staff").select("id,author_id").order("id",{ascending:false}).limit(100);if(!MYID){const u=(await SB.auth.getUser()).data.user;MYID=u?u.id:""}(sr.data||[]).forEach(m=>{if(m.author_id===MYID)return;if(first)sn.staff=Math.max(sn.staff||0,m.id);else if(m.id>(sn.staff||0))n.staff=(n.staff||0)+1})}catch(e){}}
 else if(ROLE==="coach"){const r=await SB.from("chat").select("id,ch,client_id").eq("is_coach",false).order("id",{ascending:false}).limit(200);(r.data||[]).forEach(m=>{const k=m.ch==="squad"?"squad":"p_"+m.client_id;if(first)sn[k]=Math.max(sn[k]||0,m.id);else if(m.id>(sn[k]||0))n[k]=(n[k]||0)+1});try{const sr=await SB.from("chat_staff").select("id,author_id").order("id",{ascending:false}).limit(100);if(!MYID){const u=(await SB.auth.getUser()).data.user;MYID=u?u.id:""}(sr.data||[]).forEach(m=>{if(m.author_id===MYID)return;if(first)sn.staff=Math.max(sn.staff||0,m.id);else if(m.id>(sn.staff||0))n.staff=(n.staff||0)+1})}catch(e){}}
 if(window.cdmCount)try{await window.cdmCount(n,sn,first)}catch(e){}if(first)setSeen(sn);if(J(n)!==J(NT)){NT=n;if(tab==="menu"||tab==="cli"||tab==="adm")render()}}catch(e){}}
-const ntfH=()=>{if(ROLE!=="client")return"";const sn=getSeen(),L=[],c=(NT.squad||0)+(NT.priv||0)+(NT.nutri||0);if(!(S.q&&S.q.done))L.push(["Completa tu cuestionario inicial (unos 8 min) para que tu entrenador pueda personalizar tu plan.","cue",S.q&&S.q.a&&Object.keys(S.q.a).length?"Continuar":"Empezar"]);const rr=Object.keys(S.rev||{}).find(x=>(S.rev[x].rs||{}).d&&!(S.rev[x].rs||{}).seen);if(rr)L.push(["Tu entrenador ha respondido tu revisión semanal.","rev","Ver respuesta"]);if(rvPend())L.push(["Hoy toca tu revisión semanal: peso, cómo te has sentido y fotos opcionales.","rev","Hacer revisión"]);if(c)L.push(["Tienes "+c+" mensaje"+(c>1?"s":"")+" nuevo"+(c>1?"s":"")+" en el chat.","chat","Abrir chat"]);if((S.pu||0)>(sn.plan||0))L.push(["Tu entrenador ha actualizado tus entrenamientos.","ent","Ver entrenos"]);return L.map(x=>`<div class="card row" style="border-top-color:#c4242f"><small style="color:#0d0d0d">${x[0]}</small><button class="on" data-act="tab" data-v="${x[1]}">${x[2]}</button></div>`).join("")};
+const ntfH=()=>{if(ROLE!=="client")return"";const sn=getSeen(),L=[],c=(NT.squad||0)+(NT.priv||0)+(NT.nutri||0);if(!(S.q&&S.q.done))L.push(["Completa tu cuestionario inicial (unos 8 min) para que tu entrenador pueda personalizar tu plan.","cue",S.q&&S.q.a&&Object.keys(S.q.a).length?"Continuar":"Empezar"]);if(posNeed())L.push(["Tu entrenador te pide 3 fotos de postura (son opcionales).","cue","Hacer fotos"]);const rr=Object.keys(S.rev||{}).find(x=>(S.rev[x].rs||{}).d&&!(S.rev[x].rs||{}).seen);if(rr)L.push(["Tu entrenador ha respondido tu revisión semanal.","rev","Ver respuesta"]);if(rvPend())L.push(["Hoy toca tu revisión semanal: peso, cómo te has sentido y fotos opcionales.","rev","Hacer revisión"]);if(c)L.push(["Tienes "+c+" mensaje"+(c>1?"s":"")+" nuevo"+(c>1?"s":"")+" en el chat.","chat","Abrir chat"]);if((S.pu||0)>(sn.plan||0))L.push(["Tu entrenador ha actualizado tus entrenamientos.","ent","Ver entrenos"]);return L.map(x=>`<div class="card row" style="border-top-color:#c4242f"><small style="color:#0d0d0d">${x[0]}</small><button class="on" data-act="tab" data-v="${x[1]}">${x[2]}</button></div>`).join("")};
 function pinB(m){const u=(m.url||"").indexOf("https://")===0?esc(m.url):"";return `<div class="pinb"><div class="row"><span>📌 <b>Fijado</b> <small>· ${esc(m.author)}</small></span>${ROLE==="coach"?`<button class="x" data-unpin="1">Quitar</button>`:""}</div><div style="white-space:pre-wrap;word-break:break-word">${lk(m.body||"")}</div>${u?`<a class="v" target="_blank" rel="noopener" href="${u}">Abrir archivo</a>`:""}</div>`}
 function chatL(){const CM=CH.filter(m=>m.kind!=="pin"),PN=CH.filter(m=>m.kind==="pin").pop(),pb=PN?pinB(PN):"";return pb+(CM.length?CM.map(m=>{const u=(m.url||"").indexOf("https://")===0?esc(m.url):"",md=!u?"":m.kind==="audio"?`<audio controls preload="none" src="${u}" style="width:100%"></audio>`:m.kind==="video"?`<video controls playsinline preload="metadata" src="${u}" style="max-width:100%;max-height:260px"></video>`:m.kind==="image"?`<img src="${u}" style="max-width:100%;max-height:260px">`:"",hd=m.is_coach?"entrenador":(m.author||"").toLowerCase().replace(/[^a-z0-9]/g,"");
 const nm=chatNm(m);if(window.cbOne&&(chn==="priv"||chn==="nutri"||chn==="cdm"))return window.cbOne(m,md);return `<div class="tw">${msgAv(m,nm)}<div style="flex:1;min-width:0"><div class="row"><span><b>${esc(nm)}</b> <small>${esc(chatRl(m,hd))} · ${new Date(m.created_at).toLocaleString("es-ES",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</small></span>${ROLE==="coach"?((chn==="squad"||chn==="staff")?`<button class="x" data-pin="${m.id}" title="Fijar mensaje">📌</button>`:"")+((chn==="cdm"?m.author_id===MYID:chn==="staff"?(m.author_id===MYID||ISADM):(chn==="nutri"?m.role==="nutri":true))?`<button class="x" data-act="cDelMsg" data-v="${m.id}">✕</button>`:""):""}</div>${m.body?`<div style="white-space:pre-wrap;word-break:break-word;margin-top:2px">${lk(m.body)}</div>`:""}${md?`<div style="margin-top:6px">${md}</div>`:""}</div></div>`}).join(""):"<small>Aún no hay mensajes.</small>")}
@@ -4250,6 +4252,196 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-pk]");if
   const n=pkVidSet(key,u);PK.ve="";PK.vu=null;PK.vm="✓ Vídeo guardado en "+n+(n===1?" ejercicio":" ejercicios")+" del método (y se usará en los ciclos nuevos).";render()}},true);
 document.addEventListener("input",ev=>{const t=ev.target;if(!t.dataset||t.dataset.pk!=="vu"||!pkOk())return;ev.stopPropagation();PK.vu=t.value},true);
 document.addEventListener("change",ev=>{const t=ev.target;if(!t.dataset||t.dataset.pk!=="vg"||!pkOk())return;ev.stopPropagation();if(t.value){PK.vu=t.value;PK.vm="";render()}},true);
+/* ===== v116 · Fotos de postura (frontal, lateral y espalda) en el cuestionario inicial =====
+   · Cada entrenador las activa en «Personalizar cuestionario» (coaches.cuestionario.pos). Es un paso más del cuestionario: opcional y con consentimiento.
+   · Las fotos van al bucket PRIVADO «posture» a través de la función «posture-files»: solo las ven el cliente y su entrenador.
+   · El entrenador las ve con un punto en cada articulación y líneas que los unen (19 puntos). Los detecta MediaPipe en el navegador del entrenador
+     (se descarga la primera vez) y quedan guardados; se pueden corregir arrastrando los puntos. */
+const POSP=[["front","Frontal","De frente, mirando a la cámara."],["side","Lateral","De lado (el que prefieras), mirando al frente."],["back","Espalda","De espaldas a la cámara."]];
+const POSN=["Nariz","Oreja izq.","Oreja der.","Hombro izq.","Hombro der.","Codo izq.","Codo der.","Muñeca izq.","Muñeca der.","Cadera izq.","Cadera der.","Rodilla izq.","Rodilla der.","Tobillo izq.","Tobillo der.","Talón izq.","Talón der.","Punta pie izq.","Punta pie der."];
+const POSI=[0,7,8,11,12,13,14,15,16,23,24,25,26,27,28,29,30,31,32];            /* índice de MediaPipe de cada uno de los 19 puntos */
+const POSS=[0,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2];                            /* lado del cuerpo: 0 centro · 1 izquierdo · 2 derecho */
+const POSL=[[1,2],[3,4],[9,10],[0,1],[0,2],[3,5],[5,7],[4,6],[6,8],[3,9],[4,10],[9,11],[11,13],[10,12],[12,14],[13,15],[15,17],[13,17],[14,16],[16,18],[14,18]];
+const POSC=["#ffffff","#f5b042","#4fc3f7"];
+const POSCDN="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14",POSMD="https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task";
+const POS={cid:"",L:null,ld:0,err:"",msg:"",ok:0,busy:"",t:0,ob:{},det:{},auto:0,skel:1,merr:"",big:null};
+const posOn=()=>!!CQCFG.pos;
+const posPl=p=>POSP.some(a=>a[0]===p),posU=u=>/^(https:\/\/|blob:|data:image\/)/.test(String(u||""));
+const posErr=e=>String((e&&e.message)||e||"No se pudo completar").slice(0,160);
+const posC=()=>!!(POS.ok||S.posc);
+const posNeed=()=>!!(CQCFG.pos&&ROLE==="client"&&S&&S.q&&S.q.done&&!POSP.every(p=>S.pp&&S.pp[p[0]]));
+function posKpOk(k){if(!Array.isArray(k)||k.length!==19)return null;const o=[];for(const p of k){if(!Array.isArray(p)||p.length<2)return null;const x=+p[0],y=+p[1],v=p.length>2?+p[2]:1;if(!isFinite(x)||!isFinite(y)||!isFinite(v))return null;o.push([x,y,v])}return o}
+/* de los 33 puntos de MediaPipe a los 19 que usamos; null si no se reconoce un cuerpo */
+function posKp(lm){if(!Array.isArray(lm)||lm.length<33)return null;const kp=POSI.map(i=>{const q=lm[i]||{};return[+(+q.x).toFixed(4),+(+q.y).toFixed(4),+(+(q.visibility==null?1:q.visibility)).toFixed(2)]});
+  if(kp.some(p=>!isFinite(p[0])||!isFinite(p[1])))return null;
+  const n=[3,4,9,10].filter(i=>kp[i][2]>=.3&&kp[i][0]>-.2&&kp[i][0]<1.2&&kp[i][1]>-.2&&kp[i][1]<1.2).length;return n>=2?kp:null}
+/* ¿están a la vista las articulaciones principales? (en el lateral basta con el lado que da a la cámara) */
+function posQ(pl,kp){const g=a=>a.every(i=>kp[i][2]>=.5&&kp[i][0]>=0&&kp[i][0]<=1&&kp[i][1]>=0&&kp[i][1]<=1);
+  return pl==="side"?(g([3,9,11,13])||g([4,10,12,14])?"ok":"low"):(g([3,4,9,10,11,12,13,14])?"ok":"low")}
+/* figura de pie para colocar los puntos a mano */
+function posDef(pl){const L=[[.5,.10],[.54,.095],[.46,.095],[.60,.22],[.40,.22],[.66,.36],[.34,.36],[.68,.48],[.32,.48],[.55,.50],[.45,.50],[.56,.70],[.44,.70],[.56,.90],[.44,.90],[.56,.93],[.44,.93],[.58,.95],[.42,.95]];
+  return L.map((p,i)=>{let x=p[0];if(pl==="back")x=1-x;if(pl==="side")x=.5+(x-.5)*.12*(POSS[i]===1?1:-1)*(POSS[i]===0?0:1);return[+x.toFixed(4),p[1],1]})}
+
+/* ---------- detector (MediaPipe, solo en el navegador del entrenador) ---------- */
+let posLM=null;
+async function posModel(){
+  if(window.__posDetect)return{detect:window.__posDetect};
+  if(posLM)return posLM;
+  posLM=(async()=>{const M=await import(POSCDN+"/vision_bundle.mjs"),vis=await M.FilesetResolver.forVisionTasks(POSCDN+"/wasm");
+    const mk=d=>M.PoseLandmarker.createFromOptions(vis,{baseOptions:{modelAssetPath:POSMD,delegate:d},runningMode:"IMAGE",numPoses:1,minPoseDetectionConfidence:.3,minPosePresenceConfidence:.3});
+    let lm;try{lm=await mk("GPU")}catch(e){lm=await mk("CPU")}
+    return{detect:img=>{const r=lm.detect(img);return r&&r.landmarks&&r.landmarks[0]||null}}})();
+  posLM.catch(()=>{posLM=null});return posLM}
+async function posBlob(pl){if(POS.ob[pl])return POS.ob[pl];const it=POS.L&&POS.L[pl];if(!it)throw new Error("Foto no disponible");const r=await fetch(it.url);if(!r.ok)throw new Error("No se pudo descargar la foto");return POS.ob[pl]=URL.createObjectURL(await r.blob())}
+const posImg=pl=>posBlob(pl).then(u=>new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error("No se pudo abrir la foto"));i.src=u}));
+async function posRun(pl,m){m=m||await posModel();const img=await posImg(pl);const it=POS.L[pl];if(it&&!it.w&&img.naturalWidth){it.w=img.naturalWidth;it.h=img.naturalHeight}return posKp(await m.detect(img))}
+async function posSaveKp(pl,kp,src){try{const r=await SB.functions.invoke("posture-files",{body:{action:"kp",client:POS.cid,plane:pl,kp,src}});if(r.error)throw new Error(await fnMsg(r.error));if(r.data&&r.data.error)throw new Error(r.data.error);return true}
+  catch(e){POS.msg="No se pudieron guardar los puntos ("+posErr(e)+"). Se ven igual, pero se volverán a calcular.";return false}}
+/* detecta los puntos de las fotos que aún no los tienen (una a una) y los guarda */
+async function posAuto(){if(POS.auto||ROLE!=="coach"||!POS.L)return;const c0=POS.cid,pend=POSP.map(p=>p[0]).filter(pl=>POS.L[pl]&&!POS.L[pl].kp&&POS.det[pl]!=="no"&&POS.det[pl]!=="err");if(!pend.length)return;
+  POS.auto=1;let m=null;
+  try{m=await posModel()}catch(e){POS.merr="No se pudo cargar el detector de articulaciones (hace falta internet). Puedes colocar los puntos a mano.";pend.forEach(pl=>POS.det[pl]="err");POS.auto=0;render();return}
+  try{for(const pl of pend){if(POS.cid!==c0)break;const it=POS.L&&POS.L[pl];if(!it||it.kp)continue;POS.det[pl]="run";render();
+      try{const kp=await posRun(pl,m);if(POS.cid!==c0||POS.L[pl]!==it)continue;if(!kp){POS.det[pl]="no";continue}
+        it.kp=kp;it.src="auto";POS.det[pl]="ok";render();await posSaveKp(pl,kp,"auto")}
+      catch(e){POS.det[pl]="err";POS.merr=posErr(e)}}}
+  finally{POS.auto=0;render();setTimeout(posAuto,0)}}
+
+/* ---------- carga de fotos (cliente: las suyas · entrenador: las de su cliente) ---------- */
+async function posLoad(){POS.ld=1;const c0=POS.cid;
+  try{const body=ROLE==="client"?{action:"list",u:CL.usr,p:CL.pwd}:{action:"list",client:CL.id};
+    const r=await SB.functions.invoke("posture-files",{body});if(r.error)throw new Error(await fnMsg(r.error));const d=r.data||{};if(d.error)throw new Error(d.error);
+    if(POS.cid!==c0)return;
+    const L={};(d.items||[]).forEach(i=>{if(i&&posPl(i.plane)&&posU(i.url))L[i.plane]={plane:i.plane,url:i.url,w:+i.w||0,h:+i.h||0,kp:posKpOk(i.kp),src:i.src||null,at:i.at||""}});
+    POS.L=L;POS.t=Date.now();POS.err="";
+    if(ROLE==="client"){const pp={};POSP.forEach(p=>{if(L[p[0]])pp[p[0]]=(S.pp&&S.pp[p[0]])||Date.now()});if(Object.keys(pp).join()!==Object.keys(S.pp||{}).join()){S.pp=pp;save()}}}
+  catch(e){if(POS.cid===c0){POS.err=posErr(e);POS.L=POS.L||{}}}
+  POS.ld=0;render();if(ROLE==="coach")posAuto()}
+function posGo(){if(ROLE!=="client"||!CL||!CL.id)return;if(POS.cid!==CL.id){POS.cid=CL.id;POS.L=null;POS.err="";POS.msg="";POS.ob={};POS.ok=0}
+  if(POS.L===null&&!POS.ld&&!POS.err)posLoad()}
+
+/* ---------- dibujo: foto + puntos + líneas ---------- */
+const posMid=(kp,a,b,W,H)=>[(kp[a][0]+kp[b][0])/2*W,(kp[a][1]+kp[b][1])/2*H];
+function posPt(kp,c,W,H){if(c==="E")return posMid(kp,1,2,W,H);if(c==="S")return posMid(kp,3,4,W,H);if(c==="P")return posMid(kp,9,10,W,H);return[kp[+c][0]*W,kp[+c][1]*H]}
+function posSvg(pl,kp,big,sel){const it=(POS.L&&POS.L[pl])||{},W=1000,H=Math.round(W*((+it.h||4)/(+it.w||3))),R=big?9:13,SW=big?4:7;
+  const ln=(a,b,c,w,op,da)=>{const A=posPt(kp,a,W,H),B=posPt(kp,b,W,H);return`<line data-ln="${a}-${b}" x1="${A[0].toFixed(1)}" y1="${A[1].toFixed(1)}" x2="${B[0].toFixed(1)}" y2="${B[1].toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}"${da?` stroke-dasharray="${da}"`:""}/>`};
+  const con=POSL.map(([a,b])=>[a,b,POSC[POSS[a]===POSS[b]?POSS[a]:0],kp[a][2]<.4||kp[b][2]<.4]);
+  let o=`<svg class="pos-sv" viewBox="0 0 ${W} ${H}" data-h="${H}" preserveAspectRatio="none" aria-hidden="true">`;
+  con.forEach(c=>o+=ln(c[0],c[1],"#000",SW+3,c[3]?.25:.5));o+=ln("E","S","#000",SW+3,.5)+ln("S","P","#000",SW+3,.5);
+  con.forEach(c=>o+=ln(c[0],c[1],c[2],SW,c[3]?.45:.95));o+=ln("E","S","#9be37a",SW*.8,.95,"14 10")+ln("S","P","#9be37a",SW*.8,.95,"14 10");
+  kp.forEach((p,i)=>{o+=`<circle class="pos-pt" data-pi="${i}" cx="${(p[0]*W).toFixed(1)}" cy="${(p[1]*H).toFixed(1)}" r="${R}" fill="${POSC[POSS[i]]}" stroke="#000" stroke-width="${big?3:4}" opacity="${p[2]<.4?.55:1}"/>`});
+  if(big)kp.forEach((p,i)=>{o+=`<circle class="pos-hit" data-pi="${i}" cx="${(p[0]*W).toFixed(1)}" cy="${(p[1]*H).toFixed(1)}" r="34" fill="transparent"/>`});
+  if(big&&sel!=null&&kp[sel])o+=`<text class="pos-lb" data-lb="1" x="${Math.min(W-170,Math.max(6,kp[sel][0]*W+16)).toFixed(1)}" y="${Math.max(30,kp[sel][1]*H-16).toFixed(1)}">${esc(POSN[sel])}</text>`;
+  return o+"</svg>"}
+function posFrame(p){const pl=p[0],it=POS.L[pl],st=POS.det[pl],date=it.at?new Date(it.at).toLocaleDateString("es-ES",{day:"numeric",month:"short"}):"";let bd="",sv="";
+  if(it.kp){sv=POS.skel?posSvg(pl,it.kp,false):"";bd=it.src==="manual"?'<span class="pos-bd ok">Corregidos a mano</span>':posQ(pl,it.kp)==="low"?'<span class="pos-bd w">Revisa los puntos</span>':'<span class="pos-bd ok">Puntos automáticos</span>'}
+  else if(st==="run")bd='<span class="pos-bd">Detectando…</span>';
+  else if(st==="no")bd=`<span class="pos-bd w">No se ve el cuerpo entero</span><button class="x" data-ps="man" data-v="${pl}">Colocar a mano</button>`;
+  else if(st==="err")bd=`<span class="pos-bd w">Sin detector</span><button class="x" data-ps="man" data-v="${pl}">Colocar a mano</button><button class="x" data-ps="retry">Reintentar</button>`;
+  else bd='<span class="pos-bd">En cola…</span>';
+  return`<div class="pos-f"><div class="pos-fw" data-ps="big" data-v="${pl}" role="button" tabindex="0" aria-label="Ampliar la foto ${p[1]}"><img src="${esc(POS.ob[pl]||it.url)}" alt="Foto ${p[1]}">${sv}</div><div class="pos-fc"><b>${p[1]}</b><span class="pos-dt">${date}</span>${bd}</div></div>`}
+
+/* ---------- entrenador: tarjeta en la pestaña «Cuestionario» del cliente ---------- */
+function posH(){
+  if(ROLE!=="coach"||NUTRI||!CL||!CL.id)return"";
+  if(POS.cid!==CL.id){POS.cid=CL.id;POS.L=null;POS.err="";POS.msg="";POS.ob={};POS.det={};POS.auto=0;POS.merr="";if(POS.big){POS.big=null;posBigDraw()}}
+  else if(POS.L&&!POS.ld&&Date.now()-POS.t>45*60000){POS.L=null;POS.ob={}}
+  const flags=S&&S.pp&&Object.keys(S.pp).length;if(!posOn()&&!flags&&!(POS.L&&Object.keys(POS.L).length))return"";
+  if(POS.L===null&&!POS.ld&&!POS.err)posLoad();
+  const any=POS.L&&Object.keys(POS.L).length,nm=esc((CL.name||"El cliente").split(" ")[0]);let b;
+  if(POS.err&&!any)b=`<div class="pos-n">${esc(POS.err)}</div><div class="bar"><button data-ps="refresh">Reintentar</button></div>`;
+  else if(POS.L===null||(POS.ld&&!POS.L))b='<div class="pos-n">Cargando fotos…</div>';
+  else if(!any)b=`<div class="pos-n">${nm} aún no ha subido las fotos de postura. Las verás aquí, con un punto y una línea en cada articulación, en cuanto las suba.</div>`;
+  else b=`<div class="bar"><button class="${POS.skel?"on":""}" data-ps="skel">Puntos y líneas</button><button data-ps="refresh">↻ Actualizar</button></div>
+<div class="pos-lg"><span><i style="background:${POSC[1]}"></i>Lado izquierdo</span><span><i style="background:${POSC[2]}"></i>Lado derecho</span><span><i style="background:#9be37a"></i>Eje cabeza-tronco</span></div>
+<div class="pos-gr">${POSP.filter(p=>POS.L[p[0]]).map(posFrame).join("")}</div>
+${POS.merr&&POSP.some(p=>POS.det[p[0]]==="err")?`<div class="pos-n">${esc(POS.merr)}</div>`:""}
+<div class="pos-n">Toca una foto para ampliarla y corregir los puntos arrastrándolos. La detección es orientativa: revísala antes de sacar conclusiones.</div>`;
+  return`<div class="card pos-card"><b>📸 Fotos de postura</b><div class="pos-n">Privadas: solo las ves tú y ${nm}.</div>${b}</div>`}
+
+/* ---------- vista ampliada con puntos que se arrastran ---------- */
+function posBigOpen(pl,man){const it=POS.L&&POS.L[pl];if(!it)return;POS.msg="";POS.big={pl,kp:it.kp?it.kp.map(p=>p.slice()):null,src:it.src||null,dirty:0,edited:0,sel:null,drag:null,busy:0};if(man)posBigMan();posBigDraw()}
+function posBigMan(){const b=POS.big;if(!b)return;b.kp=posDef(b.pl);b.src="manual";b.edited=1;b.dirty=1}
+function posBigDraw(){let o=document.getElementById("posbig");const b=POS.big;
+  if(!b||!POS.L||!POS.L[b.pl]){if(o)o.remove();document.body.classList.remove("posbo");return}
+  const it=POS.L[b.pl],nm=(POSP.find(a=>a[0]===b.pl)||[])[1]||"";
+  if(!o){o=document.createElement("div");o.id="posbig";o.className="posbig";document.body.appendChild(o);document.body.classList.add("posbo")}
+  const ar=(+it.w||3)/(+it.h||4);
+  o.innerHTML=`<div class="posbw" role="dialog" aria-label="Foto ${nm}"><div class="posbh"><b>${nm}</b><span>${b.kp?"Arrastra un punto para corregirlo":"Aún no hay puntos en esta foto"}</span></div>
+<div class="posbi" id="posbi" style="--ar:${ar.toFixed(4)}"><img src="${esc(POS.ob[b.pl]||it.url)}" alt="Foto ${nm}">${b.kp?posSvg(b.pl,b.kp,true,b.sel):""}</div>
+<div class="posbb">${b.kp?`<button class="on" data-ps="bsave"${b.dirty?"":" disabled"}>Guardar puntos</button>`:`<button class="on" data-ps="bman">Colocar puntos a mano</button>`}<button data-ps="bauto"${b.busy?" disabled":""}>${b.busy?"Detectando…":"Detectar de nuevo"}</button><button data-ps="bx">Cerrar</button></div>${POS.msg?`<div class="pos-m">${esc(POS.msg)}</div>`:""}</div>`}
+function posBigUpd(){const b=POS.big,sv=document.querySelector("#posbi .pos-sv");if(!b||!b.kp||!sv)return;const W=1000,H=+sv.dataset.h;
+  sv.querySelectorAll("[data-ln]").forEach(l=>{const[a,c]=l.dataset.ln.split("-"),A=posPt(b.kp,a,W,H),B=posPt(b.kp,c,W,H);l.setAttribute("x1",A[0].toFixed(1));l.setAttribute("y1",A[1].toFixed(1));l.setAttribute("x2",B[0].toFixed(1));l.setAttribute("y2",B[1].toFixed(1))});
+  sv.querySelectorAll("[data-pi]").forEach(c=>{const p=b.kp[+c.dataset.pi];c.setAttribute("cx",(p[0]*W).toFixed(1));c.setAttribute("cy",(p[1]*H).toFixed(1))});
+  let t=sv.querySelector("[data-lb]");if(b.sel==null){if(t)t.remove();return}
+  if(!t){t=document.createElementNS("http://www.w3.org/2000/svg","text");t.setAttribute("class","pos-lb");t.setAttribute("data-lb","1");sv.appendChild(t)}
+  t.textContent=POSN[b.sel];const p=b.kp[b.sel];t.setAttribute("x",Math.min(W-170,Math.max(6,p[0]*W+16)).toFixed(1));t.setAttribute("y",Math.max(30,p[1]*H-16).toFixed(1))}
+async function posBigAuto(){const b=POS.big;if(!b||b.busy)return;b.busy=1;POS.msg="";posBigDraw();
+  try{const kp=await posRun(b.pl);if(POS.big!==b)return;if(!kp)POS.msg="No se ha reconocido el cuerpo en esta foto. Puedes colocar los puntos a mano.";else{b.kp=kp;b.src="auto";b.edited=0;b.dirty=1}}
+  catch(e){POS.msg="No se pudo detectar: "+posErr(e)}
+  if(POS.big===b){b.busy=0;posBigDraw()}}
+async function posBigSave(){const b=POS.big;if(!b||!b.kp||!b.dirty)return;const it=POS.L[b.pl],src=b.edited?"manual":"auto";POS.msg="";
+  if(await posSaveKp(b.pl,b.kp,src)){it.kp=b.kp.map(p=>p.slice());it.src=src;POS.det[b.pl]="ok";POS.big=null;posBigDraw();render()}else posBigDraw()}
+
+/* ---------- cliente: paso del cuestionario y tarjeta para hacer/repetir las fotos ---------- */
+const POSIC={front:'<svg viewBox="0 0 60 120"><circle cx="30" cy="12" r="8"/><path d="M30 22v40M12 34h36M12 34l-4 34M48 34l4 34M30 62l-9 52M30 62l9 52"/></svg>',
+  side:'<svg viewBox="0 0 60 120"><circle cx="30" cy="12" r="8"/><path d="M30 22v40M30 34l9 24M30 62l-4 52M30 62l7 52"/></svg>',
+  back:'<svg viewBox="0 0 60 120"><circle cx="30" cy="12" r="8"/><path d="M12 34h36M12 34l-4 34M48 34l4 34M30 62l-9 52M30 62l9 52"/><path d="M30 22v40" stroke-dasharray="3 3"/></svg>'};
+function posSlots(){posGo();const c=posC(),can=c&&!POS.busy,any=POS.L&&Object.keys(POS.L).length;
+  return`<div class="pos-gr3">${POSP.map(p=>{const it=POS.L&&POS.L[p[0]],bz=POS.busy===p[0];
+    return`<div class="pos-s"><div class="pos-st"><b>${p[1]}</b><div class="pos-n">${p[2]}</div></div><div class="pos-ph">${it?`<img src="${esc(it.url)}" alt="Tu foto ${p[1]}">`:`<div class="pos-e" aria-hidden="true">${POSIC[p[0]]}</div>`}${bz?'<div class="pos-ov">Subiendo…</div>':""}${it&&!bz?'<span class="pos-ok" aria-label="Foto guardada">✓</span>':""}</div><label class="pos-b${can?"":" off"}">${it?"Repetir foto":"Hacer foto"}<input type="file" accept="image/*" data-ps-f="${p[0]}" hidden${can?"":" disabled"}></label></div>`}).join("")}</div>
+${POS.msg?`<div class="pos-m">${esc(POS.msg)}</div>`:""}${POS.err&&!any?`<div class="pos-m">${esc(POS.err)}</div>`:""}${any?'<div class="bar"><button class="x" data-ps="del">Borrar mis fotos</button></div>':""}`}
+const posStepH=()=>`<div class="pos-n">Para ver tu postura con precisión, tu entrenador te pide 3 fotos: de frente, de lado y de espalda. Es opcional: puedes saltarte este paso y hacerlas más tarde desde tu menú.</div>
+<div class="pos-n"><b>Cómo hacerlas:</b> ropa ajustada o de deporte, descalzo, de pie y relajado con los brazos sueltos · móvil apoyado a la altura de la cadera, a 2-3 m y con luz de frente · que se te vea entero, de la cabeza a los pies · usa el temporizador de la cámara o pide a alguien que te las haga.</div>
+<label class="pos-c"><input type="checkbox" data-ps-ok="1"${posC()?" checked":""}> Acepto que mi entrenador vea estas fotos para valorar mi postura. Se guardan en un espacio privado y puedo borrarlas cuando quiera.</label>${posSlots()}`;
+const posCardH=()=>(posOn()||(S.pp&&Object.keys(S.pp).length))?`<div class="card pos-card"><b>📸 Tus fotos de postura</b>${posStepH()}</div>`:"";
+/* reduce la foto a 1280 px, la corrige de orientación y la pasa a JPEG */
+async function posShrink(f){let im;try{im=await createImageBitmap(f,{imageOrientation:"from-image"})}catch(e){im=await new Promise((ok,ko)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=()=>ko(new Error("No se pudo leer la foto."));i.src=u})}
+  const W=im.width||im.naturalWidth,H=im.height||im.naturalHeight;if(!W||!H)throw new Error("No se pudo leer la foto.");
+  const k=Math.min(1,1280/Math.max(W,H)),w=Math.round(W*k),h=Math.round(H*k),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);
+  const blob=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.85));if(!blob)throw new Error("No se pudo preparar la foto.");return{blob,w,h,url:URL.createObjectURL(blob)}}
+async function posUp(pl,f){if(POS.busy||!posC()||ROLE!=="client"||!CL)return;POS.busy=pl;POS.msg="";render();
+  try{if(!/^image\//.test(f.type||"")&&!/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name||""))throw new Error("Elige una foto (JPG, PNG o similar).");
+    const sh=await posShrink(f),r=await SB.functions.invoke("posture-files",{body:{action:"upload",u:CL.usr,p:CL.pwd,plane:pl,size:sh.blob.size}});
+    if(r.error)throw new Error(await fnMsg(r.error));const d=r.data||{};if(!d.path||!d.token)throw new Error(d.error||"No se pudo preparar la subida");
+    const up=await SB.storage.from("posture").uploadToSignedUrl(d.path,d.token,sh.blob,{contentType:"image/jpeg"});if(up&&up.error)throw up.error;
+    const r2=await SB.functions.invoke("posture-files",{body:{action:"save",u:CL.usr,p:CL.pwd,plane:pl,path:d.path,w:sh.w,h:sh.h,consent:true}});
+    if(r2.error)throw new Error(await fnMsg(r2.error));if(r2.data&&r2.data.error)throw new Error(r2.data.error);
+    POS.L=POS.L||{};POS.L[pl]={plane:pl,url:sh.url,w:sh.w,h:sh.h,kp:null,src:null,at:new Date().toISOString()};
+    S.pp=S.pp||{};S.pp[pl]=Date.now();if(!S.posc)S.posc=Date.now();save();POS.msg="✓ Foto "+(POSP.find(a=>a[0]===pl)||[])[1].toLowerCase()+" guardada"}
+  catch(e){POS.msg=posErr(e)}
+  POS.busy="";render()}
+async function posDel(){if(ROLE!=="client"||!CL||POS.busy)return;if(!confirm("¿Borrar tus fotos de postura? Tu entrenador dejará de verlas."))return;POS.busy="x";POS.msg="";render();
+  try{const r=await SB.functions.invoke("posture-files",{body:{action:"delete",u:CL.usr,p:CL.pwd}});if(r.error)throw new Error(await fnMsg(r.error));if(r.data&&r.data.error)throw new Error(r.data.error);
+    POS.L={};POS.ob={};S.pp={};save();POS.msg="Fotos borradas."}
+  catch(e){POS.msg=posErr(e)}
+  POS.busy="";render()}
+
+/* ---------- eventos ---------- */
+document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-ps]");if(!b)return;const a=b.dataset.ps,v=b.dataset.v,co=ROLE==="coach"&&!NUTRI;
+  if(a==="del"){ev.preventDefault();posDel();return}
+  if(!co)return;ev.preventDefault();
+  if(a==="skel"){POS.skel=POS.skel?0:1;render()}
+  else if(a==="refresh"){POS.L=null;POS.err="";POS.ob={};POS.det={};POS.merr="";render()}
+  else if(a==="retry"){POSP.forEach(p=>{if(POS.det[p[0]]==="err")delete POS.det[p[0]]});POS.merr="";posLM=null;render();posAuto()}
+  else if(a==="big"){if(posPl(v))posBigOpen(v)}
+  else if(a==="man"){if(posPl(v))posBigOpen(v,1)}
+  else if(a==="bx"){if(POS.big&&POS.big.dirty&&!confirm("¿Descartar los cambios en los puntos?"))return;POS.big=null;POS.msg="";posBigDraw()}
+  else if(a==="bman"){posBigMan();posBigDraw()}
+  else if(a==="bauto")posBigAuto();
+  else if(a==="bsave")posBigSave()},true);
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&POS.big){const b=POS.big;if(b.dirty&&!confirm("¿Descartar los cambios en los puntos?"))return;POS.big=null;posBigDraw();return}
+  if((ev.key==="Enter"||ev.key===" ")&&ev.target&&ev.target.dataset&&ev.target.dataset.ps==="big"){ev.preventDefault();ev.target.click()}});
+document.addEventListener("change",ev=>{const t=ev.target;if(!t||!t.dataset)return;
+  if(t.dataset.psOk!==undefined){if(ROLE!=="client")return;POS.ok=t.checked?1:0;if(!t.checked&&S.posc){delete S.posc;save()}render();return}
+  if(t.dataset.psF!==undefined){const pl=t.dataset.psF,f=t.files&&t.files[0];t.value="";if(f&&posPl(pl))posUp(pl,f)}});
+document.addEventListener("pointerdown",ev=>{const c=ev.target.closest&&ev.target.closest("#posbi [data-pi]"),b=POS.big;if(!c||!b||!b.kp)return;ev.preventDefault();b.drag=+c.dataset.pi;b.sel=b.drag;posBigUpd()},true);
+document.addEventListener("pointermove",ev=>{const b=POS.big;if(!b||b.drag==null||!b.kp)return;const r=document.getElementById("posbi");if(!r)return;const bb=r.getBoundingClientRect();if(!bb.width||!bb.height)return;
+  const p=b.kp[b.drag];p[0]=Math.min(1,Math.max(0,(ev.clientX-bb.left)/bb.width));p[1]=Math.min(1,Math.max(0,(ev.clientY-bb.top)/bb.height));p[2]=1;b.dirty=1;b.edited=1;posBigUpd()},true);
+const posUpEnd=()=>{const b=POS.big;if(!b||b.drag==null)return;b.drag=null;posBigDraw()};
+document.addEventListener("pointerup",posUpEnd,true);document.addEventListener("pointercancel",posUpEnd,true);
+
+const cqPosH=()=>`<div class="card"><b>📸 Fotos de postura</b><div class="pos-n">Pide a tus atletas 3 fotos (frontal, lateral y espalda) dentro del cuestionario. Tú las verás con un punto y una línea en cada articulación para detectar desviaciones. Solo las veis tú y el atleta. Se aplica al pulsar «Guardar».</div><div class="qa"><span style="text-align:left">Pedir las fotos</span><button class="${CQCFG.pos?"on":""}" data-act="cqPos">${CQCFG.pos?"Activadas":"Desactivadas"}</button></div></div>`;
 render();boot();const lp=(f,a,b)=>{const t=()=>{try{f()}catch(e){}setTimeout(t,a+Math.random()*b)};setTimeout(t,a+Math.random()*b)};lp(poll,9000,4000);lp(ntf,40000,15000);lp(()=>{if((tab==="chat"||(tab==="adm"&&adT==="ch"))&&USER&&!document.hidden)chatFetch()},4000,1500);setInterval(()=>{const e=$("rtl");if(e&&rt.on)e.textContent="⏱ "+fmtT((Date.now()-rt.t0)/1000)},500);document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
 </script>
 <script>
@@ -5163,6 +5355,52 @@ html[data-theme=light] .rgsub,html[data-theme=light] .rgo{color:#5d564c}
 .pkv .qc{flex:none;margin:0}
 .pkve{background:#f4f0e8;border-radius:12px;padding:4px 12px 12px;margin:0 0 8px}
 .pkve input,.pkve select{width:100%}
+/* v116 · fotos de postura */
+.pos-n{font-size:13px;line-height:1.45;color:#4a4742;margin:8px 0}
+.pos-n b{color:#1a1a1c}
+.pos-c{display:flex;gap:8px;align-items:flex-start;text-transform:none;font-size:13px;line-height:1.4;margin:10px 0;color:#1a1a1c}
+.pos-c input{width:auto;margin-top:2px;flex:none}
+.pos-gr3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
+.pos-s{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pos-st b{font-size:13px}
+.pos-st .pos-n{font-size:11px;margin:2px 0 0}
+.pos-ph{position:relative;aspect-ratio:3/4;border:1px dashed #cfc7b8;border-radius:12px;overflow:hidden;background:#f6f2ea;display:flex;align-items:center;justify-content:center}
+.pos-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.pos-e{width:46%}
+.pos-e svg{width:100%;height:auto;fill:none;stroke:#b9b2a6;stroke-width:3;stroke-linecap:round}
+.pos-ov{position:absolute;inset:0;background:rgba(255,255,255,.78);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#1a1a1c}
+.pos-ok{position:absolute;right:6px;top:6px;width:22px;height:22px;border-radius:50%;background:#1f7a3d;color:#fff;font-size:13px;line-height:22px;text-align:center}
+.pos-b{display:block;text-align:center;background:#1a1a1c;color:#fff;border-radius:10px;padding:9px 6px;font-size:12px;font-weight:600;cursor:pointer;text-transform:none;letter-spacing:0}
+.pos-b.off{background:#bdb8ae;cursor:not-allowed}
+.pos-m{font-size:12px;line-height:1.4;margin:8px 0;padding:8px 10px;border-radius:10px;background:#f6f2ea;color:#1a1a1c}
+.pos-lg{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:#4a4742;margin:6px 0}
+.pos-lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid #000}
+.pos-gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:8px}
+.pos-f{border:1px solid #e3ddd1;border-radius:14px;overflow:hidden;background:#fff;min-width:0}
+.pos-fw{position:relative;line-height:0;cursor:zoom-in;background:#111}
+.pos-fw img{width:100%;display:block}
+.pos-sv{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.pos-fc{padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px}
+.pos-fc b{font-size:13px}
+.pos-dt{color:#7a766e}
+.pos-bd{font-size:11px;padding:2px 8px;border-radius:99px;background:#eee9df;color:#4a4742}
+.pos-bd.ok{background:#e1f1e6;color:#1f5d34}
+.pos-bd.w{background:#fbe9d0;color:#8a4b00}
+.posbo{overflow:hidden}
+.posbig{position:fixed;inset:0;z-index:10000;background:rgba(10,10,12,.88);display:flex;align-items:center;justify-content:center;padding:10px}
+.posbw{background:#fffdf8;border-radius:16px;max-width:min(94vw,640px);max-height:96vh;display:flex;flex-direction:column;padding:12px;gap:8px;overflow:auto}
+.posbh{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+.posbh span{font-size:12px;color:#7a766e}
+.posbi{position:relative;line-height:0;background:#111;border-radius:10px;overflow:hidden;margin:0 auto;aspect-ratio:var(--ar,.75);width:min(100%,calc(70vh*var(--ar,.75)))}
+.posbi img{width:100%;height:100%;display:block;object-fit:fill}
+.posbi .pos-sv{pointer-events:auto;touch-action:none}
+.posbi .pos-hit{cursor:grab;touch-action:none}
+.posbi .pos-pt{pointer-events:none}
+.pos-lb{font:600 26px/1 system-ui,sans-serif;fill:#fff;stroke:#000;stroke-width:5px;paint-order:stroke;pointer-events:none}
+.posbb{display:flex;flex-wrap:wrap;gap:8px}
+.posbb button{flex:1;min-width:120px}
+.posbb button[disabled]{opacity:.45}
+@media (max-width:380px){.pos-gr3{gap:6px}.pos-b{font-size:11px;padding:8px 2px}}
 </style>
 <script>
 (function(){
