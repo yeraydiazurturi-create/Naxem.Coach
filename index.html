@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-version" content="2026-11-15.127">
+<meta name="app-version" content="2026-11-15.128">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nexum</title>
@@ -892,7 +892,7 @@ const canDel=s=>!CLI()||!!(GATE&&GATE.sin_coach)||isLog(s)||!!(s&&s.own);
 function homeT(){spReg();if(!et)return spGridH();if(et==="__sp")return'<div class="bar"><button data-act="etp" data-v="">‹ Tipos</button></div>'+spPickH();
 return '<div class="bar"><button data-act="etp" data-v="">‹ Tipos</button></div>'+(et==="athlet"?athletH():homeH())}
 function homeH(){const c=S.sessions.filter(s=>sty(s)===et&&!s.done).sort(ordSes).map(s=>{if(s.pgm)return pgmCard(s);const t=stats(s);return `<div class="card"><div class="row"><b>${esc(s.name)}</b><small>${s.done?"✅ Realizada":s.rec?"🔁 Semanal":"🗓️ Plan"}</small></div><small>${s.rec?"Cada "+dowTxt(s.dow):esc(s.date)} · ${isLog(s)?(s.dist?s.dist+" km":"registro"):s.ex.length+" ejercicios"}${t.m?" · "+t.m+" min":""}${s.own?` <span style="white-space:nowrap">· ${CLI()?"✍️ Creado por ti":"✍️ Creado por el atleta"}</span>`:""}</small><div class="sum"><span>sRPE <b>${t.load}</b></span><span><b>${Math.round(t.vol)}</b> kg</span></div><div class="ex">${s.ex.filter(e=>e.name).slice(0,4).map(e=>esc(e.name)).join(" · ")}</div><div class="bar" style="margin:8px 0 0"><button class="on" data-act="openS" data-v="${s.id}">Abrir</button>${rgBar(s)}${CLI()?`<button data-v21="shs" data-id="${s.id}">Compartir</button>`:""}${plBtn(s)}${CLP()?"":`<button data-act="dup" data-v="${s.id}">Duplicar</button>`}${canDel(s)?`<button data-act="delS" data-v="${s.id}">Eliminar</button>`:""}</div></div>`}).join("");
-return ((false)?"":`<div class="bar"><button class="w" data-act="tab" data-v="crt">+ Crear entrenamiento</button>${LG.includes(et)?'<button data-act="newS">+ Registro rápido</button>':""}${pgmOk()?`<button data-pgm="open" data-sp="${esc(et)}">📅 Programar</button>`:""}</div>`)+rgSecH()+(c?`<div class="charts">${c}</div>`:'<div class="empty">'+(rgLoose(et).length?'No tienes entrenamientos pendientes. Los que ya hiciste están en «Registros».':'Aquí aparecerán los entrenamientos que crees.')+'</div>')}
+return ((false)?"":`<div class="bar">${CLI()?`<button class="w on" data-rr="open" data-ty="${esc(cty())}">✅ Registrar entreno</button>`:""}<button class="w" data-act="tab" data-v="crt">+ Crear entrenamiento</button>${LG.includes(et)?'<button data-act="newS">+ Registro rápido</button>':""}${pgmOk()?`<button data-pgm="open" data-sp="${esc(et)}">📅 Programar</button>`:""}</div>`)+rgSecH()+(c?`<div class="charts">${c}</div>`:'<div class="empty">'+(rgLoose(et).length?'No tienes entrenamientos pendientes. Los que ya hiciste están en «Registros».':'Aquí aparecerán los entrenamientos que crees. Si ya has entrenado, pulsa «Registrar entreno».')+'</div>')}
 const TP=["Velocidad","Fuerza","Resistencia","Soporte","Antropometría"];
 const TC=[["s10","Velocidad","Sprint 10 m","s","min"],["s40","Velocidad","Sprint 40 m","s","min"],["t5105","Velocidad","Prueba 5-10-5","s","min"],["sj","Velocidad","Squat jump","cm"],["cmj","Velocidad","CMJ","cm"],["cmja","Velocidad","CMJ con brazos","cm"],["dj","Velocidad","Drop jump","cm"],["depj","Velocidad","Depth jump","cm"],
 ["pb","Fuerza","Press banca con barra","kg","","w"],["ss","Fuerza","Sentadilla con barra alta","kg","","w"],["dom","Fuerza","Dominadas máx. reps","reps"],["doml","Fuerza","Dominadas lastradas","kg","","w"],["pmh","Fuerza","Peso muerto hexagonal","kg","","w"],["hip","Fuerza","Hip-thrust","kg","","w"],
@@ -1928,7 +1928,7 @@ else if(a==="saveCt"){const h=R().h;rtOpen("ct",{name:"",sau:h.sp_sau||"",frio:h
 else if(a==="pickMob"||a==="pickCt"){const t=a==="pickMob"?"mob":"ct",L=LIB.filter(x=>x.kind==="routine"&&x.data.rt===t);lbShow(`<div class="rcw"><button class="rcx" data-lb="close">✕ Cerrar</button><div class="lbc"><div class="rck">Rutinas de ${RTN[t].toLowerCase()}</div>${L.length?L.map(x=>`<div class="lbr"><div><b>${esc(x.name)}</b><br><small>${esc(rtSum(x.data))}</small></div><button class="on" data-rt="${t==="mob"?"useMob":"useCt"}" data-v="${x.id}">${t==="mob"?"Añadir":"Cargar"}</button></div>`).join(""):'<div class="empty" style="color:#afa191">Aún no hay rutinas de este tipo en la biblioteca.</div>'}</div></div>`)}
 else if(a==="useMob"){const x=LIB.find(y=>y.id===v);if(x){(S.mob=S.mob||[]).push(...x.data.items.map(m=>Object.assign({},m,{id:uid()})));lbClose();save();render()}}
 else if(a==="useCt"){const x=LIB.find(y=>y.id===v);if(x){const h=R().h,d=x.data,has=["sp_sau","sp_frio","sp_turco","sp_nat","sp_natm","sp_rond","sp_ord","sp_nota"].some(k=>h[k]);if(has&&!confirm("Esto sustituye el circuito de este día. ¿Continuar?"))return;h.sp_sau=d.sau||"";h.sp_frio=d.frio||"";h.sp_turco=d.turco||"";h.sp_nat=d.nat||"";h.sp_natm=d.natm||"";h.sp_rond=d.rond||"";h.sp_ord=d.ord||"";h.sp_nota=d.nota||"";lbClose();save();render()}}});
-const APP_V="2026-11-15.127";
+const APP_V="2026-11-15.128";
 const prLaunch=()=>!(CFG&&CFG.cobro_premium===true);
 const nx66={lk:a=>typeof lgLinks==="function"?lgLinks(a):"",from:()=>{try{return"Desde "+pnE(pnTiers()[0].mensual)+"/mes + IVA · "+lgTrial()+" días de prueba gratis"}catch(e){return"Desde 17,90 €/mes + IVA · 7 días de prueba gratis"}}};
 const REFS=[["Foster C. Monitoring training in athletes with reference to overtraining syndrome. Med Sci Sports Exerc. 1998;30(7):1164-1168.",""],["Foster C, Florhaug JA, Franklin J, et al. A new approach to monitoring exercise training. J Strength Cond Res. 2001;15(1):109-115.",""],["Gabbett TJ. The training-injury prevention paradox: should athletes be training smarter and harder? Br J Sports Med. 2016;50(5):273-280.","10.1136/bjsports-2015-095788"],["Impellizzeri FM, Tenan MS, Kempton T, Novak A, Coutts AJ. Acute:chronic workload ratio: conceptual issues and fundamental pitfalls. Int J Sports Physiol Perform. 2020;15(6):907-913.","10.1123/ijspp.2019-0864"],["Saw AE, Main LC, Gastin PB. Monitoring the athlete training response: subjective self-reported measures trump commonly used objective measures: a systematic review. Br J Sports Med. 2016;50(5):281-291.","10.1136/bjsports-2015-094758"],["Hooper SL, Mackinnon LT. Monitoring overtraining in athletes: recommendations. Sports Med. 1995;20(5):321-327.",""],["Walsh NP, Halson SL, Sargent C, et al. Sleep and the athlete: narrative review and 2021 expert consensus recommendations. Br J Sports Med. 2021;55(7):356-368.","10.1136/bjsports-2020-102025"],["Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass: a systematic review and meta-analysis. J Sports Sci. 2017;35(11):1073-1082.","10.1080/02640414.2016.1210197"],["Garthe I, Raastad T, Refsnes PE, Koivisto A, Sundgot-Borgen J. Effect of two different weight-loss rates on body composition and strength and power-related performance in elite athletes. Int J Sport Nutr Exerc Metab. 2011;21(2):97-104.",""],["Bull FC, Al-Ansari SS, Biddle S, et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med. 2020;54(24):1451-1462.","10.1136/bjsports-2020-102955"],["World Health Organization. Global Physical Activity Questionnaire (GPAQ): Analysis Guide. Geneva: WHO, Surveillance and Population-Based Prevention, Department of Chronic Diseases and Health Promotion.",""],["IPAQ Research Committee. Guidelines for Data Processing and Analysis of the International Physical Activity Questionnaire (IPAQ) - Short and Long Forms. 2005.",""]];
@@ -3556,7 +3556,7 @@ function rgSet(){const t=RG.t&&S.sessions.find(x=>x.id===RG.t&&x.rec);
 function rgCard(s,nm){const t=stats(s),X=(s.ex||[]).filter(e=>e.name),
  meta=[s.pgm&&s.res?"Resultado "+s.res:"",t.m?t.m+" min":"",s.rpe?"RPE "+s.rpe:"",t.load?t.load+" UA":"",t.vol?Math.round(t.vol)+" kg":"",pf(s.dist)?s.dist+" km":"",cdSP(s),s.fc?s.fc+" ppm":""].filter(Boolean).join(" · "),
  det=X.map(e=>`<div class="rgx"><b>${esc(e.name)}</b>${exLogRO(e,s,1)||"<small>Sin series registradas</small>"}</div>`).join(""),ob=(s.obs||"").trim();
- return `<div class="card rgc"><div class="row"><b>${esc(rgD(s.date))}</b><small>✅ ${nm?esc(s.name||"Sesión"):"Realizado"}</small></div>${meta?`<div class="rgm">${esc(meta)}</div>`:""}${X.length?`<div class="ex">${X.slice(0,4).map(e=>esc(e.name)).join(" · ")}${X.length>4?" · +"+(X.length-4):""}</div>`:""}${ob?`<div class="rgo">${esc(ob.slice(0,200))}${ob.length>200?"…":""}</div>`:""}${det?`<details class="rgd"><summary>Ver series</summary>${det}</details>`:""}<div class="bar" style="margin:8px 0 0"><button class="on" data-rg="open" data-id="${s.id}">Abrir</button>${CLI()?`<button data-v21="shs" data-id="${s.id}">Compartir</button>`:""}${canDel(s)?`<button data-rg="del" data-id="${s.id}">Eliminar</button>`:""}</div></div>`}
+ return `<div class="card rgc"><div class="row"><b>${esc(rgD(s.date))}</b><small>✅ ${nm?esc(s.name||"Sesión"):"Realizado"}</small></div>${meta?`<div class="rgm">${esc(meta)}</div>`:""}${X.length?`<div class="ex">${X.slice(0,4).map(e=>esc(e.name)).join(" · ")}${X.length>4?" · +"+(X.length-4):""}</div>`:""}${ob?`<div class="rgo">${esc(ob.slice(0,200))}${ob.length>200?"…":""}</div>`:""}${det?`<details class="rgd"><summary>Ver series</summary>${det}</details>`:""}<div class="bar" style="margin:8px 0 0"><button class="on" data-rg="open" data-id="${s.id}">Abrir</button>${CLI()&&s.rr?`<button data-rr="edit" data-id="${s.id}">✏️ Editar</button>`:""}${CLI()?`<button data-v21="shs" data-id="${s.id}">Compartir</button>`:""}${canDel(s)?`<button data-rg="del" data-id="${s.id}">Eliminar</button>`:""}</div></div>`}
 function rgView(){const R=rgSet(),L=R.L;let m=0,v=0,k=0;L.forEach(s=>{const t=stats(s);m+=t.m;v+=t.vol;k+=pf(s.dist)});
  const hd=`<div class="bar"><button data-act="home">‹ Mis entrenos</button>${R.t?`<button data-act="openS" data-v="${R.t.id}">Ver rutina</button>`:""}</div><div class="sec rgt">Registros <span class="script">${esc(R.ttl)}</span></div><div class="rgsub">${esc(R.sub)}</div>`;
  if(!L.length)return hd+`<div class="empty">Aún no hay entrenamientos registrados ${R.t?"en esta rutina":"aquí"}. Cuando se complete uno (con «Comenzar entrenamiento»${LG.includes(R.ty)?" o «+ Registro rápido»":""}) aparecerá en este apartado.</div>`;
@@ -4780,6 +4780,97 @@ document.addEventListener("click",async ev=>{const b=ev.target.closest("[data-pr
  try{const r=await SB.rpc("client_apply_code",{p_u:CL.usr,p_p:CL.pwd,p_code:k});if(r.error)throw r.error;PRM.code=r.data.code;PRM.pct=+r.data.pct||0;PRM.meses=+r.data.meses||0;PRM.ok=1;PRM.in=""}
  catch(e){PRM.msg=String(e.message||e).replace(/^.*?:\s*/,"")}PRM.busy=false;render()},true);
 
+/* ===== v128 · «Registrar entreno»: el atleta elige ejercicios y anota series, reps, kg y descanso; se guarda directo en «Registros» ===== */
+let RR=null;
+const rrNum=v=>{const n=parseFloat(String(v==null?"":v).replace(",","."));return isFinite(n)?n:0};
+const rrSn=v=>String(v==null?"":v).replace(",",".").trim();
+const rrTm=r=>/["'″′]|\b(s|seg|min)\b/i.test(String(r==null?"":r));
+const rrSport=ty=>(ET.find(x=>x[0]===ty)||["",ty])[1];
+const rrDS=d=>{try{return new Date(d+"T00:00").toLocaleDateString("es-ES",{day:"numeric",month:"short"}).replace(/\./g,"")}catch(e){return d}};
+const rrAuto=()=>rrSport(RR.ty)+" · "+rrDS(/^\d{4}-\d{2}-\d{2}$/.test(RR.d||"")?RR.d:today);
+/* series con los valores del plan sugerido de la biblioteca (reps, kg y descanso); el atleta los corrige */
+function rrSets(d){const x=norm(Object.assign({},d||{})),n=Math.max(1,Math.min(15,parseInt(x.series)||3)),rs=restSec(x.rest);
+ return[...Array(n)].map((_,k)=>{const q=repAt(x,k);return{r:rrTm(q)?q:String(parseFloat(q)||""),w:ldAt(x,k),s:rs>0?String(rs):""}})}
+function rrAdd(name,d){const c=JSON.parse(JSON.stringify(d||{})),h=d&&Object.keys(d).length?exSum(d):"";RR.ex.push({eid:"",name:name,d:c,s:rrSets(c),ph:h==="Sin datos"?"":h});return RR.ex.length-1}
+function rrFromSes(s){return{id:s.id,ty:sty(s),n:s.nmu?(s.name||""):"",d:s.date||today,m:s.total||"",r:s.rpe||"",o:s.obs||"",
+ ex:(s.ex||[]).filter(e=>(e.name||"").trim()).map(e=>{const c=JSON.parse(JSON.stringify(e));delete c.log;return{eid:e.id,name:e.name,d:c,ph:"",s:(e.log||[]).map(l=>({r:String(l.r==null?"":l.r),w:String(l.w==null?"":l.w),s:String(l.s==null?"":l.s)}))}}).map(x=>{if(!x.s.length)x.s=rrSets(x.d);return x})}}
+const rrTot=()=>{let n=0,kg=0,ex=0;RR.ex.forEach(x=>{const f=x.s.filter(l=>String(l.r).trim()!=="");if(f.length)ex++;f.forEach(l=>{n++;if(!rrTm(l.r))kg+=rrNum(l.r)*rrNum(l.w)})});return{ex:ex,n:n,kg:kg}};
+const rrSum=()=>{const t=rrTot();return t.n?t.ex+" ejercicio"+(t.ex===1?"":"s")+" · "+t.n+" serie"+(t.n===1?"":"s")+(t.kg>0?" · "+Math.round(t.kg).toLocaleString("es-ES")+" kg movidos":""):"Todavía no hay series anotadas."};
+const rrIn=(k,i,j,v,m,lb)=>`<input data-rri="${k}" data-i="${i}" data-k="${j}" inputmode="${m}" autocomplete="off" aria-label="${lb} de la serie ${j+1}" value="${esc(v)}">`;
+function rrEx(x,i){const n=RR.ex.length,L=x.s,all=L.length&&L.every(l=>String(l.s).trim()!==""&&rrNum(l.s)===rrNum(L[0].s));
+ return`<div class="card rrx" data-xi="${i}"><div class="rrxh"><b>${i+1}. ${esc(x.name)}</b><span class="mvw"><button class="mvx" data-rr="up" data-i="${i}" aria-label="Subir ejercicio" ${i?"":"disabled"}>▲</button><button class="mvx" data-rr="dn" data-i="${i}" aria-label="Bajar ejercicio" ${i<n-1?"":"disabled"}>▼</button><button class="mvx" data-rr="rm" data-i="${i}" aria-label="Quitar ejercicio">✕</button></span></div>${x.ph?`<small class="nfm rrph">Plan sugerido · ${x.ph}</small>`:""}
+ <div class="rrs rrsh"><span>Serie</span><span>Reps</span><span>Kg</span><span>Desc. s</span><span></span></div>${L.map((l,k)=>`<div class="rrs"><b>${k+1}</b>${rrIn("sr",i,k,l.r,"numeric","Repeticiones")}${rrIn("sw",i,k,l.w,"decimal","Peso")}${rrIn("ss",i,k,l.s,"numeric","Descanso")}<button class="mvx" data-rr="ds" data-i="${i}" data-k="${k}" aria-label="Quitar la serie ${k+1}" ${L.length>1?"":"disabled"}>−</button></div>`).join("")}
+ <div class="bar" style="margin:8px 0 0"><button class="w rras" data-rr="as" data-i="${i}">+ Serie</button></div>
+ <div class="rsh"><small>Descanso entre series (todas a la vez)</small><div class="qch">${RSTQ.map(v=>`<button class="qc${all&&restSec(v)===rrNum(L[0].s)?" on":""}" data-rr="rs" data-i="${i}" data-v="${restSec(v)}">${v}</button>`).join("")}</div></div></div>`}
+const rrExs=()=>RR.ex.length?RR.ex.map(rrEx).join(""):'<div class="empty rre">Aún no has elegido ningún ejercicio.</div>';
+function rrEd(){return`<div class="rcw xw"><button class="rcx" data-rr="close">✕ Cerrar</button><div class="lbc rrc"><div class="rck">${RR.id?"Editar registro":"Registrar entreno"} · ${esc(rrSport(RR.ty))}</div>
+ <div class="rrh">Lo que has <span class="script">hecho</span></div><div class="nfm">Elige los ejercicios y anota series, repeticiones, peso y descanso. Al guardar, el entreno queda directamente en «Registros».</div>
+ <div class="rrg"><div><label>Fecha</label><input type="date" data-rri="d" value="${esc(RR.d)}" max="${today}"></div><div><label>Minutos</label><input data-rri="m" inputmode="numeric" placeholder="60" autocomplete="off" value="${esc(RR.m)}"></div><div><label>RPE 1-10</label><input data-rri="r" inputmode="decimal" placeholder="7" autocomplete="off" value="${esc(RR.r)}"></div></div>
+ <label>Nombre (opcional)</label><input data-rri="n" maxlength="60" placeholder="${esc(rrAuto())}" value="${esc(RR.n)}">
+ <div class="mhd">EJERCICIOS · <span id="rrcnt">${RR.ex.length}</span></div><div id="rrex">${rrExs()}</div>
+ <button class="w on rradd" data-rr="pick">📚 ${RR.ex.length?"Añadir más ejercicios":"Elegir ejercicios"}</button>
+ <label>Notas (opcional)</label><textarea data-rri="o" placeholder="Cómo te has sentido, molestias…">${esc(RR.o)}</textarea>
+ <div class="rrft"><small id="rrsum">${esc(rrSum())}</small><button class="plgo" data-rr="save">✅ Guardar entreno</button></div></div></div>`}
+const rrChips=()=>`<button class="qc${RR.c===""?" on":""}" data-rr="c" data-v="">Todas</button>`+XC.map(c=>`<button class="qc${RR.c===c?" on":""}" data-rr="c" data-v="${c}">${c}</button>`).join("");
+function rrRows(){const q=NRM(RR.q||""),L=crtSrc().filter(x=>NRM(x.name).includes(q)&&(!RR.c||xcN((x.data||{}).cat)===RR.c));
+ if(!L.length)return`<div class="empty" style="color:#afa191">${xlcErr?esc(xlcErr):xlcOk?"No hay ejercicios con ese filtro. Si no está, escribe su nombre abajo.":"Cargando…"}</div>`;
+ return L.map(x=>{const k=RR.pk.indexOf(String(x.id)),d=x.data||{};return`<button class="crw${k>=0?" on":""}" data-rr="tg" data-v="${esc(String(x.id))}"><span class="crn">${k>=0?k+1:""}</span><span style="flex:1;text-align:left"><b>${esc(x.name)}</b><br><small>${d.cat?esc(d.cat)+" · ":""}${exSum(d)}</small></span></button>`}).join("")}
+const rrPb=()=>{const n=RR.pk.length;return`<button class="plgo" data-rr="padd">${n?"Añadir "+n+" ejercicio"+(n===1?"":"s")+" al registro":"Volver al registro"}</button>`};
+function rrPk(){return`<div class="rcw xw"><button class="rcx" data-rr="pback">‹ Volver al registro</button><div class="lbc rrc"><div class="rck">Elegir ejercicios</div><div class="nfm">Toca los ejercicios que has hecho (puedes marcar varios). Después ajustas series, reps, peso y descanso.</div>
+ <div id="rrch" class="qch" style="margin:10px 0">${rrChips()}</div><input id="rrq" data-rrq="1" placeholder="Buscar ejercicio…" value="${esc(RR.q||"")}" autocomplete="off"><div id="rrlist">${rrRows()}</div>
+ <div class="rrcu"><label>¿No está en la lista?</label><div class="rrcr"><input id="rrcn" data-rrc="1" maxlength="60" placeholder="Escribe el nombre del ejercicio" autocomplete="off"><button class="w on" data-rr="cust">Añadir</button></div><small class="nfm" id="rrcm"></small></div>
+ <div class="rrft"><small id="rrpn">${RR.ex.length?"En tu registro: "+RR.ex.length+" ejercicio"+(RR.ex.length===1?"":"s"):"Aún no hay ejercicios en tu registro."}</small><span id="rrpb">${rrPb()}</span></div></div></div>`}
+function rrDraw(){const o=$("rrov");if(!o||!RR)return;o.innerHTML=RR.v==="pk"?rrPk():rrEd()}
+function rrClose(){const o=$("rrov");if(o)o.remove();document.body.style.overflow="";RR=null}
+function rrOpen(ty,id){if(ROLE!=="client")return;let d;
+ if(id){const s=S.sessions.find(x=>x.id===id&&x.rr);if(!s)return;d=rrFromSes(s)}else d={id:"",ty:ty||cty(),n:"",d:today,m:"",r:"",o:"",ex:[]};
+ rrClose();RR=Object.assign(d,{v:"ed",q:"",c:"",pk:[],st:0});
+ if(!xlcOk&&!xlcBusy&&CL)xlcLoad();
+ const o=document.createElement("div");o.id="rrov";o.className="rcov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.addEventListener("input",rrInput);document.body.appendChild(o);document.body.style.overflow="hidden";rrDraw();o.scrollTop=0}
+function rrInput(ev){ev.stopPropagation();const t=ev.target,k=t.dataset.rri;if(!RR)return;
+ if(t.dataset.rrq!==undefined){RR.q=t.value;const l=$("rrlist");if(l)l.innerHTML=rrRows();return}
+ if(k===undefined)return;
+ if(k==="d"||k==="m"||k==="r"||k==="n"||k==="o"){RR[k]=t.value;return}
+ const l=((RR.ex[+t.dataset.i]||{}).s||[])[+t.dataset.k];if(!l)return;l[k==="sr"?"r":k==="sw"?"w":"s"]=t.value;const e=$("rrsum");if(e)e.textContent=rrSum()}
+function rrRedo(){const e=$("rrex"),c=$("rrcnt");if(e)e.innerHTML=rrExs();if(c)c.textContent=RR.ex.length;const s=$("rrsum");if(s)s.textContent=rrSum()}
+async function rrLib(){if(xlcOk||!CL)return;xlcErr="";for(let t=0;t<40&&!xlcOk&&!xlcErr;t++){if(!xlcBusy)await xlcLoad();else await new Promise(r=>setTimeout(r,250))}if(RR&&RR.v==="pk"){const l=$("rrlist");if(l)l.innerHTML=rrRows()}}
+function rrSave(){const d=String(RR.d||"").trim();
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){alert("Pon la fecha del entreno.");return}
+ if(d>today){alert("La fecha no puede ser futura.");return}
+ const m=rrNum(RR.m),r=rrNum(RR.r);
+ if(String(RR.m).trim()!==""&&!(m>0&&m<=600)){alert("La duración debe estar entre 1 y 600 minutos.");return}
+ if(String(RR.r).trim()!==""&&!(r>=1&&r<=10)){alert("El esfuerzo (RPE) va de 1 a 10.");return}
+ if(!RR.ex.length){alert("Elige al menos un ejercicio.");return}
+ const bad=[],X=RR.ex.map(x=>{const L=x.s.map(l=>({r:rrSn(l.r),w:rrSn(l.w),s:rrSn(l.s)})).filter(l=>l.r!=="");if(!L.length)bad.push(x.name);return{x:x,L:L}});
+ if(bad.length){alert("Anota las repeticiones de «"+bad[0]+"»"+(bad.length>1?" (y de "+(bad.length-1)+" ejercicios más)":"")+" o quita el ejercicio.");return}
+ const ex=X.map(o=>{const e=Object.assign(newEx(),JSON.parse(JSON.stringify(o.x.d||{})),{id:o.x.eid||uid(),name:o.x.name});["ss","uni","prg","prgI","rm","pct","log"].forEach(k=>{delete e[k]});
+  const rl=o.L.map(l=>l.r),wl=o.L.map(l=>l.w),rt=o.L.map(l=>l.s).find(v=>v!=="");
+  e.series=String(o.L.length);e.reps=rl.every(v=>v===rl[0])?rl[0]:rl.join(", ");e.load=wl.every(v=>v==="")?"":wl.every(v=>v===wl[0])?wl[0]:wl.map(v=>v||"-").join(" / ");e.rest=rt?rt+" s":"";
+  e.log=o.L.map(l=>({r:l.r,w:l.w,s:l.s,v:"",h:""}));return e});
+ const nm=String(RR.n||"").trim(),ob=String(RR.o||"").trim(),base={name:nm||rrAuto(),date:d,total:m>0?String(Math.round(m)):"",rpe:r>0?String(r):"",done:true,type:RR.ty,prog:true,rr:1,ex:ex};
+ let s;
+ if(RR.id){s=S.sessions.find(x=>x.id===RR.id);if(!s){rrClose();return}Object.assign(s,base);nm?s.nmu=1:delete s.nmu;ob?s.obs=ob:delete s.obs}
+ else{s=Object.assign({id:uid()},base);if(nm)s.nmu=1;if(ob)s.obs=ob;if(CLP())s.own=true;S.sessions.unshift(s)}
+ const ty=RR.ty;try{rzNote(s)}catch(e){}
+ rrClose();RG.t="";RG.ty=ty;RG.cur="";et=ty;tab="ent";entV="reg";save();setStat("Entrenamiento guardado ✓");setTimeout(()=>setStat(""),3500);render();window.scrollTo(0,0)}
+document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-rr]");if(!b)return;ev.stopPropagation();const a=b.dataset.rr,i=+b.dataset.i,v=b.dataset.v,o=$("rrov");
+ if(a==="open"){rrOpen(b.dataset.ty||cty(),"");return}
+ if(a==="edit"){rrOpen(null,b.dataset.id);return}
+ if(!RR)return;
+ if(a==="close"){if(RR.ex.length&&!confirm("¿Cerrar sin guardar? Se perderá lo que has anotado."))return;rrClose()}
+ else if(a==="pick"){RR.st=o?o.scrollTop:0;RR.v="pk";RR.pk=[];RR.q="";RR.c=DC[RR.ty]||"";rrDraw();if(o)o.scrollTop=0;if(!xlcOk)rrLib()}
+ else if(a==="pback"){RR.v="ed";rrDraw();if(o)o.scrollTop=RR.st||0}
+ else if(a==="tg"){const k=RR.pk.indexOf(v);k>=0?RR.pk.splice(k,1):RR.pk.push(v);const l=$("rrlist"),p=$("rrpb");if(l)l.innerHTML=rrRows();if(p)p.innerHTML=rrPb()}
+ else if(a==="c"){RR.c=v;const c=$("rrch"),l=$("rrlist");if(c)c.innerHTML=rrChips();if(l)l.innerHTML=rrRows()}
+ else if(a==="cust"){const f=$("rrcn"),n=(f?f.value:"").trim();if(!n){alert("Escribe el nombre del ejercicio.");return}rrAdd(n,{});f.value="";const m=$("rrcm"),p=$("rrpn");if(m)m.textContent="✓ «"+n+"» añadido a tu registro.";if(p)p.textContent="En tu registro: "+RR.ex.length+" ejercicio"+(RR.ex.length===1?"":"s")}
+ else if(a==="padd"){const first=RR.ex.length;RR.pk.forEach(id=>{const x=crtSrc().find(y=>String(y.id)===id);if(x)rrAdd(x.name,x.data||{})});RR.pk=[];RR.v="ed";rrDraw();if(o){const e=o.querySelector('[data-xi="'+first+'"]');if(e&&first<RR.ex.length)e.scrollIntoView({block:"start"});else o.scrollTop=RR.st||0}}
+ else if(a==="up"||a==="dn"){const j=a==="up"?i-1:i+1;if(RR.ex[i]&&RR.ex[j]){const t=RR.ex[i];RR.ex[i]=RR.ex[j];RR.ex[j]=t;rrRedo()}}
+ else if(a==="rm"){RR.ex.splice(i,1);rrRedo()}
+ else if(a==="as"){const x=RR.ex[i];if(x&&x.s.length<30){const l=x.s[x.s.length-1]||{r:"",w:"",s:""};x.s.push({r:l.r,w:l.w,s:l.s});rrRedo()}}
+ else if(a==="ds"){const x=RR.ex[i];if(x&&x.s.length>1){x.s.splice(+b.dataset.k,1);rrRedo()}}
+ else if(a==="rs"){const x=RR.ex[i];if(x){x.s.forEach(l=>{l.s=v});rrRedo()}}
+ else if(a==="save")rrSave()},true);
+document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target&&ev.target.dataset&&ev.target.dataset.rrc!==undefined){ev.preventDefault();const b=document.querySelector('#rrov [data-rr="cust"]');if(b)b.click()}});
 render();boot();const lp=(f,a,b)=>{const t=()=>{try{f()}catch(e){}setTimeout(t,a+Math.random()*b)};setTimeout(t,a+Math.random()*b)};lp(poll,9000,4000);lp(ntf,40000,15000);lp(()=>{if((tab==="chat"||(tab==="adm"&&adT==="ch"))&&USER&&!document.hidden)chatFetch()},4000,1500);setInterval(()=>{const e=$("rtl");if(e&&rt.on)e.textContent="⏱ "+fmtT((Date.now()-rt.t0)/1000)},500);document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
 </script>
 <script>
@@ -6272,6 +6363,31 @@ body.hasnav.hasptb main{padding-bottom:calc(116px + var(--ptb-h,0px))}
 .ptdpv .ptdsc{margin-top:4px}
 .a-cf{padding-bottom:14px}
 .ptah .ptdc{white-space:normal;overflow-wrap:anywhere;max-width:72%;text-align:center}
+/* v128 · registrar entreno */
+.rrc .rrh{font-family:"Instrument Serif",Georgia,serif;font-size:clamp(26px,7.5vw,34px);line-height:1.05;margin:4px 0 8px;text-align:center;color:#f6ede2}
+.rrc>.nfm{text-align:center;margin:0 0 8px}
+.rrg{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;align-items:end}
+.rrg input{min-width:0}
+.rrx{background:#16110d;border:1px solid rgba(255,150,80,.16);margin:10px 0 0;padding:12px}
+.rrxh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.rrxh>b{flex:1;min-width:0;font-size:15px;line-height:1.25;overflow-wrap:anywhere;text-transform:none;letter-spacing:0;color:#f6ede2}
+.rrph{margin:0 0 6px}
+.rrs{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 36px;gap:6px;align-items:center;margin-top:6px}
+.rrs>b{text-align:center;font-size:13px;color:#f6ede2}
+.rrs input{width:100%;min-width:0;text-align:center;padding:10px 4px;font-size:16px}
+.rrsh{margin-top:8px}
+.rrsh span{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#afa191;text-align:center}
+.rrx .rras{padding:10px}
+.rrx .rsh{margin:10px 0 0}
+.rre{color:#afa191;padding:18px 8px}
+.rradd{margin-top:12px}
+.rrft{position:sticky;bottom:0;z-index:2;margin:14px -16px -20px;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));background:var(--bone);border-top:1px solid rgba(255,150,80,.16);box-shadow:0 -12px 16px -8px var(--bone);display:flex;flex-direction:column;gap:8px;border-radius:0 0 12px 12px}
+.rrft>small{text-align:center;color:#d4ccc3;font-size:12.5px}
+.rrft .plgo{width:100%}
+.rrcu{margin-top:14px}
+.rrcr{display:flex;gap:8px}
+.rrcr input{flex:1;min-width:0}
+.rrcr button{flex:none;padding:0 16px}
 </style>
 <script>
 (function(){
