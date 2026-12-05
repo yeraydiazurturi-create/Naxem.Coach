@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-version" content="2026-11-15.128">
+<meta name="app-version" content="2026-11-15.129">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nexum</title>
@@ -1928,7 +1928,7 @@ else if(a==="saveCt"){const h=R().h;rtOpen("ct",{name:"",sau:h.sp_sau||"",frio:h
 else if(a==="pickMob"||a==="pickCt"){const t=a==="pickMob"?"mob":"ct",L=LIB.filter(x=>x.kind==="routine"&&x.data.rt===t);lbShow(`<div class="rcw"><button class="rcx" data-lb="close">✕ Cerrar</button><div class="lbc"><div class="rck">Rutinas de ${RTN[t].toLowerCase()}</div>${L.length?L.map(x=>`<div class="lbr"><div><b>${esc(x.name)}</b><br><small>${esc(rtSum(x.data))}</small></div><button class="on" data-rt="${t==="mob"?"useMob":"useCt"}" data-v="${x.id}">${t==="mob"?"Añadir":"Cargar"}</button></div>`).join(""):'<div class="empty" style="color:#afa191">Aún no hay rutinas de este tipo en la biblioteca.</div>'}</div></div>`)}
 else if(a==="useMob"){const x=LIB.find(y=>y.id===v);if(x){(S.mob=S.mob||[]).push(...x.data.items.map(m=>Object.assign({},m,{id:uid()})));lbClose();save();render()}}
 else if(a==="useCt"){const x=LIB.find(y=>y.id===v);if(x){const h=R().h,d=x.data,has=["sp_sau","sp_frio","sp_turco","sp_nat","sp_natm","sp_rond","sp_ord","sp_nota"].some(k=>h[k]);if(has&&!confirm("Esto sustituye el circuito de este día. ¿Continuar?"))return;h.sp_sau=d.sau||"";h.sp_frio=d.frio||"";h.sp_turco=d.turco||"";h.sp_nat=d.nat||"";h.sp_natm=d.natm||"";h.sp_rond=d.rond||"";h.sp_ord=d.ord||"";h.sp_nota=d.nota||"";lbClose();save();render()}}});
-const APP_V="2026-11-15.128";
+const APP_V="2026-11-15.129";
 const prLaunch=()=>!(CFG&&CFG.cobro_premium===true);
 const nx66={lk:a=>typeof lgLinks==="function"?lgLinks(a):"",from:()=>{try{return"Desde "+pnE(pnTiers()[0].mensual)+"/mes + IVA · "+lgTrial()+" días de prueba gratis"}catch(e){return"Desde 17,90 €/mes + IVA · 7 días de prueba gratis"}}};
 const REFS=[["Foster C. Monitoring training in athletes with reference to overtraining syndrome. Med Sci Sports Exerc. 1998;30(7):1164-1168.",""],["Foster C, Florhaug JA, Franklin J, et al. A new approach to monitoring exercise training. J Strength Cond Res. 2001;15(1):109-115.",""],["Gabbett TJ. The training-injury prevention paradox: should athletes be training smarter and harder? Br J Sports Med. 2016;50(5):273-280.","10.1136/bjsports-2015-095788"],["Impellizzeri FM, Tenan MS, Kempton T, Novak A, Coutts AJ. Acute:chronic workload ratio: conceptual issues and fundamental pitfalls. Int J Sports Physiol Perform. 2020;15(6):907-913.","10.1123/ijspp.2019-0864"],["Saw AE, Main LC, Gastin PB. Monitoring the athlete training response: subjective self-reported measures trump commonly used objective measures: a systematic review. Br J Sports Med. 2016;50(5):281-291.","10.1136/bjsports-2015-094758"],["Hooper SL, Mackinnon LT. Monitoring overtraining in athletes: recommendations. Sports Med. 1995;20(5):321-327.",""],["Walsh NP, Halson SL, Sargent C, et al. Sleep and the athlete: narrative review and 2021 expert consensus recommendations. Br J Sports Med. 2021;55(7):356-368.","10.1136/bjsports-2020-102025"],["Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass: a systematic review and meta-analysis. J Sports Sci. 2017;35(11):1073-1082.","10.1080/02640414.2016.1210197"],["Garthe I, Raastad T, Refsnes PE, Koivisto A, Sundgot-Borgen J. Effect of two different weight-loss rates on body composition and strength and power-related performance in elite athletes. Int J Sport Nutr Exerc Metab. 2011;21(2):97-104.",""],["Bull FC, Al-Ansari SS, Biddle S, et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med. 2020;54(24):1451-1462.","10.1136/bjsports-2020-102955"],["World Health Organization. Global Physical Activity Questionnaire (GPAQ): Analysis Guide. Geneva: WHO, Surveillance and Population-Based Prevention, Department of Chronic Diseases and Health Promotion.",""],["IPAQ Research Committee. Guidelines for Data Processing and Analysis of the International Physical Activity Questionnaire (IPAQ) - Short and Long Forms. 2005.",""]];
@@ -4733,31 +4733,66 @@ const NFS={
  def:{n:"Déficit",d:"Comes algo por debajo de lo que gastas para perder grasa. Un ritmo prudente es entre −10 y −25 % de tu gasto.",ps:[10,15,20,25],p:20},
  vol:{n:"Volumen",d:"Comes algo por encima de lo que gastas para ganar músculo y fuerza. Un superávit controlado es de +5 a +15 %.",ps:[5,10,15],p:10},
  man:{n:"Mantenimiento",d:"Comes lo que gastas para mantener el peso y rendir bien."},
- ond:{n:"Ondulante",d:"Más calorías los días de entreno y menos los de descanso; la media de la semana queda en mantenimiento.",ps:[5,10,15],p:10}};
+ ond:{n:"Ondulante",d:"Cada día se calcula con el entreno que tienes programado en la Agenda (tipo, duración e intensidad): más calorías e hidratos los días de más carga y menos los de descanso. La media de la semana queda en mantenimiento.",ps:[5,10,15],p:10}};
 const nfGet=()=>{const f=(S&&S.nfase)||{},k=NFS[f.k]?f.k:"auto",c=NFS[k];let p=+f.p;if(c.ps&&!c.ps.includes(p))p=c.p;return{k,p:c.ps?p:0}};
 const nfSes=()=>(S&&Array.isArray(S.sessions)?S.sessions:[]);
 const nfKnown=d=>nfSes().some(s=>s.rec&&(s.dow||[]).length)||nfSes().some(s=>s.date&&Math.abs((new Date(s.date+"T00:00")-new Date(d+"T00:00"))/864e5)<=10);
 const nfTrain=d=>nfSes().some(s=>(s.date===d)||(s.rec&&(s.dow||[]).includes(dowOf(d))&&(s.start||"")<=d));
 const nfDays=()=>{const w=new Set();nfSes().forEach(s=>{if(s.rec)(s.dow||[]).forEach(x=>w.add(x))});const n=w.size||Math.min(6,parseInt(nxA().dias)||3);return Math.max(1,Math.min(6,n))};
+
+/* v129 · ondulante según la carga real programada en la Agenda */
+const nfN=v=>{const n=parseFloat(String(v==null?"":v).replace(",","."));return isFinite(n)?n:0};
+const NFMT=[3.3,3.3,3.3,3.3,3.3,4,4.8,5.6,6.5,7.5,8.5];
+const NFDEF={fuerza:[60,7],athlet:[60,7],running:[40,6],ciclismo:[50,5],spinning:[45,6],natacion:[40,5],remo:[40,6],senderismo:[120,4],padel:[75,6],futbol:[80,7],tenis:[75,6],baloncesto:[75,7],crossfit:[60,8],hyrox:[60,8]};
+const NFSOFT=/^(movilidad|yoga|pilates|soporte|estiramientos|gimnasia|baile)$/,NFCAR=/^(running|ciclismo|spinning|natacion|remo|senderismo)$/;
+function nfRpe(s){const r=nfN(s.rpe);if(r>0)return{v:Math.min(10,r)};const L=[];
+ (s.ex||[]).forEach(e=>{const ef=String(e.effType||""),v=String(e.effVal||"");
+  if(ef==="RPE"){const n=nfN(v);if(n>0&&n<=10)L.push(n)}
+  else if(ef==="RIR"){const n=nfN(v);if(v!==""&&n>=0&&n<=6)L.push(10-n)}
+  else if(/zona/i.test(ef)){const m=/Z([1-5])/i.exec(v);if(m)L.push([0,3,4,6,8,9][+m[1]])}});
+ if(!L.length)return null;const me=L.reduce((a,b)=>a+b,0)/L.length,mx=Math.max.apply(null,L);return{v:Math.round((me+mx)/2*10)/10}}
+function nfOne(s,w){const ty=String(s.type||"fuerza"),df=NFDEF[ty]||[45,6],soft=NFSOFT.test(ty);
+ let min=nfN(s.total),rp=nfRpe(s);
+ if(s.pgm==="p"){if(!(min>0))min=90;if(!rp)rp={v:7}}else if(s.pgm==="t"){if(!(min>0))min=180;if(!rp)rp={v:7}}
+ if(!(min>0))min=df[0];if(!rp)rp={v:soft?3:df[1]};
+ const r=Math.max(1,Math.min(10,rp.v)),i=Math.floor(r),m0=NFMT[i]+(NFMT[Math.min(10,i+1)]-NFMT[i])*(r-i);
+ const mt=Math.max(1,soft?Math.min(m0,2.5):(NFCAR.test(ty)||s.pgm?m0*1.3:m0));
+ return{n:s.name||ty,ty,pgm:s.pgm||"",min:Math.round(min),rpe:Math.round(r*10)/10,met:Math.round(mt*10)/10,kcal:Math.max(0,Math.round((mt-1)*w*min/60))}}
+const nfLvl=x=>x<=0?"descanso":x<150?"ligera":x<350?"media":"alta";
+function nfDay(k,w){let L=[];try{L=sOn(k).map(x=>nfOne(x,w))}catch(e){}const ex=L.reduce((a,b)=>a+b.kcal,0);
+ return{k,items:L,ex,min:L.reduce((a,b)=>a+b.min,0),lvl:nfLvl(ex),t:ex>=150}}
+function nfOnd(d,N,hi){const pal0=NXPAL[nxA().ocup]||1.3,base=Math.round(N.bmr*pal0),w=N.b.peso,o=new Date(d+"T00:00");o.setDate(o.getDate()-(o.getDay()+6)%7);
+ const D=[0,1,2,3,4,5,6].map(i=>{const x=new Date(o);x.setDate(o.getDate()+i);const e=nfDay(ymd(x),w);e.need=base+e.ex;return e});
+ if(!D.some(x=>x.items.length))return{vacia:true};
+ const T=D.filter(x=>x.t),R=D.filter(x=>!x.t),sT=T.reduce((a,x)=>a+x.need,0),sR=R.reduce((a,x)=>a+x.need,0);
+ let up=hi,lo=0;if(!T.length||!R.length)up=0;else lo=Math.min(25,Math.round(hi*sT/sR*10)/10);
+ D.forEach(x=>{x.kcal=Math.round(Math.max(x.need*(x.t?1+up/100:1-lo/100),N.bmr)/10)*10});
+ const av=a=>a.length?Math.round(a.reduce((q,x)=>q+x.kcal,0)/a.length/10)*10:0;
+ return{D,day:D.find(x=>x.k===d)||D[0],nd:T.length,up,lo,base,avg:av(D),mant:Math.round(D.reduce((q,x)=>q+x.need,0)/7/10)*10,kH:av(T),kL:av(R)}}
 {const _nn=nxNeeds;nxNeeds=function(d){const N=_nn.apply(this,arguments);if(!N||N.err)return N;const F=nfGet();if(F.k==="auto")return N;
  d=d||today;const w=N.b.peso,bmr=N.bmr,t=N.tdee;let pk=1.6,kc=t,aj="",ond=null;
- const mk=k=>{const kcal=Math.round(Math.max(k,bmr)/10)*10,p=Math.round(Math.min(w*pk,kcal*.35/4)),g=Math.round(Math.max(kcal*.27/9,w*.7)),c=Math.max(0,Math.round((kcal-p*4-g*9)/4));return{kcal,p,g,c}};
+ const mk=k=>{const kcal=Math.round(Math.max(k,bmr)/10)*10,p=Math.round(Math.min(w*pk,kcal*.35/4)),g=F.k==="ond"?Math.round(Math.max(kcal*.22/9,w*.8)):Math.round(Math.max(kcal*.27/9,w*.7)),c=Math.max(0,Math.round((kcal-p*4-g*9)/4));return{kcal,p,g,c}};
  if(F.k==="def"){pk=2;kc=t*(1-F.p/100);aj="−"+F.p+" % · fase de déficit"}
  else if(F.k==="vol"){pk=1.8;kc=t*(1+F.p/100);aj="+"+F.p+" % · fase de volumen"}
  else if(F.k==="man"){aj="sin ajuste · fase de mantenimiento"}
- else{pk=1.7;const nd=nfDays(),hi=F.p,lo=Math.min(25,Math.round(hi*nd/(7-nd)*10)/10),kH=t*(1+hi/100),kL=Math.max(t*(1-lo/100),bmr),kn=nfKnown(d),tr=kn?nfTrain(d):null;
-  ond={nd,hi,lo,kH:Math.round(kH/10)*10,kL:Math.round(kL/10)*10,hoy:tr,kn};kc=tr===null?t:(tr?kH:kL);
-  aj=tr===null?"fase ondulante · aún sin días de entreno programados":(tr?"+"+hi+" % · día de entreno (fase ondulante)":"−"+lo+" % · día de descanso (fase ondulante)")}
- const M=mk(kc),avg=ond?Math.round((ond.nd*ond.kH+(7-ond.nd)*ond.kL)/7/10)*10:M.kcal;
+ else{pk=1.7;const hi=F.p,kn=nfKnown(d),W=kn?nfOnd(d,N,hi):null;
+  if(W&&!W.vacia){const y=W.day;ond={kn:true,hi,lo:W.lo,nd:W.nd,W,day:y,hoy:y.t,kH:W.kH,kL:W.kL};kc=y.kcal;
+   aj=!y.items.length?(W.lo?"−"+W.lo+" % · día de descanso (fase ondulante)":"día de descanso (fase ondulante)"):(y.t?(W.up?"+"+hi+" % · ":"")+"día de carga "+y.lvl+" (fase ondulante)":(W.lo?"−"+W.lo+" % · ":"")+"día de carga "+y.lvl+" (fase ondulante)")}
+  else{ond={kn:false,hi,lo:0,nd:0,hoy:null,kH:Math.round(t*(1+hi/100)/10)*10,kL:Math.round(t/10)*10};kc=t;aj="fase ondulante · aún sin entrenos programados esta semana"}}
+ const M=mk(kc),avg=ond&&ond.W?ond.W.avg:M.kcal;
  return Object.assign({},N,M,{aj,pk,ond,ka:avg,fase:F.k})}}
-function nfWeek(){const o=new Date();o.setDate(o.getDate()-(o.getDay()+6)%7);return[0,1,2,3,4,5,6].map(i=>{const x=new Date(o);x.setDate(o.getDate()+i);const k=ymd(x),N=nxNeeds(k);return{k,n:DOWN[i],t:N&&N.ond?N.ond.hoy:null,kcal:N&&!N.err?N.kcal:0,hoy:k===today}})}
+function nfWeek(){const o=new Date();o.setDate(o.getDate()-(o.getDay()+6)%7);return[0,1,2,3,4,5,6].map(i=>{const x=new Date(o);x.setDate(o.getDate()+i);const k=ymd(x),N=nxNeeds(k),y=N&&N.ond&&N.ond.day?N.ond.day:null;return{k,n:DOWN[i],t:N&&N.ond?N.ond.hoy:null,kcal:N&&!N.err?N.kcal:0,p:N&&!N.err?N.p:0,c:N&&!N.err?N.c:0,g:N&&!N.err?N.g:0,y,hoy:k===today}})}
 function faseCard(){if(!S||!CL)return"";const F=nfGet(),N=nxNeeds(),can=nxCan(),c=NFS[F.k];
  const chips=Object.keys(NFS).map(k=>`<button class="qc${F.k===k?" on":""}" data-nph="k" data-v="${k}" ${can?"":"disabled"}>${NFS[k].n}</button>`).join("");
  const pc=c.ps?`<div class="nfp"><small>${F.k==="ond"?"Subida los días de entreno":"Ajuste sobre el gasto"}</small><div class="qch">${c.ps.map(p=>`<button class="qc${F.p===p?" on":""}" data-nph="p" data-v="${p}" ${can?"":"disabled"}>${F.k==="def"?"−":"+"}${p} %</button>`).join("")}</div></div>`:"";
  let res="";
  if(!N||N.err)res=`<div class="nfm">${esc((N&&N.err)||"Faltan datos para calcular tu objetivo.")}</div>`;
  else{res=`<div class="nfk"><div><small>Objetivo de hoy</small><b>${N.kcal.toLocaleString("es-ES")}</b><small>kcal</small></div><div><small>Proteína</small><b>${N.p}</b><small>g</small></div><div><small>Hidratos</small><b>${N.c}</b><small>g</small></div><div><small>Grasas</small><b>${N.g}</b><small>g</small></div></div><div class="nfm">Gasto diario estimado: ${N.tdee.toLocaleString("es-ES")} kcal · ${esc(N.aj)}.</div>`;
-  if(F.k==="ond"&&N.ond){const W=nfWeek();res+=`<div class="nfw">${W.map(x=>`<span class="${x.t===true?"t":x.t===false?"r":""}${x.hoy?" h":""}"><small>${x.n}</small><b>${x.kcal.toLocaleString("es-ES")}</b><i>${x.t===true?"entreno":x.t===false?"descanso":"media"}</i></span>`).join("")}</div><div class="nfm">${N.ond.kn?"Entreno: "+N.ond.kH.toLocaleString("es-ES")+" kcal · descanso: "+N.ond.kL.toLocaleString("es-ES")+" kcal ("+N.ond.nd+" días de entreno por semana). Media semanal ≈ "+N.ka.toLocaleString("es-ES")+" kcal.":"Programa tus entrenos (o crea una rutina semanal) para saber qué días son de entreno; mientras tanto se usa la media de "+N.ka.toLocaleString("es-ES")+" kcal."}</div>`}}
+  if(F.k==="ond"&&N.ond){const W=nfWeek(),L=n=>n.toLocaleString("es-ES");
+   res+=`<div class="nfw">${W.map(x=>`<span class="${x.t===true?"t":x.t===false?"r":""}${x.hoy?" h":""}"><small>${x.n}</small><b>${L(x.kcal)}</b><i>${x.y?x.y.lvl:"media"}</i></span>`).join("")}</div>`;
+   if(N.ond.kn){res+=`<div class="nfd">${W.map(x=>{const y=x.y,tx=!y||!y.items.length?"Descanso":y.items.map(z=>esc(z.n)+" · "+z.min+" min · RPE "+z.rpe).join(" + ");return`<div class="nfr${x.hoy?" h":""}"><b>${x.n}</b><span>${tx}</span><em>${L(x.kcal)} kcal · P ${x.p} · H ${x.c} · G ${x.g}</em></div>`}).join("")}</div>`;
+    const Wk=N.ond.W;res+=`<div class="nfm">Calculado con los entrenos de tu Agenda (duración, esfuerzo y tipo; si falta alguno se usa un valor típico). Media semanal ≈ ${L(Wk.avg)} kcal frente a un gasto medio de ${L(Wk.mant)} kcal.${Wk.up?"":" Esta semana todos los días tienen carga o ninguno la tiene fuerte, así que no hay subida ni bajada extra."}</div>`}
+   else res+=`<div class="nfm">Programa tus entrenos (o crea una rutina semanal) para saber qué días son de más carga; mientras tanto se usa la media de ${L(N.ka)} kcal.</div>`}}
  return`<div class="card nfc">${ih("Fase del plan","<p>"+esc(c.d)+" Las raciones de las recetas y el registro de comidas se ajustan solos. Es una estimación orientativa: revisa la fase con tu entrenador o nutricionista.</p>")}<div class="qch">${chips}</div>${pc}${res}${can?"":'<div class="nfm">Solo lectura.</small>'}</div>`}
 {const _nc=nxCard;nxCard=function(){return _nc.apply(this,arguments)+faseCard()}}
 {const _nh=nutH;nutH=function(){const h=_nh.apply(this,arguments);return CLI()&&GATE&&GATE.sin_coach?faseCard()+h:h}}
@@ -6319,6 +6354,11 @@ body.hasnav.hasptb main{padding-bottom:calc(116px + var(--ptb-h,0px))}
 .nfw>span i{font-style:normal;font-size:9px;letter-spacing:-.2px;color:#ae9f8f;white-space:nowrap}
 .nfw>span.t{border-color:rgba(255,138,61,.6)}.nfw>span.t b{color:#ff8a3d}
 .nfw>span.h{outline:2px solid rgba(255,138,61,.55);outline-offset:1px}
+.nfd{display:flex;flex-direction:column;gap:4px;margin:8px 0 4px}
+.nfr{display:grid;grid-template-columns:34px 1fr;gap:1px 8px;border:1px solid rgba(255,150,80,.14);border-radius:10px;padding:6px 8px;background:#16110d;font-size:12px;color:#d4ccc3}
+.nfr b{grid-row:1/3;text-transform:capitalize;color:#f6ede2;align-self:center}
+.nfr em{font-style:normal;color:#ff8a3d;font-size:12px}
+.nfr.h{outline:2px solid rgba(255,138,61,.5);outline-offset:1px}
 @media (max-width:380px){.nfk b{font-size:17px}.nfw>span b{font-size:11px}.nfw>span i{font-size:8px}}
 /* v126 · anuncio emergente */
 .ptpop{position:fixed;inset:0;z-index:99995;display:flex;align-items:center;justify-content:center;padding:18px}
