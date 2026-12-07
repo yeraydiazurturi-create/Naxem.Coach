@@ -9663,7 +9663,7 @@ function norm(c){if(!c||!Array.isArray(c.sec))return DEF();c=clone(c);c.n=String
 const secOf=(c,k)=>c.sec.find(s=>s.k===k)||{it:[],on:0};
 
 /* ---------- protocolo vigente ---------- */
-let PV="",PD=null,PDK=null,EC=null,EMSG="",PCL,PCLP=null;
+let PV="",PD=null,PDK=null,EC=null,EMSG="",PCL,PCLP=null,PRT=false;
 const isCoach=()=>{try{return ROLE==="coach"&&!(typeof NUTRI!=="undefined"&&NUTRI)&&typeof COACH!=="undefined"&&!!COACH}catch(e){return false}};
 function loadCl(){if(PCLP)return PCLP;PCLP=(async()=>{PCL=null;try{if(ROLE==="client"&&CL&&CL.usr&&typeof SB!=="undefined"&&SB){const r=await SB.rpc("client_protocolo",{p_u:CL.usr,p_p:CL.pwd});if(!r.error&&r.data)PCL=r.data}}catch(e){}})();return PCLP}
 function curCfg(){try{if(ROLE==="client"){if(PCL===undefined)loadCl().then(()=>{try{render()}catch(e){}});return norm(PCL)}return norm(typeof COACH!=="undefined"&&COACH?COACH.protocolo:null)}catch(e){return DEF()}}
@@ -9842,7 +9842,7 @@ function startH(){const D=draft(),c=curCfg(),L=(S.ptl||[]).slice().sort((a,b)=>a
  const nst=D?steps(D).length:0;
  return`<div class="nxp-hero"><small>${E(c.n.toUpperCase())}</small><h3>Sesión completa de tests</h3><p>${list?E(list)+", en orden. ":""}Solo introduces los datos: los resultados aparecen al terminar.</p>
 <button type="button" class="nxp-go" onclick="nxPT.start()">${D?`▶ Continuar sesión en curso · paso ${Math.min((D.step|0)+1,nst)} de ${nst}`:"▶ Iniciar sesión de tests"}</button>
-${isCoach()?`<button type="button" class="nxp-ed-b" onclick="nxPT.ed()">✎ Editar protocolo${c.n!=="Protocolo Test Nexum"||(typeof COACH!=="undefined"&&COACH&&COACH.protocolo)?"":" (predeterminado)"}</button>`:""}
+${isCoach()?`<p style="margin:10px 0 0;font-size:12px;color:#2a1105">Este protocolo es el mismo para todos tus atletas. Se cambia en tu área de entrenador: <b>Más › Protocolo de tests</b>.</p>`:""}
 ${L.length?`<div class="nxp-hist">${L.slice(0,6).map(s=>`<button type="button" onclick="nxPT.view('${s.id}')">📊 ${dS(s.d)}</button>`).join("")}</div>`:""}</div>`}
 
 /* ---------- editor del protocolo (entrenador) ---------- */
@@ -9866,15 +9866,24 @@ function secEd(s,si){const ops=addOpts(s);return`<div class="nxp-card"><div clas
 <div style="margin:8px 0 2px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="nxp-ty" style="margin:0">${SECN[s.k]} · ${s.it.length} prueba${s.it.length===1?"":"s"}</span>${etog(`sec.${si}.on`,[[1,"Se testea"],[0,"No se testea"]])}</div>
 ${s.on?`<details${s.it.length<9?" open":""}><summary class="nxp-sub" style="cursor:pointer;margin-top:6px">Pruebas de la sección</summary>${s.it.map((it,ii)=>itemEd(s,si,it,ii)).join("")}
 <div class="nxp-add"><select id="nxadd_${si}">${ops.map(o=>`<option value="${o[0]}">${E(o[1])}</option>`).join("")}</select>${ibtn(`nxPT.ea(${si})`,"Añadir")}</div></details>`:""}</div>`}
-function edH(){if(!EC)EC=curCfg();return`<div class="nxp nxp-ed"><div class="bar"><button type="button" class="nxp-mini" onclick="nxPT.edX()">‹ Volver sin guardar</button></div>
-<div class="nxp-k">Solo entrenador</div><div class="nxp-h" style="font-size:30px">Editar <em>protocolo</em></div><p class="nxp-sub">Lo que guardes aquí lo usarán todos tus atletas en su próxima sesión de tests. Las sesiones ya terminadas no cambian. Las secciones van en el orden en que se testean.</p>
+function edH(){if(!EC)EC=curCfg();const na=(typeof CLS!=="undefined"&&CLS)?CLS.length:0,own=typeof COACH!=="undefined"&&COACH&&COACH.protocolo;return`<div class="nxp nxp-ed">
+<div class="nxp-hero"><small>${own?"PROTOCOLO PROPIO":"PROTOCOLO PREDETERMINADO"}</small><h3>${E(EC.n)}</h3><p>Es el protocolo de la sesión de tests de <b>todos tus atletas</b>${na?` (${na})`:""}. Lo que guardes aquí lo usarán en su próxima sesión; las sesiones ya terminadas no cambian. Las secciones van en el orden en que se testean.</p></div>
 ${EMSG?`<p class="nxp-msg">${E(EMSG)}</p>`:""}
 <div class="nxp-card"><label>Nombre del protocolo</label>${ein("n","Protocolo Test Nexum")}<div class="nxp-g2"><div><label>Intentos por prueba (1-5)</label>${ein("att","3","num")}</div><div><label>Series por ejercicio (3-8)</label>${ein("ser","5","num")}</div></div></div>
 ${EC.sec.map((s,si)=>secEd(s,si)).join("")}
-<div class="nxp-nav"><button type="button" class="pv" onclick="nxPT.edReset()">Restablecer predeterminado</button><button type="button" class="nx" onclick="nxPT.edSave()">Guardar protocolo</button></div></div>`}
+<div class="nxp-nav"><button type="button" class="pv" onclick="nxPT.edX()">Descartar cambios</button><button type="button" class="nx" onclick="nxPT.edSave()">Guardar para todos</button></div>
+<div class="bar" style="justify-content:center"><button type="button" class="nxp-mini x" onclick="nxPT.edReset()">Restablecer el Protocolo Test Nexum predeterminado</button></div></div>`}
 
-{const _t=tstH2;tstH2=function(){try{draft();if(PV==="run"){const h=runH();if(h)return h}else if(PV==="edit"&&isCoach())return edH();else if(PV.indexOf("res:")===0){const h=resH(PV.slice(4));if(h)return h}}catch(e){console.error("nxPT",e)}const h=_t.apply(this,arguments);return typeof tp!=="undefined"&&tp?h:startH()+h}}
+{const _t=tstH2;tstH2=function(){try{draft();if(PV==="run"){const h=runH();if(h)return h}else if(PV.indexOf("res:")===0){const h=resH(PV.slice(4));if(h)return h}}catch(e){console.error("nxPT",e)}const h=_t.apply(this,arguments);return typeof tp!=="undefined"&&tp?h:startH()+h}}
 
+/* pestaña «Protocolo de tests» en el área de entrenador (fuera de la ficha de un atleta) */
+const prtOk=()=>{try{return PRT&&ready&&USER&&isCoach()&&!CL&&!COACH.suspendido&&!(typeof CQE!=="undefined"&&CQE)&&!(typeof CS!=="undefined"&&CS)}catch(e){return false}};
+try{if(typeof NAV_CM!=="undefined"&&Array.isArray(NAV_CM)&&!NAV_CM.some(x=>x[0]==="prt"))NAV_CM.push(["prt","Protocolo de tests","tst"])}catch(e){}
+if(typeof render0==="function"){const _r0=render0;render0=function(){const r=_r0.apply(this,arguments);try{if(prtOk()){const a=document.getElementById("app");if(a){a.innerHTML='<div class="sec" style="margin-top:4px">Protocolo <span class="script">de tests</span></div>'+edH();NAVOK=true}}}catch(e){console.error("nxPT prt",e)}return r}}
+if(typeof navSync==="function"){const _ns=navSync;navSync=function(){const r=_ns.apply(this,arguments);try{if(prtOk()){const n=document.getElementById("bnav");if(n){n.querySelectorAll("button.on").forEach(b=>b.classList.remove("on"));const b=n.querySelector('[data-v="prt"]'),x=n.querySelector("[data-nvx]");if(b)b.classList.add("on");if(x)x.classList.add("on")}}}catch(e){}return r}}
+document.addEventListener("click",ev=>{const t=ev.target;if(!t||!t.closest)return;const b=t.closest("[data-act]");if(!b)return;
+ if(b.dataset.act==="tab"&&b.dataset.v==="prt"){ev.stopImmediatePropagation();ev.preventDefault();try{if(typeof nvSet==="function")nvSet(false)}catch(e){}if(!PRT){PRT=true;EC=curCfg();EMSG=""}try{window.scrollTo(0,0)}catch(e){}rr();return}
+ if(PRT&&!t.closest(".nxp-ed"))PRT=false},true);
 const top0=()=>{try{window.scrollTo(0,0)}catch(e){}};
 const rr=()=>{try{render()}catch(e){}};
 window.nxPT={
@@ -9898,8 +9907,8 @@ window.nxPT={
  del(id){if(!confirm("¿Borrar esta sesión del historial? Los registros que pasó a Tests también se quitarán."))return;S.ptl=(S.ptl||[]).filter(s=>s.id!==id);
   Object.keys(S.tests||{}).forEach(k=>{S.tests[k]=S.tests[k].filter(e=>e.sid!==id)});PV="";try{save()}catch(e){}rr()},
  /* editor */
- ed(){if(!isCoach())return;EC=curCfg();EMSG="";PV="edit";top0();rr()},
- edX(){EC=null;EMSG="";PV="";top0();rr()},
+ ed(){if(!isCoach())return;PRT=true;EC=curCfg();EMSG="";top0();rr()},
+ edX(){if(!confirm("¿Descartar los cambios sin guardar?"))return;EC=curCfg();EMSG="Cambios descartados.";top0();rr()},
  es(p,v){if(!EC)return;sp(EC,p,v);rr()},
  em(si,ii,d){const L=EC.sec[si].it,j=ii+d;if(j<0||j>=L.length)return;[L[ii],L[j]]=[L[j],L[ii]];rr()},
  ed2(si,ii){const it=EC.sec[si].it[ii];if(!confirm("¿Quitar «"+it.n+"» del protocolo?"))return;EC.sec[si].it.splice(ii,1);rr()},
@@ -9923,7 +9932,7 @@ window.nxPT={
   if(!c.sec.some(s=>s.on&&s.it.length))bad.push("Activa al menos una sección con pruebas");
   if(bad.length){EMSG="Revisa: "+bad.slice(0,4).join(" · ");top0();rr();return}
   EMSG="Guardando…";rr();
-  try{const u=(await SB.auth.getUser()).data.user;const {error}=await SB.from("coaches").update({protocolo:c}).eq("id",u.id);if(error)throw error;COACH.protocolo=c;EC=null;EMSG="";PV="";top0();rr();setTimeout(()=>alert("Protocolo guardado ✓. Tus atletas lo usarán en su próxima sesión de tests."),50)}
+  try{const u=(await SB.auth.getUser()).data.user;const {error}=await SB.from("coaches").update({protocolo:c}).eq("id",u.id);if(error)throw error;COACH.protocolo=c;EC=null;EMSG="Guardado ✓ · Todos tus atletas usarán este protocolo en su próxima sesión de tests.";top0();rr()}
   catch(e){EMSG="No se pudo guardar ("+String(e.message||e)+"). Ejecuta migracion-protocolo.sql en Supabase.";top0();rr()}}};
 const onIn=ev=>{const t=ev.target;if(!t||!t.dataset)return;if(t.dataset.px!=null&&PD){sp(PD,t.dataset.px,t.value);keep()}else if(t.dataset.pe!=null&&EC){sp(EC,t.dataset.pe,t.value);if(t.dataset.per&&ev.type==="change")rr()}};
 document.addEventListener("input",onIn);document.addEventListener("change",onIn);
