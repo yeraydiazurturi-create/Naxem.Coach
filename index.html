@@ -8042,6 +8042,18 @@ document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&VC.st)vcClose()})
 /* botón en cada chat */
 {const _cb6=chatBox;chatBox=function(){const h=_cb6.apply(this,arguments);let b="";try{b=vcBar()}catch(e){}if(!b)return h;const k=h.indexOf('<div id="chl"');return k<0?h:h.slice(0,k)+b+h.slice(k)}}
 Object.assign(window,{VC,vcCard,vcJoinH,vcNorm,vcSafe,vcSaveLink,vcLoadLink,vcAnnounce,vcOpen,vcIcs,nxVc:{open:vcOpen,state:()=>VC.st,ctx:vcCtx,msg:vcMsg,go:vcGo,ask:vcAsk,card:vcCard}});
+/* ===== Elegir hora · enlace de reservas del entrenador (Calendly, Cal.com…) ===== */
+{
+ VC.book="";VC.bookOk=false;
+ const vbLoadCoach=async()=>{if(ROLE==="client"||VC.bookOk)return;try{const r=await SB.from("video_links").select("booking_url").maybeSingle();if(!r.error){VC.book=(r.data&&r.data.booking_url)||"";VC.bookOk=true}}catch(e){}};
+ const vbLoadClient=async()=>{if(ROLE!=="client"||!CL)return;try{const r=await SB.rpc("client_booking_link",{p_u:CL.usr,p_p:CL.pwd});if(!r.error){VC.book=vcSafe(r.data||"");VC.bookOk=true}}catch(e){}};
+ const vbSave=async u=>{const id=await uidGet();let r=await SB.from("video_links").update({booking_url:u}).eq("user_id",id).select("user_id");if(r.error)throw r.error;if(!r.data||!r.data.length){r=await SB.from("video_links").insert({user_id:id,url:VC.link||"",booking_url:u});if(r.error)throw r.error}VC.book=u;VC.bookOk=true};
+ const _vo=vcOpen;vcOpen=function(){const x=_vo.apply(this,arguments),s=VC.st;if(s&&s.c.k==="ask"&&s.c.src==="coach")vbLoadClient().then(()=>{if(VC.st===s)vcRender()});else if(s&&s.c.k!=="ask")vbLoadCoach().then(()=>{if(VC.st===s)vcRender()});return x};
+ const _vr=vcRender;vcRender=function(){_vr.apply(this,arguments);const s=VC.st,e=document.getElementById("vcov");if(!s||!e||s.sent)return;const box=e.querySelector(".vcsh");if(!box)return;
+  if(s.c.k==="ask"){if(s.c.src!=="coach"||!VC.book)return;const lb=box.querySelector('label[for="vc_n"]');const d=document.createElement("div");d.innerHTML=`<div class="vcrow" style="margin-top:6px"><a class="vcpr vcjb" href="${esc(VC.book)}" target="_blank" rel="noopener noreferrer">📅 Elegir hora en su agenda</a></div><p class="vch2">O envíale una petición por el chat:</p>`;if(lb)box.insertBefore(d,lb);else box.appendChild(d);return}
+  const d=document.createElement("details");d.className="vcbk";d.style.marginTop="14px";d.innerHTML=`<summary style="cursor:pointer;color:#ae9f8f;font-size:13.5px">📅 Enlace de reservas para tus atletas ${VC.book?"(activo)":"(opcional)"}</summary><input id="vb_u" type="url" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://calendly.com/tu-nombre/30min" value="${esc(VC.book||"")}"><p class="vch2">Si lo rellenas, tus atletas verán el botón «Elegir hora» al pedir una videollamada.</p><div class="vcrow"><button type="button" data-vb="save">Guardar enlace</button></div><p class="vch2" id="vb_m"></p>`;box.appendChild(d)};
+ document.addEventListener("click",async ev=>{const b=ev.target.closest&&ev.target.closest('[data-vb="save"]');if(!b)return;const i=document.getElementById("vb_u"),m=document.getElementById("vb_m"),raw=(i&&i.value||"").trim(),u=raw?vcNorm(raw):"";if(raw&&!u){if(m)m.textContent="Pega un enlace válido (https://…).";return}b.disabled=true;try{vcCap();await vbSave(u);if(m)m.textContent=u?"✅ Guardado. Tus atletas ya pueden elegir hora.":"Enlace quitado."}catch(e){if(m)m.textContent="No se pudo guardar: "+(e&&e.message?e.message:e)}b.disabled=false});
+}
 
 /* ===== v42 · Interruptores de funciones (administración) ===== */
 const FNS=[
