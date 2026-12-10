@@ -1300,7 +1300,7 @@ if(q.get("stripe")&&ROLE==="coach"){history.replaceState(null,"",location.pathna
 else if(q.get("plan")&&ROLE==="coach"){const pv=q.get("plan");history.replaceState(null,"",location.pathname);await loadCoach();if(window.pnBack)window.pnBack(pv);render()}
 else if(q.get("pago")){PAGO=q.get("pago");history.replaceState(null,"",location.pathname);if(PAGO==="ok")msg="Pago recibido. Inicia sesión: se activa en unos segundos.";render()}}catch(e){}}
 let PAGO="";
-async function keepRestore(){try{const k=JSON.parse(localStorage.getItem("nx_keep")||"null");if(!k||!k.u)return;const {data,error}=await SB.rpc("client_login",{p_u:k.u,p_p:k.p});if(error&&!data&&!/fetch|network|conexi/i.test(error.message||"")){localStorage.removeItem("nx_keep");return}if(error||!data)return;ROLE="client";CL={usr:k.u,pwd:k.p,name:data};USER=data;await loadGate();if(GATE&&!GATE.ok){tab="menu";return}if(!await loadRemote()){ROLE="";CL=null;USER="";return}PW=plLoad();tab="menu"}catch(e){}}
+async function keepRestore(){try{const k=JSON.parse(localStorage.getItem("nx_keep")||"null");if(!k||!k.u)return;const kp=k.t||k.p;if(!kp)return;const {data,error}=await SB.rpc("client_login",{p_u:k.u,p_p:kp});if(error&&!data&&!/fetch|network|conexi/i.test(error.message||"")){localStorage.removeItem("nx_keep");return}if(error||!data)return;if(!k.t&&k.p)window.nxKeepSave(k.u,k.p);ROLE="client";CL={usr:k.u,pwd:kp,name:data};USER=data;await loadGate();if(GATE&&!GATE.ok){tab="menu";return}if(!await loadRemote()){ROLE="";CL=null;USER="";return}PW=plLoad();tab="menu"}catch(e){}}
 async function boot(){try{if(!cfgBad()){SB=supabase.createClient(SUPA_URL,SUPA_KEY);seasonBoot();try{if(localStorage.getItem("nx_nokeep")==="1"&&!sessionStorage.getItem("nx_live"))await SB.auth.signOut()}catch(e){}const {data}=await SB.auth.getSession();if(data.session){ROLE="coach";USER=data.session.user.email;await nutriChk();if(NUTRI){await cfgLoad();await nutriLoad();tab="menu"}else{await listCl();await loadCoach();tab="menu";await adInit()}}else{await cfgLoad();await keepRestore()}}}catch(e){msg="No se pudo conectar."}
 ready=true;render();stripeBack()}
 async function cact(a,v){try{if(a==="cList"||a==="cOpen"||a==="logout"){clearTimeout(pt);await doPush()}
@@ -6870,7 +6870,7 @@ else if(a==="test"){const r=await SB.rpc("push_test",PNA());PN.msg=r.error?"No s
 catch(e){PN.busy=false;PN.msg="Error: "+(e&&e.message||e);render()}},true);
 document.addEventListener("change",async ev=>{const t=ev.target.closest("[data-pn]");if(!t||t.tagName!=="INPUT")return;ev.stopPropagation();
 if(t.dataset.pn==="pref"){const P=pnPrefs();P[t.dataset.k]=t.checked;try{localStorage.setItem("nx_pp",JSON.stringify(P))}catch(e){}const j=PN.sub&&PN.sub.toJSON();if(j)SB.rpc("push_set_prefs",Object.assign(PNA(),{p_endpoint:j.endpoint,p_prefs:P})).then(()=>{},()=>{})}
-else if(t.dataset.pn==="keep"){try{if(ROLE==="client"&&CL){if(t.checked)localStorage.setItem("nx_keep",JSON.stringify({u:CL.usr,p:CL.pwd}));else localStorage.removeItem("nx_keep")}else{if(t.checked)localStorage.removeItem("nx_nokeep");else{localStorage.setItem("nx_nokeep","1");sessionStorage.setItem("nx_live","1")}}localStorage.setItem("nx_pref_keep",t.checked?"1":"0")}catch(e){}}
+else if(t.dataset.pn==="keep"){try{if(ROLE==="client"&&CL){if(t.checked)window.nxKeepSave(CL.usr,CL.pwd);else localStorage.removeItem("nx_keep")}else{if(t.checked)localStorage.removeItem("nx_nokeep");else{localStorage.setItem("nx_nokeep","1");sessionStorage.setItem("nx_live","1")}}localStorage.setItem("nx_pref_keep",t.checked?"1":"0")}catch(e){}}
 else if(t.dataset.pn==="mail"){S.prof=S.prof||{};S.prof.mailw=t.checked;save()}
 else if(t.dataset.pn==="maila"){S.prof=S.prof||{};S.prof.maila=t.checked;save()}
 else if(t.dataset.pn==="cmail"){const v=t.checked;COACH=Object.assign({},COACH,{avisos_mail:v});uidGet().then(id=>SB.from("coaches").update({avisos_mail:v}).eq("id",id)).then(()=>{},()=>{})}},true);
@@ -6954,11 +6954,13 @@ if(!im){im=await new Promise((res,rej)=>{const i=new Image,u=URL.createObjectURL
 SHO.img=im;$("v21pd").hidden=false;await shRefresh();shSt("")}catch(e){shSt("No se pudo cargar la foto.")}f.value=""},true);
 
 /* ===== v21 · Mantener sesión abierta ===== */
+window.nxSessStart=async function(u,p){try{const r=await SB.rpc("client_session_start",{p_u:u,p_p:p,p_device:(navigator.userAgent||"").slice(0,120)});if(r.error||!r.data||typeof r.data!=="string")return null;return r.data}catch(e){return null}};
+window.nxKeepSave=async function(u,p){const t=await window.nxSessStart(u,p);try{localStorage.setItem("nx_keep",JSON.stringify(t?{u:u,t:t}:{u:u,p:p}))}catch(e){}};
 window.nxKeep=function(kind,u,p){try{const chk=window.__keepChk!==false;localStorage.setItem("nx_pref_keep",chk?"1":"0");
-if(kind==="c"){if(chk)localStorage.setItem("nx_keep",JSON.stringify({u:u,p:p}));else localStorage.removeItem("nx_keep")}
+if(kind==="c"){if(chk)window.nxKeepSave(u,p);else localStorage.removeItem("nx_keep")}
 else{if(chk)localStorage.removeItem("nx_nokeep");else{localStorage.setItem("nx_nokeep","1");sessionStorage.setItem("nx_live","1")}}}catch(e){}};
 document.addEventListener("click",ev=>{const b=ev.target.closest('[data-act="cLogin"]');if(b){const k=$("lkeep");window.__keepChk=k?k.checked:true;return}
-const o=ev.target.closest('[data-act="logout"]');if(o){try{localStorage.removeItem("nx_keep");localStorage.removeItem("nx_nokeep");if(PN&&PN.sub&&ROLE){const j=PN.sub.toJSON();SB.rpc("push_unsubscribe",Object.assign(PNA(),{p_endpoint:j.endpoint}));PN.sub.unsubscribe();PN.sub=null;PN.synced=false}}catch(e){}}},true);
+const o=ev.target.closest('[data-act="logout"]');if(o){try{try{const kk=JSON.parse(localStorage.getItem("nx_keep")||"null");if(kk&&kk.t&&CL)SB.rpc("client_session_revoke",{p_u:CL.usr,p_p:kk.t,p_all:false}).then(()=>{},()=>{})}catch(e){}localStorage.removeItem("nx_keep");localStorage.removeItem("nx_nokeep");if(PN&&PN.sub&&ROLE){const j=PN.sub.toJSON();SB.rpc("push_unsubscribe",Object.assign(PNA(),{p_endpoint:j.endpoint}));PN.sub.unsubscribe();PN.sub=null;PN.synced=false}}catch(e){}}},true);
 
 
 /* ===== v21 · Foto y ficha de atleta ===== */
