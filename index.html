@@ -1150,6 +1150,7 @@ AS=0;AV={};ROLE="client";CL={usr:u,pwd:p,name:n};USER=n;msg="";lv="";await loadG
 if(!await loadRemote()){ROLE="";CL=null;USER="";msg="Sin conexión.";render();return}PW=plLoad();tab="menu";render();return}
 if(a==="gRetry"){PCF=0;await loadGate();if(GATE&&!GATE.ok){if(GATE.coach_ready&&!GATE.paid&&GATE.reason!=="error")msg="Todavía no consta el pago.";render();return}if(!await loadRemote()){msg="Sin conexión.";render();return}tab="menu";render();return}
 if(a==="gPlan"){PLSEL=+v||0;render();return}
+if(NXAPP&&(a==="gPrem"||a==="gPay"||a==="stPortal"||a==="stConnect"||a==="stDash")){msg="Los pagos y suscripciones se gestionan desde la web: entra en getnaxem.netlify.app con tu navegador.";render();return}
 if(a==="gPrem"){if(!(GATE&&(GATE.cobro_premium||GATE.suscrito))){msg="Premium todavía no está disponible. Mientras tanto puedes seguir usando Nexum sin coste.";render();return}if(!(GATE&&(GATE.premium_ok||GATE.suscrito))){window.nxLg.premium();return}if(CFG&&/^pk_/.test(CFG.stripe_pk||"")){await payOpen(true);return}
 try{const {data,error}=await SB.functions.invoke("create-checkout",{body:{usr:CL.usr,pwd:CL.pwd,action:"premium"}});if(error||!data||!data.url)throw error||new Error(data&&data.error||"sin url");location.href=data.url}
 catch(e){msg="No se pudo abrir el pago: "+await fnMsg(e);render()}return}
@@ -1318,6 +1319,7 @@ else if(a==="cp"){await navigator.clipboard.writeText(location.origin+location.p
 }catch(e){alert("Error: "+(e.message||e))}}
 let CH=[],cf=1,showP=false,chn="",chp="",mr=null,mch=[],MYID="",ADMN="";
 const isAdm=()=>!!(ISADM&&!COACH);
+const NXAPP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 const myName=()=>NUTRI?(NUN||"Nutricionista"):isAdm()?(ADMN||"Administrador"):(((COACH&&((COACH.nombre||"")+" "+(COACH.apellidos||"")).trim())||"")||"Entrenador");
 const coachNm=()=>(GATE&&GATE.coach)||"Entrenador";
 const chatNm=m=>m.role==="admin"?(m.author||"Administrador"):(m.is_coach&&(!m.author||m.author==="Entrenador"))?(ROLE==="client"?coachNm():myName()):m.author;
