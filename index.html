@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-version" content="2026-12-13.133">
+<meta name="app-version" content="2026-12-13.134">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nexum</title>
@@ -9895,13 +9895,20 @@ const head=(n,s,h,sub)=>`<div class="nxp-k">Paso ${n} · ${E(s.n)}</div><div cla
 /* ---------- paso 1 · fotos de postura (frontal, lateral y espalda) ----------
    Reutiliza las fotos del cuestionario: mismo bucket privado «posture» y función «posture-files» (no hay nada nuevo en Supabase).
    El atleta las hace aquí; el entrenador ve las que ya tiene. Al terminar, la sesión guarda qué fotos había (data.fo). */
+let PCOK=0;
 const fotosNow=()=>{try{if(ROLE==="client")return Object.assign({},S.pp||{});const o={};if(POS.L)Object.keys(POS.L).forEach(k=>{o[k]=Date.parse(POS.L[k].at)||1});return o}catch(e){return{}}};
 function stFotos(n){const own=ROLE==="client";let b;
  if(own)b=`<p class="nxp-sub">Antes de medir nada, hazte 3 fotos de postura: de frente, de lado y de espalda. Quedan guardadas en tu espacio privado y las ve tu entrenador.</p>
 <div class="pos-n"><b>Cómo hacerlas:</b> ropa ajustada o de deporte, descalzo, de pie y relajado con los brazos sueltos · móvil apoyado a la altura de la cadera, a 2-3 m y con luz de frente · que se te vea entero, de la cabeza a los pies · usa el temporizador de la cámara o pide a alguien que te las haga.</div>
 <label class="pos-c"><input type="checkbox" data-ps-ok="1"${posC()?" checked":""}> Acepto que mi entrenador vea estas fotos para valorar mi postura. Puedo borrarlas cuando quiera.</label>${posSlots()}<p class="nxp-sub">Si ya las tienes de antes, puedes repetirlas o seguir con el siguiente paso.</p>`;
  else{try{if(CL&&CL.id&&POS.cid!==CL.id){POS.cid=CL.id;POS.L=null;POS.err="";POS.ob={};POS.det={}}if(CL&&CL.id&&POS.L===null&&!POS.ld&&!POS.err)posLoad()}catch(e){}
-  const L=POS.L;b=`<p class="nxp-sub">Las 3 fotos de postura las hace el atleta desde su app. Aquí ves las que ya ha subido.</p>`+(L===null?'<div class="pos-n">Cargando fotos…</div>':`<div class="pos-gr3">${POSP.map(p=>{const it=L[p[0]];return`<div class="pos-s"><div class="pos-st"><b>${p[1]}</b></div><div class="pos-ph">${it?`<img src="${E(it.url)}" alt="Foto ${p[1]}"><span class="pos-ok" aria-label="Foto guardada">✓</span>`:`<div class="pos-e" aria-hidden="true">${POSIC[p[0]]}</div>`}</div></div>`}).join("")}</div>`)+(POS.err&&!(L&&Object.keys(L).length)?`<div class="pos-m">${E(POS.err)}</div>`:"")}
+  const L=POS.L,m=PD&&PD.fm||"",tog=`<div class="nxp-seg" style="margin:6px 0 10px"><button type="button" class="${m==="solo"?"on":""}" onclick="nxPT.fm('solo')">Las hace el atleta solo</button><button type="button" class="${m==="juntos"?"on":""}" onclick="nxPT.fm('juntos')">Las hacemos juntos ahora</button></div>`;
+  const ro=()=>L===null?'<div class="pos-n">Cargando fotos…</div>':`<div class="pos-gr3">${POSP.map(p=>{const it=L[p[0]];return`<div class="pos-s"><div class="pos-st"><b>${p[1]}</b></div><div class="pos-ph">${it?`<img src="${E(it.url)}" alt="Foto ${p[1]}"><span class="pos-ok" aria-label="Foto guardada">✓</span>`:`<div class="pos-e" aria-hidden="true">${POSIC[p[0]]}</div>`}</div></div>`}).join("")}</div>`;
+  if(m==="juntos"){const can=!!(PCOK&&!POS.busy);b=tog+`<p class="nxp-sub">Hacedlas juntos con el móvil del entrenador o del atleta. Las fotos quedan en el espacio privado del atleta, igual que si las hiciera él.</p>
+<div class="pos-n"><b>Cómo hacerlas:</b> ropa ajustada o de deporte, descalzo, de pie y relajado con los brazos sueltos · móvil a la altura de la cadera, a 2-3 m y con luz de frente · de cuerpo entero.</div>
+<label class="pos-c"><input type="checkbox" data-pf-ok="1"${PCOK?" checked":""}> El atleta acepta que su entrenador vea y guarde estas fotos para valorar su postura. Puede borrarlas cuando quiera.</label>
+<div class="pos-gr3">${POSP.map(p=>{const it=L&&L[p[0]],bz=POS.busy===p[0];return`<div class="pos-s"><div class="pos-st"><b>${p[1]}</b><div class="pos-n">${p[2]}</div></div><div class="pos-ph">${it?`<img src="${E(it.url)}" alt="Foto ${p[1]}">`:`<div class="pos-e" aria-hidden="true">${POSIC[p[0]]}</div>`}${bz?'<div class="pos-ov">Subiendo…</div>':""}${it&&!bz?'<span class="pos-ok" aria-label="Foto guardada">✓</span>':""}</div><label class="pos-b${can?"":" off"}">${it?"Repetir foto":"Hacer foto"}<input type="file" accept="image/*" data-pf-f="${p[0]}" hidden${can?"":" disabled"}></label></div>`}).join("")}</div>${POS.msg?`<div class="pos-m">${E(POS.msg)}</div>`:""}`}
+  else b=tog+(m==="solo"?'<p class="nxp-sub">El atleta las hará desde su app. Aquí ves las que ya ha subido.</p>':'<p class="nxp-sub">Elige cómo se hacen las fotos. Si las hace el atleta solo, las verás aquí cuando las suba.</p>')+ro()+(POS.err&&!(L&&Object.keys(L).length)?`<div class="pos-m">${E(POS.err)}</div>`:"")}
  return`<div class="nxp-card"><div class="nxp-k">Paso ${n} · Fotos</div><div class="nxp-h">Tres fotos de <em>postura</em></div>${b}</div>`}
 function stDatos(n){return`<div class="nxp-card"><div class="nxp-k">Paso ${n} · Datos</div><div class="nxp-h">Antes de <em>empezar</em></div><p class="nxp-sub">El peso se usa para la carga con peso corporal, la potencia del CMJ y la fuerza relativa.</p>
 <div class="nxp-g2"><div><label>Fecha</label>${inp("d","","date")}</div><div><label>Evaluador</label>${inp("ev","Coach","text")}</div><div><label>Peso corporal (kg)</label>${inp("bw","78,5")}</div><div><label>Altura (cm)</label>${inp("ht","178")}</div></div>
@@ -10109,6 +10116,17 @@ window.nxPT={
  v(p,val){if(!PD)return;sp(PD,p,gp(PD,p)===val?"":val);keep();rr()},
  sopOk(id){if(!PD)return;const it=secOf(PD.cfg,"sop").it.find(y=>y.id===id);if(!it)return;sopK(it).forEach(k=>sp(PD,"sop."+id+"."+k[0],"OK"));keep();rr()},
  allWU(){if(!PD)return;secOf(PD.cfg,"wu").it.forEach(i=>sp(PD,"wu."+i.id,"Sí"));keep();rr()},
+ fm(v){if(!PD)return;PD.fm=PD.fm===v?"":v;keep();rr()},
+ async fup(pl,f){if(ROLE!=="coach"||!CL||!CL.id||!PCOK||POS.busy)return;POS.busy=pl;POS.msg="";rr();
+  try{if(!/^image\//.test(f.type||"")&&!/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name||""))throw new Error("Elige una foto (JPG, PNG o similar).");
+   const sh=await posShrink(f),r=await SB.functions.invoke("posture-files",{body:{action:"upload",client:CL.id,plane:pl,size:sh.blob.size}});
+   if(r.error)throw new Error(await fnMsg(r.error));const d=r.data||{};if(!d.path||!d.token)throw new Error(d.error||"No se pudo preparar la subida");
+   const up=await SB.storage.from("posture").uploadToSignedUrl(d.path,d.token,sh.blob,{contentType:"image/jpeg"});if(up&&up.error)throw up.error;
+   const r2=await SB.functions.invoke("posture-files",{body:{action:"save",client:CL.id,plane:pl,path:d.path,w:sh.w,h:sh.h,consent:true}});
+   if(r2.error)throw new Error(await fnMsg(r2.error));if(r2.data&&r2.data.error)throw new Error(r2.data.error);
+   POS.L=POS.L||{};POS.L[pl]={plane:pl,url:sh.url,w:sh.w,h:sh.h,kp:null,src:null,at:new Date().toISOString()};POS.msg="✓ Foto "+(POSP.find(a=>a[0]===pl)||[])[1].toLowerCase()+" guardada"}
+  catch(e){POS.msg=posErr(e)}
+  POS.busy="";rr()},
  go(i){if(!PD)return;PD.step=Math.max(0,Math.min(steps(PD).length-1,i));keep();top0();rr();setTimeout(()=>{const c=document.querySelector(".nxp-steps .on");if(c&&c.parentNode)c.parentNode.scrollLeft=Math.max(0,c.offsetLeft-24)},0)},
  exit(){PV="";top0();rr()},
  discard(){if(!confirm("¿Descartar la sesión en curso? Se borrarán los datos introducidos."))return;try{localStorage.removeItem(PK())}catch(e){}PD=null;PV="";rr()},
@@ -10117,7 +10135,7 @@ window.nxPT={
   if(R.on("wu")&&!R.wu&&!R.wuNo)miss.push(sn("wu"));if(R.on("vp")&&!R.vp.some(v=>v.r))miss.push(sn("vp"));if(R.on("fz")&&!R.fz.some(f=>f.cnt))miss.push(sn("fz"));if(R.on("rs")&&!R.rs.some(r=>r.r))miss.push(sn("rs"));
   const nOn=SECK.filter(k=>R.on(k)).length;if(nOn&&miss.length===nOn){alert("Todavía no has introducido ningún dato.");return}
   if(!confirm((miss.length?"Faltan datos en: "+miss.join(", ")+".\n\n":"")+"¿Terminar la sesión de tests? Ya no podrás editar los datos y verás los resultados."))return;
-  const id=(typeof uid==="function"?uid():String(Date.now())),data=clone(D);delete data.step;data.fo=fotosNow();
+  const id=(typeof uid==="function"?uid():String(Date.now())),data=clone(D);delete data.step;data.fo=fotosNow();if(D.fm)data.fm=D.fm;
   const w=toTests(data,R,id);S.ptl=S.ptl||[];S.ptl.push({id,d:data.d||today,data,w});S.ptl.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
   try{localStorage.removeItem(PK())}catch(e){}PD=null;PV="res:"+id;try{save()}catch(e){}top0();rr()},
  view(id){PV="res:"+id;top0();rr()},
@@ -10152,7 +10170,7 @@ window.nxPT={
   EMSG="Guardando…";rr();
   try{const u=(await SB.auth.getUser()).data.user;const {error}=await SB.from("coaches").update({protocolo:c}).eq("id",u.id);if(error)throw error;COACH.protocolo=c;EC=null;EMSG="Guardado ✓ · Todos tus atletas usarán este protocolo en su próxima sesión de tests.";top0();rr()}
   catch(e){EMSG="No se pudo guardar ("+String(e.message||e)+"). Ejecuta migracion-protocolo.sql en Supabase.";top0();rr()}}};
-const onIn=ev=>{const t=ev.target;if(!t||!t.dataset)return;if(t.dataset.px!=null&&PD){sp(PD,t.dataset.px,t.value);keep()}else if(t.dataset.pe!=null&&EC){sp(EC,t.dataset.pe,t.value);if(t.dataset.per&&ev.type==="change")rr()}};
+const onIn=ev=>{const t=ev.target;if(!t||!t.dataset)return;if(t.dataset.pfOk!==undefined){PCOK=t.checked?1:0;rr();return}if(t.dataset.pfF!==undefined){const pl=t.dataset.pfF,f=t.files&&t.files[0];t.value="";if(f&&posPl(pl))nxPT.fup(pl,f);return}if(t.dataset.px!=null&&PD){sp(PD,t.dataset.px,t.value);keep()}else if(t.dataset.pe!=null&&EC){sp(EC,t.dataset.pe,t.value);if(t.dataset.per&&ev.type==="change")rr()}};
 document.addEventListener("input",onIn);document.addEventListener("change",onIn);
 window.nxPTcalc=calc;window.nxPTdef=DEF;
 })();
