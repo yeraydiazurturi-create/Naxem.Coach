@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-version" content="2026-12-13.134">
+<meta name="app-version" content="2026-12-13.135">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nexum</title>
@@ -9877,8 +9877,8 @@ const PK=()=>"nx_pt_"+who();
 const lastV=id=>{const L=((typeof S!=="undefined"&&S.tests)||{})[id];return L&&L.length?L[L.length-1].v:""};
 function mig(D){if(!D||D.cfg)return D;D.cfg=DEF();D.vp=D.vp||{};Object.assign(D.vp,D.j||{},D.sp||{});if(D.dj)D.vp.dj=D.dj;const w={};Object.keys(D.wu||{}).forEach(i=>w[/^\d+$/.test(i)?"w"+i:i]=D.wu[i]);D.wu=w;if(D.rs&&D.rs.pi&&D.rs.pi.n!=null)D.rs.pi={n:D.rs.pi.n};delete D.j;delete D.sp;delete D.dj;return D}
 function blank(){const cfg=curCfg(),fz={},rs={};secOf(cfg,"fz").it.forEach(i=>fz[i.id]={ref:i.ref||(i.v1c?"c":"bp"),ind:"",real:"",s:[]});secOf(cfg,"rs").it.forEach(i=>{if(i.t==="run"&&i.d)rs[i.id]={d:String(i.d)}});
- return{cfg,fp:1,d:today,ev:"",bw:String(lastV("pes")||""),ht:String(lastV("alt")||""),obj:"",step:0,sop:{},wu:{},vp:{},fz,rs,nt:{}}}
-function draft(){const k=PK();if(k!==PDK){PDK=k;try{const x=localStorage.getItem(k);PD=x?mig(JSON.parse(x)):null;if(PD&&PD.fp==null){PD.fp=1;PD.step=(PD.step|0)+1}}catch(e){PD=null}if(!PD&&PV==="run")PV=""}return PD}
+ return{cfg,fp:2,d:today,ev:"",bw:String(lastV("pes")||""),ht:String(lastV("alt")||""),obj:"",step:0,sop:{},wu:{},vp:{},fz,rs,nt:{}}}
+function draft(){const k=PK();if(k!==PDK){PDK=k;try{const x=localStorage.getItem(k);PD=x?mig(JSON.parse(x)):null;if(PD&&PD.fp==null){PD.fp=2;PD.step=(PD.step|0)+1}else if(PD&&PD.fp===1){PD.fp=2;const q=PD.step|0;if(q<2)PD.step=1-q}}catch(e){PD=null}if(!PD&&PV==="run")PV=""}return PD}
 function keep(){try{if(PD)localStorage.setItem(PK(),JSON.stringify(PD))}catch(e){}}
 const gp=(o,p)=>p.split(".").reduce((a,k)=>a==null?a:a[k],o);
 function sp(o,p,v){const k=p.split(".");let a=o;for(let i=0;i<k.length-1;i++){if(a[k[i]]==null)a[k[i]]=/^\d+$/.test(k[i+1])?[]:{};a=a[k[i]]}a[k[k.length-1]]=v}
@@ -9887,7 +9887,7 @@ const seg=(p,opts)=>{const v=gp(PD,p)||"";return`<div class="nxp-seg">${opts.map
 const SOPO=[["OK",""],["Limitado","lim"],["Dolor","dol"],["Incapaz","inc"]],SINO=[["Sí",""],["No","no"]];
 const note=k=>`<label>Notas</label><textarea data-px="nt.${k}" placeholder="Sensaciones, técnica, incidencias…">${E(gp(PD,"nt."+k)||"")}</textarea>`;
 const sopK=it=>it.c.flatMap((c,i)=>it.lr?[[i+"L",c.n,"izq"],[i+"R",c.n,"der"]]:[[i+"",c.n,""]]);
-const steps=D=>[{k:"fotos",n:"Fotos"},{k:"datos",n:"Datos"}].concat(D.cfg.sec.filter(s=>s.on&&s.it.length));
+const steps=D=>[{k:"datos",n:"Datos"},{k:"fotos",n:"Fotos"}].concat(D.cfg.sec.filter(s=>s.on&&s.it.length));
 const unitOf=i=>i.t==="jump"?(i.u||"cm"):i.t==="time"||i.t==="cod"?"s":i.t==="dj"?"RSI":(i.u||"");
 
 /* ---------- pasos de entrada ---------- */
