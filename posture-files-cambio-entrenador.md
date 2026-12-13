@@ -1,7 +1,6 @@
-# posture-files · permitir que el entrenador suba las fotos de su atleta (PROPUESTA, no desplegada)
+# posture-files · el entrenador puede subir las fotos de su atleta (DESPLEGADO el 13 dic 2026, versión 2)
 
-Cambio en la Edge Function `posture-files` (Supabase). Solo afecta a las acciones `upload` y `save`.
-Hasta que se despliegue, en la sesión de tests la opción «Las hacemos juntos ahora» dará el error «solo el cliente puede subir sus fotos» y el atleta puede seguir haciéndolas solo.
+Cambio ya aplicado en la Edge Function `posture-files` (Supabase). Solo afecta a las acciones `upload` y `save`.
 
 Se añade, tras la función `mio(...)`:
 
