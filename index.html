@@ -9824,6 +9824,7 @@ const DEF=()=>({v:1,n:"Protocolo Test Nexum",att:3,ser:5,sec:SECK.map(k=>({k,n:S
 const TYN={jump:"Salto · mejor el mayor",dj:"Drop jump · altura y contacto (RSI)",time:"Tiempo · mejor el menor",cod:"Cambio de dirección · izq / der",num:"Valor propio",run:"Carrera · tiempo y distancia",pi:"Course Navette · palier"};
 function norm(c){if(!c||!Array.isArray(c.sec))return DEF();c=clone(c);c.n=String(c.n||"Protocolo Test Nexum");c.att=Math.max(1,Math.min(5,Math.round(N(c.att)||3)));c.ser=Math.max(3,Math.min(8,Math.round(N(c.ser)||5)));
  c.sec=c.sec.filter(s=>s&&SECK.includes(s.k));SECK.forEach(k=>{if(!c.sec.some(s=>s.k===k))c.sec.push({k,n:SECN[k],on:0,it:[]})});
+ {const v=c.sec.find(x=>x.k==="vp");if(v&&!c.dpc){c.dpc=1;if(!(v.it||[]).some(i=>i&&i.id==="dompc"))(v.it=v.it||[]).push(clone(BI.vp.find(i=>i.id==="dompc")))}}
  c.sec.forEach(s=>{s.n=String(s.n||SECN[s.k]);s.on=s.on?1:0;s.it=(s.it||[]).filter(Boolean);s.it.forEach(i=>{if(!i.id)i.id=rid(s.k);i.n=String(i.n||"Sin nombre");if(s.k==="sop"){i.c=(i.c||[]).filter(Boolean);i.lr=i.lr?1:0}if(s.k==="fz")i.chin=i.chin?1:0})});return c}
 const secOf=(c,k)=>c.sec.find(s=>s.k===k)||{it:[],on:0};
 
