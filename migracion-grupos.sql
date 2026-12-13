@@ -1,5 +1,5 @@
 -- Nexum · Grupos de atletas (quedadas + chat de grupo)
--- Pendiente de confirmar si está aplicada en Supabase (la primera ejecución quedó sin respuesta). Verificar antes de volver a lanzarla.
+-- APLICADA en el proyecto jkwhysytxypajunivqmc el 13 dic 2026 (Yeray, editor SQL). Se guarda aquí como documentación.
 
 create table if not exists public.client_groups (
   id         uuid primary key default gen_random_uuid(),
