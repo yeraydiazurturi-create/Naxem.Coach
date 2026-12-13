@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-version" content="2026-12-08.131">
+<meta name="app-version" content="2026-12-13.132">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nexum</title>
@@ -2407,12 +2407,12 @@ const on=k=>EVT.filter(e=>String(e.day).slice(0,10)===k);
 let c="LMXJVSD".split("").map(d=>`<div class="wd">${d}</div>`).join("");for(let i=0;i<off;i++)c+="<div></div>";
 for(let d=1;d<=n;d++){const k=ymd(new Date(y,m,d)),ee=on(k);c+=`<div class="day ${k===today?"td":""} ${k===agSel?"sel":""}" data-ag="sel" data-v="${k}"><b>${d}</b>${ee.slice(0,2).map(e=>`<i class="evc ${e.scope==="team"?"evt":"evk"}">${e.kind==="call"?"📹 ":""}${esc(e.title)}</i>`).join("")}${ee.length>2?`<i>+${ee.length-2}</i>`:""}</div>`}
 const sd=on(agSel),cn=id=>{const x=CLS.find(q=>q.id===id);return x?x.name:"un atleta"};
-const list=sd.map(e=>`<div class="row" style="margin-top:10px;align-items:flex-start"><span>${e.kind==="call"?"📹":e.scope==="team"?"👥":"🏃"} <b>${e.hora?esc(hhmm(e.hora))+" · ":""}${esc(e.title)}</b><br><small>${e.scope==="team"?"Equipo (entrenadores y administración)":e.client_id?"Para "+esc(cn(e.client_id)):"Para todos tus atletas"}${e.owner_name?" · "+esc(e.owner_name):""}${e.notes?"<br>"+esc(e.notes):""}</small>${window.vcJoinH?window.vcJoinH(e):""}</span>${(e.owner===me||(ISADM&&!COACH))?`<button class="x" data-ag="del" data-id="${e.id}">Eliminar</button>`:""}</div>`).join("")||"<div><small>Sin eventos este día.</small></div>";
+const list=sd.map(e=>`<div class="row" style="margin-top:10px;align-items:flex-start"><span>${e.kind==="call"?"📹":e.scope==="team"?"👥":"🏃"} <b>${e.hora?esc(hhmm(e.hora))+" · ":""}${esc(e.title)}</b><br><small>${e.scope==="team"?"Equipo (entrenadores y administración)":e.client_id?"Para "+esc(cn(e.client_id)):e.group_id?"Para el grupo "+esc(gname(e.group_id)):"Para todos tus atletas"}${e.owner_name?" · "+esc(e.owner_name):""}${e.notes?"<br>"+esc(e.notes):""}</small>${window.vcJoinH?window.vcJoinH(e):""}</span>${(e.owner===me||(ISADM&&!COACH))?`<button class="x" data-ag="del" data-id="${e.id}">Eliminar</button>`:""}</div>`).join("")||"<div><small>Sin eventos este día.</small></div>";
 const A=k=>AGF["ag_"+k]!==undefined?AGF["ag_"+k]:"";
 const form=agNew?`<div class="card"><b>Nuevo evento</b><div class="bar" style="margin:10px 0 0"><button class="${agSc==="team"?"on":""}" data-ag="sc" data-v="team">👥 Para el equipo</button>${canC?`<button class="${agSc==="client"?"on":""}" data-ag="sc" data-v="client">🏃 Para atletas</button>`:""}</div>
 <div class="bar" style="margin:10px 0 0"><button class="${A("k")==="call"?"":"on"}" data-ag="kd" data-v="event">📌 Evento</button><button class="${A("k")==="call"?"on":""}" data-ag="kd" data-v="call">📹 Videollamada</button></div><label>Título</label><input id="ag_t" maxlength="120" value="${esc(A("t"))}" placeholder="${agSc==="team"?"Reunión de equipo":"Sesión de test, revisión…"}">
 <div class="head"><div><label>Fecha</label><input id="ag_d" type="date" value="${esc(A("d")||agSel)}"></div><div><label>Hora (opcional)</label><input id="ag_h" type="time" value="${esc(A("h"))}"></div></div>
-${A("k")==="call"?`<label>Enlace de la videollamada</label><input id="ag_l" type="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://meet.google.com/…" value="${esc(A("l")||(window.VC&&window.VC.link)||"")}"><small>Tu enlace fijo se rellena solo. Puedes guardarlo desde cualquier chat con 📹 Videollamada.</small>`:""}${agSc==="client"?`<label>¿Para quién?</label><select id="ag_c"><option value="">Todos mis atletas</option>${CLS.map(x=>`<option value="${x.id}"${A("c")===x.id?" selected":""}>${esc(x.name)}</option>`).join("")}</select><small>Lo verán en su calendario.</small>${A("k")==="call"?`<label style="display:flex;align-items:center;gap:8px;margin-top:10px"><input type="checkbox" id="ag_m"${A("m")==="0"?"":" checked"} onchange="AGF.ag_m=this.checked?'1':'0'" style="width:20px;height:20px;margin:0"> Avisar también en el chat</label>`:""}`:"<small>Lo verán todos los entrenadores y la administración.</small>"}
+${A("k")==="call"?`<label>Enlace de la videollamada</label><input id="ag_l" type="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://meet.google.com/…" value="${esc(A("l")||(window.VC&&window.VC.link)||"")}"><small>Tu enlace fijo se rellena solo. Puedes guardarlo desde cualquier chat con 📹 Videollamada.</small>`:""}${agSc==="client"?`<label>¿Para quién?</label><select id="ag_c"><option value="">Todos mis atletas</option>${(typeof GR!=="undefined"?(grLoad(),GR.L):[]).map(g=>`<option value="g:${g.id}"${A("c")==="g:"+g.id?" selected":""}>👥 ${esc(g.name)}</option>`).join("")}${CLS.map(x=>`<option value="${x.id}"${A("c")===x.id?" selected":""}>${esc(x.name)}</option>`).join("")}</select><small>Lo verán en su calendario.</small>${A("k")==="call"?`<label style="display:flex;align-items:center;gap:8px;margin-top:10px"><input type="checkbox" id="ag_m"${A("m")==="0"?"":" checked"} onchange="AGF.ag_m=this.checked?'1':'0'" style="width:20px;height:20px;margin:0"> Avisar también en el chat</label>`:""}`:"<small>Lo verán todos los entrenadores y la administración.</small>"}
 <label>Notas (opcional)</label><textarea id="ag_n">${esc(A("n"))}</textarea>
 ${evErr?`<p style="color:var(--wine)"><b>${esc(evErr)}</b></p>`:""}<div class="bar" style="margin:10px 0 0"><button class="on" data-ag="save">Guardar evento</button><button data-ag="cancel">Cancelar</button></div></div>`:`<div class="bar"><button class="w" data-ag="new">+ Nuevo evento</button></div>`;
 return `<div class="card"><div class="row"><button data-ag="prev">‹</button><b style="text-transform:capitalize">${agM.toLocaleDateString("es-ES",{month:"long",year:"numeric"})}</b><button data-ag="next">›</button></div><div class="cal" style="margin-top:10px">${c}</div><small>Azul = equipo · amarillo = atletas</small></div>
@@ -2428,11 +2428,11 @@ else if(a==="sc"){["t","d","h","n","l"].forEach(k=>{if($("ag_"+k))AGF["ag_"+k]=$
 else if(a==="kd"){["t","d","h","n","l"].forEach(k=>{if($("ag_"+k))AGF["ag_"+k]=$("ag_"+k).value});AGF.ag_k=v==="call"?"call":"";render();if(v==="call"&&window.vcLoadLink)window.vcLoadLink().then(()=>{if(AGF.ag_k==="call"&&!AGF.ag_l)render()})}
 else if(a==="save"){const t=V("ag_t"),d=V("ag_d"),h=V("ag_h"),n=V("ag_n"),c=V("ag_c");if(!t){evErr="Escribe un título.";render();return}if(!d){evErr="Elige la fecha.";render();return}
 const kd=AGF.ag_k==="call",lu=kd?window.vcNorm(V("ag_l")):"";if(kd&&!lu){evErr="Pon el enlace de la videollamada (https://…).";render();return}
-const id=await uidGet();const row={scope:agSc,owner:id,owner_name:myName(),coach_id:agSc==="client"?id:null,client_id:agSc==="client"&&c?c:null,title:t,notes:n,day:d,hora:h,kind:kd?"call":"event",link:kd?lu:null};
+const gi=agSc==="client"&&c&&c.slice(0,2)==="g:"?c.slice(2):"";const id=await uidGet();const row={scope:agSc,owner:id,owner_name:myName(),coach_id:agSc==="client"?id:null,client_id:agSc==="client"&&c&&!gi?c:null,...(gi?{group_id:gi}:{}),title:t,notes:n,day:d,hora:h,kind:kd?"call":"event",link:kd?lu:null};
 const ann=kd&&agSc==="client"&&AGF.ag_m!=="0";
 const r=await SB.from("events").insert(row);if(r.error)throw r.error;agNew=false;AGF={};evErr="";agSel=d;
 if(kd){try{if(window.VC&&!window.VC.link)await window.vcSaveLink(lu)}catch(_e){}}
-let warn="";if(ann){try{await window.vcAnnounce({c:c||"",d,h,t,u:lu})}catch(_e){warn="El evento se guardó, pero no se pudo avisar por el chat."}}
+let warn="";if(ann){try{await window.vcAnnounce({c:gi?"":c||"",g:gi,d,h,t,u:lu})}catch(_e){warn="El evento se guardó, pero no se pudo avisar por el chat."}}
 await evLoad(true);if(warn){evErr=warn;render()}}
 else if(a==="del"){if(!confirm("¿Eliminar este evento?"))return;const r=await SB.from("events").delete().eq("id",b.dataset.id);if(r.error)throw r.error;await evLoad(true)}
 }catch(e){evErr=e.message||String(e);render()}});
@@ -7966,7 +7966,7 @@ function vcLoadLink(){
 async function vcSaveLink(u){const id=await uidGet(),r=await SB.from("video_links").upsert({user_id:id,url:u});if(r.error)throw r.error;VC.link=u;VC.loaded=true}
 /* aviso en el chat al programar desde la agenda */
 async function vcAnnounce(o){
- const body=vcMsg({t:o.t,d:o.d,h:o.h,u:o.u}),r=await SB.from("chat").insert({author:myName(),is_coach:true,body,kind:"text",url:"",ch:o.c?"priv":"squad",client_id:o.c||null});
+ const body=vcMsg({t:o.t,d:o.d,h:o.h,u:o.u}),r=await SB.from("chat").insert({author:myName(),is_coach:true,body,kind:"text",url:"",ch:o.g?"grp":o.c?"priv":"squad",client_id:o.c||null,...(o.g?{group_id:o.g}:{})});
  if(r.error)throw r.error}
 /* contexto del chat actual */
 function vcCtx(){
@@ -7986,7 +7986,7 @@ function vcNext(c){
  const now=new Date(),ok=e=>{if(!vcSafe(e.link))return false;const d=String(e.day).slice(0,10);if(d<today)return false;if(d===today&&e.hora){const[hh,mm]=String(e.hora).slice(0,5).split(":").map(Number),t=new Date();t.setHours(hh,mm+60,0,0);if(t<now)return false}return true};
  let L;
  if(c.k==="ask"){if(!evcOk&&!evcBusy)evcLoad();L=(EVC||[]).filter(e=>e.kind==="call"&&e.src===c.src&&ok(e))}
- else{if(!evOk&&!evBusy&&!evErr)evLoad();L=(EVT||[]).filter(e=>e.kind==="call"&&ok(e)&&(c.k==="client"?e.scope==="client"&&e.owner===MYID&&(e.client_id===c.id||!e.client_id):c.k==="squad"?e.scope==="client"&&e.owner===MYID&&!e.client_id:c.k==="nutri"?e.client_id===c.id:c.k==="staff"?e.scope==="team":false))}
+ else{if(!evOk&&!evBusy&&!evErr)evLoad();L=(EVT||[]).filter(e=>e.kind==="call"&&ok(e)&&(c.k==="client"?e.scope==="client"&&e.owner===MYID&&(e.client_id===c.id||(!e.client_id&&!e.group_id)):c.k==="squad"?e.scope==="client"&&e.owner===MYID&&!e.client_id&&!e.group_id:c.k==="nutri"?e.client_id===c.id:c.k==="staff"?e.scope==="team":false))}
  L.sort((a,b)=>(String(a.day).slice(0,10)+(a.hora||"")).localeCompare(String(b.day).slice(0,10)+(b.hora||"")));
  return L[0]||null}
 function vcBar(){
@@ -10140,6 +10140,45 @@ window.nxPTcalc=calc;window.nxPTdef=DEF;
     if(iosSafari)setTimeout(function(){show('Pulsa <b style="display:inline">Compartir</b> ⬆︎ y luego «Añadir a pantalla de inicio».',false)},4000);
   }catch(e){}
 })();
+</script>
+<script>
+/* ===== Grupos de atletas: gestión, quedadas y chat de grupo (v2026-12-13.132) ===== */
+const GR={ok:false,busy:false,L:[],M:{},edit:null,err:"",sv:false};
+const GC={L:[],ok:false,busy:false};
+function gname(id){const g=GR.L.find(x=>x.id===id);return g?g.name:"grupo"}
+async function grLoad(force){if(ROLE!=="coach"||GR.busy||(GR.ok&&!force))return;GR.busy=true;try{const a=await SB.from("client_groups").select("id,name").order("name"),b=await SB.from("client_group_members").select("group_id,client_id");if(a.error)throw a.error;if(b.error)throw b.error;GR.L=a.data||[];GR.M={};(b.data||[]).forEach(x=>{(GR.M[x.group_id]=GR.M[x.group_id]||[]).push(x.client_id)});GR.err=""}catch(e){GR.err=e.message||String(e)}GR.ok=true;GR.busy=false;render()}
+async function gcLoad(){if(ROLE!=="client"||!CL||GC.busy||GC.ok)return;GC.busy=true;let ch=false;try{const r=await SB.rpc("client_groups_list",{p_u:CL.usr,p_p:CL.pwd});if(!r.error){const d=r.data||[];ch=JSON.stringify(d)!==JSON.stringify(GC.L);GC.L=d}}catch(e){}GC.ok=true;GC.busy=false;if(ch&&!chn&&!dmOn)render()}
+setInterval(()=>{GC.ok=false;GR.ok=false},180000);
+function grTitle(){if(ROLE==="client"){const g=GC.L.find(x=>x.id===chp);return g?g.name:"Grupo"}return gname(chp)}
+function grMgrH(){grLoad();const bk='<div class="bar"><button data-act="chn" data-v="">‹ Chats</button></div>',E=GR.edit,er=GR.err?`<p style="color:var(--wine)"><b>${esc(GR.err)}</b></p>`:"";
+if(E){const cl=CLS||[];return bk+`<div class="card"><b>${E.id?"Editar grupo":"Nuevo grupo"}</b><label>Nombre del grupo</label><input id="gr_n" maxlength="60" value="${esc(E.name)}" placeholder="Ej. Grupo del sábado"><label>Atletas del grupo</label>${cl.length?cl.map(c=>`<label style="display:flex;align-items:center;gap:10px;margin:8px 0"><input type="checkbox" class="gr_c" data-id="${esc(c.id)}"${E.sel.has(c.id)?" checked":""} style="width:20px;height:20px;margin:0"> ${esc(c.name)}</label>`).join(""):"<small>Aún no tienes atletas.</small>"}${er}<div class="bar" style="margin:10px 0 0"><button class="on" data-gr="save"${GR.sv?" disabled":""}>${GR.sv?"Guardando…":"Guardar grupo"}</button><button data-gr="cancel">Cancelar</button></div></div>`}
+return bk+`<div class="card"><b>Grupos de atletas</b><br><small>Crea un grupo con los atletas que elijas para quedar con ellos o escribirles a todos a la vez. Al crear un evento o una videollamada podrás elegir el grupo.</small>${er}<div class="bar" style="margin:10px 0 0"><button class="on" data-gr="new">+ Nuevo grupo</button></div></div>`+GR.L.map(g=>`<div class="card"><b>👥 ${esc(g.name)}</b><br><small>${(GR.M[g.id]||[]).length} atletas</small><div class="bar" style="margin:10px 0 0"><button data-v21g="${esc(g.id)}">Abrir chat</button><button data-gr="edit" data-id="${esc(g.id)}">Editar</button><button class="x" data-gr="del" data-id="${esc(g.id)}">Eliminar</button></div></div>`).join("")}
+const _chHg=chatH;chatH=function(){
+ if(ROLE==="coach"&&!CL&&chn==="gmgr")return grMgrH();
+ const h=_chHg.apply(this,arguments);
+ if(ROLE==="coach"&&!CL&&!chn){grLoad();const blk='<div class="v21cat">Grupos</div>'+GR.L.map(g=>cRow({attrs:`data-v21g="${esc(g.id)}"`,av:cAv("👥",""),name:esc(g.name),sub:(GR.M[g.id]||[]).length+" atletas · chat de grupo",n:0})).join("")+'<div class="bar" style="margin:10px 0"><button data-act="chn" data-v="gmgr">👥 Crear y gestionar grupos</button></div>';const i=h.indexOf('<div class="v21cat">');if(i>=0)return h.slice(0,i)+blk+h.slice(i);const j=h.lastIndexOf("</div>");return j<0?h+blk:h.slice(0,j)+blk+h.slice(j)}
+ if(ROLE==="client"&&CL&&!chn&&!dmOn){gcLoad();if(GC.L.length){const k=h.indexOf('<div class="v21cl">');if(k>=0){const at=k+19;return h.slice(0,at)+GC.L.map(g=>cRow({attrs:`data-v21g="${esc(g.id)}"`,av:cAv("👥",""),name:esc(g.name)+' <i class="v21tg">Grupo</i>',sub:"Chat de grupo",n:0})).join("")+h.slice(at)}}}
+ return h};
+const _cfg=chatFetch;chatFetch=async function(){if(chn==="gmgr")return;if(chn!=="grp"||!chp)return _cfg.apply(this,arguments);
+ try{let r;if(ROLE==="client")r=await SB.rpc("group_chat_list",{p_u:CL.usr,p_p:CL.pwd,p_group:chp});else r=await SB.from("chat").select("id,author,is_coach,body,kind,url,created_at").eq("ch","grp").eq("group_id",chp).order("id",{ascending:false}).limit(100);
+ if(r.error)throw r.error;CH=(r.data||[]).slice().reverse();markSeen();const e=$("chl");if(e){const nb=cf||e.scrollTop+e.clientHeight>=e.scrollHeight-40;e.innerHTML=chatL();if(nb)e.scrollTop=e.scrollHeight;cf=0}}catch(x){}};
+const _pg=post;post=async function(b,k,u){if(chn!=="grp"||!chp)return _pg.apply(this,arguments);
+ const r=ROLE==="client"?await SB.rpc("group_chat_send",{p_u:CL.usr,p_p:CL.pwd,p_group:chp,p_body:b||"",p_kind:k||"text",p_url:u||""}):await SB.from("chat").insert({author:myName(),is_coach:true,body:b||"",kind:k||"text",url:u||"",ch:"grp",group_id:chp,client_id:null});
+ if(r.error)throw r.error;cf=1;await chatFetch()};
+const _cbg=chatBox;chatBox=function(){const h=_cbg.apply(this,arguments);return chn==="grp"?h.replace(/<b>[^<]*<\/b>/,"<b>👥 "+esc(grTitle())+"</b>"):h};
+document.addEventListener("click",ev=>{const t=ev.target.closest("[data-v21g]");if(!t)return;ev.stopPropagation();chn="grp";chp=t.dataset.v21g;cf=1;CH=[];setTimeout(chatFetch,50);render()},true);
+document.addEventListener("input",e=>{const t=e.target;if(t&&t.id==="gr_n"&&GR.edit)GR.edit.name=t.value});
+document.addEventListener("change",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("gr_c")&&GR.edit){if(t.checked)GR.edit.sel.add(t.dataset.id);else GR.edit.sel.delete(t.dataset.id)}});
+document.addEventListener("click",async ev=>{const b=ev.target.closest("[data-gr]");if(!b||ROLE!=="coach")return;ev.stopPropagation();const a=b.dataset.gr,id=b.dataset.id;
+ try{if(a==="new"){GR.edit={id:"",name:"",sel:new Set()};GR.err="";render()}
+ else if(a==="edit"){GR.edit={id,name:gname(id),sel:new Set(GR.M[id]||[])};GR.err="";render()}
+ else if(a==="cancel"){GR.edit=null;GR.err="";render()}
+ else if(a==="del"){if(!confirm("¿Eliminar el grupo «"+gname(id)+"»? Se borran también su chat y sus eventos."))return;const r=await SB.from("client_groups").delete().eq("id",id);if(r.error)throw r.error;await grLoad(true)}
+ else if(a==="save"){const E=GR.edit,nm=(E.name||"").trim();if(!nm){GR.err="Pon un nombre al grupo.";render();return}if(!E.sel.size){GR.err="Elige al menos un atleta.";render();return}GR.sv=true;GR.err="";render();
+  let gid=E.id;if(gid){const r=await SB.from("client_groups").update({name:nm}).eq("id",gid);if(r.error)throw r.error;const d=await SB.from("client_group_members").delete().eq("group_id",gid);if(d.error)throw d.error}
+  else{const r=await SB.from("client_groups").insert({name:nm}).select("id").single();if(r.error)throw r.error;gid=r.data.id}
+  const ins=await SB.from("client_group_members").insert([...E.sel].map(c=>({group_id:gid,client_id:c})));if(ins.error)throw ins.error;GR.edit=null;GR.sv=false;await grLoad(true)}
+ }catch(e){GR.err=e.message||String(e);GR.sv=false;render()}},true);
 </script>
 </body>
 </html>
