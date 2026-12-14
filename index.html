@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-version" content="2026-12-14.138">
+<meta name="app-version" content="2026-12-14.139">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nexum</title>
@@ -7656,6 +7656,9 @@ async function fchLoad(id){if(FCH.m[id]!==undefined||FCH.busy[id])return;FCH.bus
  try{const r=await SB.rpc("coach_ficha",{p_id:id});d=!r.error&&r.data&&typeof r.data==="object"?r.data:null}catch(e){}
  FCH.m[id]=d;FCH.busy[id]=0;if(chn==="cdm"&&chp===id&&!typing())render()}
 function fchMeses(iso){const t=Date.parse(iso);if(!t)return"";const m=Math.max(0,Math.floor((Date.now()-t)/2629800000));return m<1?"Menos de 1 mes":m<12?m+(m===1?" mes":" meses"):(m/12|0)+(m>=24?" años":" año")+(m%12?" y "+m%12+(m%12===1?" mes":" meses"):"")}
+function fchMej(m){const A=[["velocidad","Velocidad","🏃"],["salto","Salto","🦘"],["fuerza","Fuerza","🏋️"],["resistencia","Resistencia","🫀"],["movilidad","Movilidad","🤸"]].filter(a=>m&&m[a[0]]&&+m[a[0]].n>=3);
+ if(!A.length)return`<small style="display:block;margin-top:10px;color:#a89d92">Mejora de sus atletas: aún no hay suficientes tests repetidos (mínimo 3 atletas por ámbito).</small>`;
+ return`<div style="margin-top:10px"><small style="letter-spacing:.2em;color:#ff8a3d">MEJORA DE SUS ATLETAS</small>`+A.map(a=>{const x=m[a[0]],v=+x.mediana||0,up=v>=0;return`<div style="display:flex;align-items:center;gap:10px;margin-top:6px;padding:8px 10px;background:#1a1612;border:1px solid #3a2a1c;border-radius:10px"><span aria-hidden="true">${a[2]}</span><span style="flex:1"><b>${a[1]}</b><br><small style="color:#a89d92">${x.mejoraron} de ${x.n} atletas han mejorado</small></span><b style="color:${up?"#ff8a3d":"#d2cac1"};font-size:16px">${up?"+":""}${v.toLocaleString("es-ES",{maximumFractionDigits:1})} %</b></div>`}).join("")+`<small style="display:block;margin-top:6px;color:#a89d92">Mediana de la mejora entre su primer y último test (mínimo 14 días entre ambos).</small></div>`}
 function fchHtml(id,rol){if(rol!=="coach"&&rol!=="admin")return"";fchLoad(id);const d=FCH.m[id],n=v=>(+v||0).toLocaleString("es-ES");
  const box=(a,b)=>`<div style="flex:1 1 90px;min-width:90px;background:#1a1612;border:1px solid #3a2a1c;border-radius:10px;padding:8px 10px"><b style="display:block;font-size:17px;color:#ff8a3d">${a}</b><small style="color:#d2cac1">${b}</small></div>`;
  if(d===undefined)return`<div class="v21fch" style="margin:10px 0;padding:12px;border:1px solid #3a2a1c;border-radius:12px;background:#120f0c"><small>Cargando ficha…</small></div>`;
@@ -7663,7 +7666,7 @@ function fchHtml(id,rol){if(rol!=="coach"&&rol!=="admin")return"";fchLoad(id);co
  const lg=(+d.records||0)+(+d.rachas||0)+(+d.niveles||0);
  return`<div class="v21fch" style="margin:10px 0;padding:12px;border:1px solid #3a2a1c;border-radius:12px;background:#120f0c"><small style="letter-spacing:.2em;color:#ff8a3d">FICHA DE ENTRENADOR</small>
  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${box(esc(fchMeses(d.desde)||"–"),"en Nexum")}${box(n(d.atletas),"atletas ahora")}${box(n(d.entrenos),"entrenos de sus atletas")}${box(n(d.entrenos_30d),"entrenos · últimos 30 días")}${box(n(lg),"logros de sus atletas")}</div>
- <small style="display:block;margin-top:8px;color:#a89d92">Logros: ${n(d.records)} récords · ${n(d.rachas)} rachas · ${n(d.niveles)} subidas de nivel. Cifras agrupadas, sin datos personales de atletas.</small></div>`}
+ ${fchMej(d.mejora)}<small style="display:block;margin-top:8px;color:#a89d92">Logros: ${n(d.records)} récords · ${n(d.rachas)} rachas · ${n(d.niveles)} subidas de nivel. Cifras agrupadas, sin datos personales de atletas.</small></div>`}
 {const _cb7=chatBox;chatBox=function(){const h=_cb7.apply(this,arguments);if(ROLE!=="coach"||chn!=="cdm"||!chp)return h;const x=(SDR.l||[]).find(y=>y.id===chp);if(!x)return h;const f=fchHtml(chp,x.rol);return f?h.replace('<div id="chl"',f+'<div id="chl"'):h}}
 document.addEventListener("click",ev=>{const t=ev.target.closest("[data-v21d]");if(!t)return;ev.stopPropagation();chn="cdm";chp=t.dataset.v21d;cf=1;CH=[];setTimeout(chatFetch,50);render()},true);
 {const _cb5=chatBox;chatBox=function(){let h=_cb5.apply(this,arguments);if(ROLE==="coach"){if(chn==="squad")cphLoad();if(chn==="staff")sdLoad()}
