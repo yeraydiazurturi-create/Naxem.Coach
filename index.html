@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-version" content="2026-12-14.146">
+<meta name="app-version" content="2026-12-14.147">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nexum</title>
@@ -9785,7 +9785,7 @@ const fy=s=>s?fm(s)+"/"+s.slice(0,4):"";
 const can=()=>ROLE==="coach"&&!RO&&!TM.sv;
 const SES=()=>(TM.sv&&TM.ses)||S.sessions||[];
 const st=()=>(S.tem&&typeof S.tem==="object"&&Array.isArray(S.tem.seasons))?S.tem:(S.tem={seasons:[]});
-const cur=()=>{if(TM.sv){const z=(st().saved||[]).find(x=>x.id===TM.sv);if(z)return migM(z);TM.sv="";TM.ses=null}const l=st().seasons,q=l.find(x=>x.id===TM.sid)||l[0]||null;if(q)migM(q);return q};
+const cur=()=>{if(TM.sv==="recv"&&TM.recv)return migM(TM.recv);if(TM.sv){const z=(st().saved||[]).find(x=>x.id===TM.sv);if(z)return migM(z);TM.sv="";TM.ses=null}const l=st().seasons,q=l.find(x=>x.id===TM.sid)||l[0]||null;if(q)migM(q);return q};
 function touch(){if(ROLE==="coach")S.pu=Date.now();save()}
 const evTitle=h=>"🏆 "+h.name+" ("+(h.prio||"B")+")";
 async function evPut(h){try{const id=await uidGet(),row={scope:"client",owner:id,owner_name:myName(),coach_id:id,client_id:CL.id,title:evTitle(h),notes:"Torneo · prioridad "+(h.prio||"B")+(PR[h.prio||"B"]?" ("+PR[h.prio||"B"][2]+")":""),day:h.date,hora:"",kind:"event"};const r=await SB.from("events").insert(row).select("id").single();if(r.error)throw r.error;h.ev=r.data.id;touch();try{evLoad(true)}catch(e){}}catch(e){TM.f.e="El torneo se guardó, pero no se pudo añadir a la Agenda: "+(e.message||String(e))}render()}
@@ -9860,29 +9860,37 @@ function lists(se){const it=[];(se.macros||[]).forEach(x=>it.push(["ma",x,x.star
   it.sort((a,b)=>a[2]<b[2]?-1:1);if(!it.length)return"";
   return`<div class="card"><b>Elementos del esquema</b>${it.map(o=>`<div class="tmli"><span><small>${o[3]}</small> ${esc(o[1].name)}${o[0]==="ho"&&o[1].ev?" 📅":""} · ${o[4].split("|").map(fy).join(" → ")}</span>${can()?`<span><button class="w" data-tem="edit" data-k="${o[0]}" data-v="${esc(o[1].id)}">Editar</button> <button data-tem="del" data-k="${o[0]}" data-v="${esc(o[1].id)}">Quitar</button></span>`:""}</div>`).join("")}</div>`}
 function seasonForm(){if(!can())return"";const f=TM.f;return`<div class="card"><b>${f.seid?"Editar temporada":"Nueva temporada"}</b><div class="grid" style="grid-template-columns:1fr 1fr">${fi("sn","Nombre","text","Ej. Temporada 2026/27")}<div><label>Deporte</label><select data-temi="sp">${SP.map(s=>`<option${f.sp===s?" selected":""}>${s}</option>`).join("")}</select></div>${fi("ss","Empieza","date")}${fi("se","Termina","date")}</div><div class="bar" style="margin-top:8px"><button class="w on" data-tem="sadd">${f.seid?"Guardar cambios":"Crear temporada"}</button>${f.seid?`<button data-tem="scan">Cancelar</button>`:""}</div>${f.e2?`<small style="color:#ff8a7a">${esc(f.e2)}</small>`:""}</div>`}
+function shareCard(){const z=(st().saved||[]).find(x=>x.id===TM.f.shid);if(!z)return"";const L=(typeof SDR!=="undefined"&&SDR.l)||[],q=(TM.f.shq||"").toLowerCase(),R=L.filter(x=>!q||String(x.nombre).toLowerCase().includes(q));
+  return`<div class="card"><b>Compartir «${esc(z.name)}»</b><br><small>Se envía por el chat privado de entrenadores. Solo viaja el esquema (macros, mesos, microciclos y torneos), nunca datos de atletas.</small><label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" data-temi="shses"${TM.f.shses===0?"":" checked"}> Incluir los nombres de las sesiones (revisa que no lleven nombres de atletas)</label><input data-temi="shq" placeholder="Buscar entrenador…" value="${esc(TM.f.shq||"")}" style="margin-top:8px">${R.length?R.slice(0,30).map(x=>`<div class="tmli"><span>${esc(x.nombre||"Entrenador")} <small>${esc(x.rol==="admin"?"Administración":x.rol==="nutri"?"Nutrición":"Entrenador")}</small></span><button class="w" data-tem="shsend" data-v="${esc(x.id)}">Enviar</button></div>`).join(""):'<small style="display:block;margin-top:8px">No hay entrenadores en la lista todavía.</small>'}${TM.f.shm?`<small style="display:block;margin-top:8px">${esc(TM.f.shm)}</small>`:""}<div class="bar" style="margin-top:8px"><button data-tem="shclose">Cerrar</button></div></div>`}
+
 function savedCard(){if(ROLE!=="coach"||RO)return"";const Z=st().saved||[];if(!Z.length)return"";
-  return`<div class="card"><b>Temporadas guardadas</b><br><small>Para volver a verlas cuando quieras y inspirarte. Son solo de consulta: no se aplican a ningún atleta.</small>${Z.slice().reverse().map(z=>`<div class="tmli"><span><b>${esc(z.name)}</b><br><small>${esc(z.sp||"")} · ${fy(z.start)} → ${fy(z.end)} · ${(z.mics||[]).length} micro · ${(z.ses||[]).length} sesiones · guardada ${fy(z.savedAt)}</small></span><span><button class="w" data-tem="svview" data-v="${esc(z.id)}">Ver</button> <button data-tem="svdel" data-v="${esc(z.id)}">Quitar</button></span></div>`).join("")}</div>`}
+  return`<div class="card"><b>Temporadas guardadas</b><br><small>Para volver a verlas cuando quieras y inspirarte. Son solo de consulta: no se aplican a ningún atleta. Puedes compartirlas con otros entrenadores por el chat.</small>${Z.slice().reverse().map(z=>`<div class="tmli"><span><b>${esc(z.name)}</b><br><small>${esc(z.sp||"")} · ${fy(z.start)} → ${fy(z.end)} · ${(z.mics||[]).length} micro · ${(z.ses||[]).length} sesiones · guardada ${fy(z.savedAt)}</small></span><span><button class="w" data-tem="svview" data-v="${esc(z.id)}">Ver</button> <button data-tem="shopen" data-v="${esc(z.id)}">Compartir</button> <button data-tem="svdel" data-v="${esc(z.id)}">Quitar</button></span></div>`).join("")}</div>`}
 function savedView(z){const hero=`<div class="hero"><small>TEMPORADA GUARDADA</small><div class="hh">${esc(z.name)}</div><div class="script">${esc(z.sp||"")} · ${fy(z.start)} → ${fy(z.end)}</div></div>`;
-  return`<div class="bar"><button data-tem="svx">‹ Temporada</button></div>`+hero+`<div class="card"><small>Guardada el ${fy(z.savedAt)} · solo consulta. Toca un microciclo para ver los nombres de sus sesiones.</small>${grid(z)}${legend()}</div>`+lists(z)}
+  return`<div class="bar"><button data-tem="svx">‹ Temporada</button></div>`+hero+`<div class="card"><small>${z.id==="recv"?"Temporada compartida por otro entrenador":"Guardada el "+fy(z.savedAt)} · solo consulta. Toca un microciclo para ver los nombres de sus sesiones.</small>${grid(z)}${legend()}</div>`+lists(z)}
 window.temH=function(){
   if(!CL||!S)return'<div class="empty">Abre la ficha de un atleta para ver su temporada.</div>';
   if(TM.sv){const z=cur();if(TM.sv&&z){if(TM.in&&TM.wk)return micView(z);return savedView(z)}}
   if(TM.in&&TM.wk){const q=cur();if(q)return micView(q);TM.in=0}
   const hero=`<div class="hero"><small>PLANIFICACIÓN</small><div class="hh">Temporada</div><div class="script">macro · meso · micro · sesiones</div></div>`;
   const l=st().seasons,se=cur();
-  if(!se)return hero+`<div class="empty">${can()?"Aún no hay temporada. Crea la primera para planificar macrociclos, mesociclos, microciclos y torneos.":"Tu entrenador aún no ha planificado tu temporada."}</div>`+seasonForm()+savedCard();
+  if(!se)return hero+`<div class="empty">${can()?"Aún no hay temporada. Crea la primera para planificar macrociclos, mesociclos, microciclos y torneos.":"Tu entrenador aún no ha planificado tu temporada."}</div>`+seasonForm()+savedCard()+shareCard();
   const ch=l.length>1?`<div class="qch" style="margin:0 0 8px">${l.map(x=>`<button class="qc${x.id===se.id?" on":""}" data-tem="ss" data-v="${esc(x.id)}">${esc(x.name)}</button>`).join("")}</div>`:"";
-  return hero+ch+`<div class="card"><b>${esc(se.name)}</b> <small>${esc(se.sp||"")} · ${fy(se.start)} → ${fy(se.end)}</small>${grid(se)}${legend()}<small style="display:block;margin-top:6px">${can()?"Puedes editarlo todo en cualquier momento. Toca un microciclo (o sus sesiones) para entrar: verás los nombres de cada sesión y podrás abrirla.":"Toca un microciclo para ver sus sesiones."}</small></div>`+cmpCard(se)+form(se)+lists(se)+seasonForm()+savedCard()+(can()&&evMissing(se).length?`<div class="bar"><button class="w" data-tem="evsync">📅 Añadir a la Agenda los torneos que faltan</button></div>`:"")+(can()?`<div class="bar"><button class="w" data-tem="sedit">Editar temporada</button><button class="w" data-tem="svsave">💾 Guardar temporada</button><button data-tem="sdel">Eliminar esta temporada</button></div>`:"")};
+  return hero+ch+`<div class="card"><b>${esc(se.name)}</b> <small>${esc(se.sp||"")} · ${fy(se.start)} → ${fy(se.end)}</small>${grid(se)}${legend()}<small style="display:block;margin-top:6px">${can()?"Puedes editarlo todo en cualquier momento. Toca un microciclo (o sus sesiones) para entrar: verás los nombres de cada sesión y podrás abrirla.":"Toca un microciclo para ver sus sesiones."}</small></div>`+cmpCard(se)+form(se)+lists(se)+seasonForm()+savedCard()+shareCard()+(can()&&evMissing(se).length?`<div class="bar"><button class="w" data-tem="evsync">📅 Añadir a la Agenda los torneos que faltan</button></div>`:"")+(can()?`<div class="bar"><button class="w" data-tem="sedit">Editar temporada</button><button class="w" data-tem="svsave">💾 Guardar temporada</button><button data-tem="sdel">Eliminar esta temporada</button></div>`:"")};
 document.addEventListener("input",e=>{const i=e.target.closest&&e.target.closest("[data-temi]");if(i)TM.f[i.dataset.temi]=i.value});
-document.addEventListener("change",e=>{const i=e.target.closest&&e.target.closest("[data-temi]");if(i)TM.f[i.dataset.temi]=i.value});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-tem]");if(!b||tab!=="fcz"||htl!=="tem")return;e.stopPropagation();const a=b.dataset.tem,v=b.dataset.v,T=st(),se=cur(),f=TM.f;
+document.addEventListener("change",e=>{const i=e.target.closest&&e.target.closest("[data-temi]");if(i)TM.f[i.dataset.temi]=i.type==="checkbox"?(i.checked?1:0):i.value});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tem]");if(!b||(!TM.ov&&(tab!=="fcz"||htl!=="tem")&&b.dataset.tem!=="rview"))return;e.stopPropagation();const a=b.dataset.tem,v=b.dataset.v,T=st(),se=cur(),f=TM.f;
   if(a==="ss"){TM.sid=v;TM.wk=""}
   else if(a==="wk"||a==="mic"){TM.wk=v;TM.in=1;TM.f.mn=TM.f.mo=undefined;window.scrollTo(0,0)}
   else if(a==="back"){TM.in=0;TM.f.mn=TM.f.mo=undefined;window.scrollTo(0,0)}
   else if(a==="mnav"&&se){const W=weeks(se),i=wi(W,TM.wk)+(+v);if(W[i]){TM.wk=ymd(W[i]);TM.f.mn=TM.f.mo=undefined}}
   else if(a==="open"){const s=S.sessions.find(x=>x.id===v);if(s){S.cur=s.id;et=s.type||et;tab="ent";entV="edit";window.scrollTo(0,0)}}
   else if(a==="svview"){const z=(T.saved||[]).find(x=>x.id===v);if(z){TM.sv=z.id;TM.ses=z.ses||[];TM.in=0;TM.wk="";window.scrollTo(0,0)}}
-  else if(a==="svx"){TM.sv="";TM.ses=null;TM.in=0;TM.wk="";window.scrollTo(0,0)}
+  else if(a==="rclose"){temOvClose();return}
+  else if(a==="shopen"){TM.f.shid=v;TM.f.shm="";TM.f.shq="";try{if(typeof sdLoad==="function")sdLoad()}catch(e){}}
+  else if(a==="shclose"){TM.f.shid=""}
+  else if(a==="shsend"){shSend(v);return}
+  else if(a==="rview"){rView(v);return}
+  else if(a==="svx"){if(TM.ov){temOvClose();return}TM.sv="";TM.ses=null;TM.in=0;TM.wk="";window.scrollTo(0,0)}
   else if(!can())return;
   else if(a==="svsave"&&se){const z=JSON.parse(JSON.stringify(se));z.id=uid();z.savedAt=ymd(new Date());delete z.base;delete z.baseAt;(z.hitos||[]).forEach(h=>{delete h.ev});z.ses=S.sessions.filter(x=>x.date&&x.date>=se.start&&x.date<=se.end).map(x=>({id:x.id,name:x.name,date:x.date,total:x.total,rpe:x.rpe,done:!!x.done,pkg:x.pkg?1:0}));T.saved=T.saved||[];T.saved.push(z);touch();f.e="";try{setStat("Temporada guardada ✓ (abajo: Temporadas guardadas)");setTimeout(()=>setStat(""),4000)}catch(e){}}
   else if(a==="svdel"){if(confirm("¿Quitar esta temporada guardada?")){T.saved=(T.saved||[]).filter(x=>x.id!==v);touch()}}
@@ -9911,8 +9919,34 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-tem]");if(
     else{if(!f.a||!f.z)f.e="Pon fecha de inicio y de fin.";else if(f.z<f.a)f.e="El fin no puede ser anterior al inicio.";else{(k==="ma"?se.macros:se.mesos).push({id:uid(),name:n,focus:(f.o||"").trim(),start:f.a,end:f.z});f.n=f.o=f.a=f.z="";touch()}}}
   else if(a==="del"&&se){const k=b.dataset.k,L=k==="ma"?se.macros:k==="me"?se.mesos:se.hitos,i=L.findIndex(x=>x.id===v);if(i>=0&&confirm("¿Quitar este elemento del esquema?"+(k==="ho"&&L[i].ev?" También se quitará de la Agenda.":""))){const ev=k==="ho"?L[i].ev:"";L.splice(i,1);touch();if(ev)evDel(ev)}}
   else if(a==="sdel"&&se){if(confirm("¿Eliminar la temporada «"+se.name+"»? Las sesiones no se borran.")){T.seasons=T.seasons.filter(x=>x.id!==se.id);TM.sid="";TM.wk="";touch()}}
-  render()},true);
-document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest('[data-act="hsub"],[data-act="tab"]')){TM.in=0;TM.sv="";TM.ses=null}},true)
+  if(TM.ov)temOv();else render()},true);
+/* ----- compartir por el chat privado de entrenadores (sin tabla nueva: mensajes de texto en trozos «NXS1|…») ----- */
+const b64e=u=>{let t="";for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(t)};
+const b64d=t=>{const x=atob(t),u=new Uint8Array(x.length);for(let i=0;i<x.length;i++)u[i]=x.charCodeAt(i);return u};
+async function pack(o){const u=new TextEncoder().encode(JSON.stringify(o));if(typeof CompressionStream==="function"){try{const c=new Blob([u]).stream().pipeThrough(new CompressionStream("deflate-raw"));return["1",b64e(new Uint8Array(await new Response(c).arrayBuffer()))]}catch(e){}}return["0",b64e(u)]}
+async function unpack(en,t){let u=b64d(t);if(en==="1"){const c=new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw"));u=new Uint8Array(await new Response(c).arrayBuffer())}return JSON.parse(new TextDecoder().decode(u))}
+function slim(z,withSes){const t=a=>String(a==null?"":a).slice(0,80);return{v:1,n:t(z.name),sp:t(z.sp),s:z.start,e:z.end,ma:(z.macros||[]).map(x=>[t(x.name),t(x.focus),x.start,x.end]),me:(z.mesos||[]).map(x=>[t(x.name),t(x.focus),x.start,x.end]),mi:(z.mics||[]).map(x=>[t(x.n),t(x.o),x.t||"",x.start,x.end]),ho:(z.hitos||[]).map(x=>[t(x.name),x.date,x.prio||"B"]),se:withSes?(z.ses||[]).map(x=>[t(x.name),x.date,Math.round(nm(x.total))||0]):[]}}
+function unslim(o){if(!o||o.v!==1)return null;const I=()=>uid();return{id:"recv",name:o.n||"Temporada",sp:o.sp||"",start:o.s,end:o.e,savedAt:ymd(new Date()),macros:(o.ma||[]).map(x=>({id:I(),name:x[0],focus:x[1],start:x[2],end:x[3]})),mesos:(o.me||[]).map(x=>({id:I(),name:x[0],focus:x[1],start:x[2],end:x[3]})),mics:(o.mi||[]).map(x=>({id:I(),n:x[0],o:x[1],t:x[2],start:x[3],end:x[4]})),hitos:(o.ho||[]).map(x=>({id:I(),name:x[0],date:x[1],prio:x[2]})),ses:(o.se||[]).map(x=>({id:I(),name:x[0],date:x[1],total:String(x[2]||""),rpe:"",done:false}))}}
+async function shSend(to){const f=TM.f,z=(st().saved||[]).find(x=>x.id===f.shid);if(!z||!to)return;f.shm="Enviando…";render();
+  try{const pk=await pack(slim(z,f.shses!==0)),en=pk[0],d=pk[1],sid=uid()+uid(),ti=String(z.name||"Temporada").replace(/[|\n]/g," ").slice(0,40),H="NXS1|"+sid+"|",CZ=880,N=Math.ceil(d.length/CZ);
+    if(N>12)throw new Error("La temporada es demasiado grande para enviarla. Prueba sin los nombres de las sesiones.");
+    const me=await uidGet(),pr=me<to?[me,to]:[to,me];
+    for(let i=0;i<N;i++){const body=H+i+"|"+N+"|"+en+"|"+ti+"|"+d.slice(i*CZ,(i+1)*CZ),r=await SB.from("chat_cdm").insert({a:pr[0],b:pr[1],author_id:me,author:myName(),body:body,kind:"text",url:""});if(r.error)throw r.error}
+    const who=((typeof SDR!=="undefined"&&SDR.l)||[]).find(x=>x.id===to);f.shm="✓ Enviada a "+(who?who.nombre:"ese entrenador")+" por el chat."}
+  catch(e){f.shm="No se pudo enviar: "+(e.message||String(e))}
+  render()}
+function parseM(m){const x=String(m.body||"").split("|");if(x[0]!=="NXS1"||x.length<7)return null;return{sid:x[1],i:+x[2],n:+x[3],en:x[4],ti:x[5],d:x.slice(6).join("|")}}
+const _cl=chatL;
+chatL=function(){if(chn!=="cdm"||!Array.isArray(CH)||!CH.some(m=>String(m.body||"").slice(0,5)==="NXS1|"))return _cl.apply(this,arguments);
+  const keep=CH,seen={},out=[];keep.forEach(m=>{const q=parseM(m);if(!q){out.push(m);return}const g=seen[q.sid]||(seen[q.sid]={n:q.n,c:0,t:q.ti});g.c++;if(!g.first){g.first=1;out.push(Object.assign({},m,{_sid:q.sid,body:""}))}});
+  out.forEach(m=>{if(m._sid){const g=seen[m._sid];m.body="🗓️ Temporada compartida: «"+g.t+"»"+(g.c<g.n?" (recibiendo "+g.c+"/"+g.n+"…)":"\n[[NXS:"+m._sid+"]]")}});
+  CH=out;let h;try{h=_cl.apply(this,arguments)}finally{CH=keep}
+  return h.replace(/\[\[NXS:([a-z0-9]+)\]\]/g,(a,id)=>`<button class="w" data-tem="rview" data-v="${id}">Ver temporada</button>`)};
+async function rView(sid){try{const P=(CH||[]).map(m=>({m,q:parseM(m)})).filter(o=>o.q&&o.q.sid===sid).sort((a,b)=>a.q.i-b.q.i);if(!P.length||P.length<P[0].q.n)return;const o=unslim(await unpack(P[0].q.en,P.map(x=>x.q.d).join("")));if(!o)throw 0;TM.recv=o;TM.sv="recv";TM.ses=o.ses;TM.in=0;TM.wk="";TM.ov=1;temOv()}catch(e){TM.sv="";TM.ses=null;TM.ov=0;alert("No se ha podido abrir esta temporada.")}}
+function temOv(){let o=document.getElementById("temov");if(!o){o=document.createElement("div");o.id="temov";o.className="rcov";document.body.appendChild(o);document.body.style.overflow="hidden"}const z=cur();o.innerHTML='<div class="rcw"><button class="rcx" data-tem="rclose">‹ Cerrar</button><div class="tmov">'+(z?(TM.in&&TM.wk?micView(z):savedView(z)):"")+'</div></div>'}
+function temOvClose(){const o=document.getElementById("temov");if(o)o.remove();document.body.style.overflow="";TM.ov=0;TM.sv="";TM.ses=null;TM.recv=null;TM.in=0;TM.wk=""}
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest('[data-act="hsub"],[data-act="tab"]')){TM.in=0;if(!TM.ov){TM.sv="";TM.ses=null}}}
+,true)
 })();
 </script>
 <style>
