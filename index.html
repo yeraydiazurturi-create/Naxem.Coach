@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-version" content="2026-12-14.142">
+<meta name="app-version" content="2026-12-14.143">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nexum</title>
@@ -9794,6 +9794,32 @@ const wi=(W,s)=>{const t=mon(pd(s)).getTime(),i=W.findIndex(d=>d.getTime()===t);
 function lanes(L,W){const it=L.map(x=>({x,a:Math.max(0,wi(W,x.start)),b:wi(W,x.end)})).filter(o=>o.b>=0||wi(W,o.x.start)>=0).map(o=>({x:o.x,a:o.a<0?0:o.a,b:o.b<0?W.length-1:o.b}));it.sort((p,q)=>p.a-q.a);const e=[];it.forEach(o=>{let k=e.findIndex(v=>v<o.a);if(k<0){k=e.length;e.push(-1)}e[k]=o.b;o.l=k});return{it,n:Math.max(1,e.length)}}
 function barRow(label,L,W,cls,del){const g=lanes(L,W);return`<div class="tmr"><div class="tml">${label}</div><div class="tmg" style="grid-template-columns:repeat(${W.length},${CW}px);grid-template-rows:repeat(${g.n},30px)">${g.it.map(o=>`<div class="tmb ${cls}" style="grid-column:${o.a+1}/${o.b+2};grid-row:${o.l+1};--c:${esc(o.x.color||"")}"><b>${esc(o.x.name)}</b>${o.x.focus?`<small>${esc(o.x.focus)}</small>`:""}</div>`).join("")}</div></div>`}
 function sesIn(w){const a=ymd(w),b=ymd(addD(w,6));return(S.sessions||[]).filter(s=>s.date&&s.date>=a&&s.date<=b)}
+const RR={car:7,des:4,com:6,tra:3};
+const nm=v=>parseFloat(String(v==null?"":v).replace(",","."))||0;
+function wkData(se,W){const t=ymd(new Date());return W.map(d=>{const k=ymd(d),e=ymd(addD(d,6)),L=sesIn(d),ref=RR[(se.micros||{})[k]]||6;let real=0,rest=0,rm=0,mins=0;L.forEach(x=>{const m=nm(x.total);mins+=m;if(x.done){real+=m*nm(x.rpe);rm+=m}else if(e>=t||false){rest+=m*(nm(x.rpe)||ref)}});
+  const rd=[];for(let i=0;i<7;i++){const q=S.rec&&S.rec[ymd(addD(d,i))];if(q&&q.saved&&q.ci&&q.ci.score!=null)rd.push(q.ci.score)}
+  const b=(se.base||{})[k];return{k,e,n:L.length,dn:L.filter(x=>x.done).length,real,rest,rm,mins,rd:rd.length?rd.reduce((a,c)=>a+c,0)/rd.length:null,pl:b?b.l:null,pm:b?b.m:null,past:e<t,now:k<=t&&t<=e,ref}})}
+function estPlan(se,W){const o={};W.forEach(d=>{const k=ymd(d),L=sesIn(d),ref=RR[(se.micros||{})[k]]||6;let l=0,m=0;L.forEach(x=>{const mm=nm(x.total);m+=mm;l+=mm*(nm(x.rpe)||ref)});o[k]={l:Math.round(l),m:Math.round(m),n:L.length}});return o}
+function cmpRow(se,W,D){const n=W.length,H=96,P=4,mx=Math.max(1,...D.map(x=>Math.max(x.pl||0,x.real+x.rest)));const y=v=>H-P-(H-2*P)*v/mx;
+  let g=D.map((x,i)=>{const X=i*CW,tt=esc("Sem "+(i+1)+(x.pl!=null?" · programado "+Math.round(x.pl):"")+" · hecho "+Math.round(x.real)+(x.rest?" · pendiente "+Math.round(x.rest):"")+(x.rd!=null?" · readiness "+Math.round(x.rd):""));
+    return`<g><title>${tt}</title>`+(x.pl!=null?`<rect x="${X+4}" y="${y(x.pl)}" width="16" height="${H-P-y(x.pl)}" fill="none" stroke="#8d93a0" stroke-width="1.5" rx="2"/>`:"")+(x.real?`<rect x="${X+24}" y="${y(x.real)}" width="16" height="${H-P-y(x.real)}" fill="#ff6a1a" rx="2"/>`:"")+(x.rest?`<rect x="${X+24}" y="${y(x.real+x.rest)}" width="16" height="${y(x.real)-y(x.real+x.rest)}" fill="#ff6a1a" fill-opacity=".3" stroke="#ff6a1a" stroke-dasharray="3 2" rx="2"/>`:"")+`</g>`}).join("");
+  const pt=D.map((x,i)=>x.rd==null?null:[i*CW+CW/2,H-P-(H-2*P)*x.rd/100]).filter(Boolean);
+  if(pt.length)g+=`<polyline points="${pt.map(q=>q.join(",")).join(" ")}" fill="none" stroke="#f6ede2" stroke-width="2"/>`+pt.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="3" fill="#f6ede2"/>`).join("");
+  return`<div class="tmr"><div class="tml">Carga</div><svg width="${n*CW}" height="${H}" viewBox="0 0 ${n*CW} ${H}">${g}</svg></div>`}
+function cmpNotes(se,W,D){const o=[];D.forEach((x,i)=>{const w="Sem "+(i+1);
+  if(x.past&&x.pl>0){const q=x.real/x.pl;if(q<.7)o.push([w,"carga real al "+Math.round(q*100)+" % de lo programado: se hizo menos de lo previsto."]);else if(q>1.3)o.push([w,"carga real al "+Math.round(q*100)+" % de lo programado: se hizo más de lo previsto."])}
+  if(x.now&&x.pl>0&&x.real+x.rest>0){const q=(x.real+x.rest)/x.pl;if(Math.abs(q-1)>.3)o.push([w,"con lo hecho y lo pendiente la semana acaba al "+Math.round(q*100)+" % de lo programado."])}
+  const pr=D.slice(Math.max(0,i-4),i).filter(y=>y.real>0),a=pr.length?pr.reduce((c,y)=>c+y.real,0)/pr.length:0;if(a&&x.real/a>1.5)o.push([w,"carga ×"+(x.real/a).toFixed(1)+" respecto a la media de las semanas previas ⚠️"]);
+  if((x.past||x.now)&&x.rd!=null&&x.rd<50)o.push([w,"readiness medio "+Math.round(x.rd)+": recuperación baja. Valora una semana de descarga."])});
+  return o}
+function cmpCard(se){const W=weeks(se),D=wkData(se,W),has=!!se.base,N=cmpNotes(se,W,D),pastD=D.filter(x=>x.past||x.now);
+  const tot=a=>a.reduce((c,x)=>c+x,0),pl=tot(pastD.map(x=>x.pl||0)),re=tot(pastD.map(x=>x.real));
+  return`<div class="card"><b>Programado vs. cómo va</b><div class="tmw" style="margin-top:6px"><div class="tmin" style="width:${LW+W.length*CW}px">${grid_hd(W)}${cmpRow(se,W,D)}</div></div>
+  <div class="tmlg"><span><i style="border:1.5px solid #8d93a0"></i>Programado</span><span><i style="background:#ff6a1a"></i>Hecho (sRPE)</span><span><i style="background:rgba(255,106,26,.3);border:1px dashed #ff6a1a"></i>Pendiente</span><span><i class="r" style="background:#f6ede2"></i>Readiness</span></div>
+  ${has?`<small style="display:block;margin-top:6px">Hasta hoy: programado ${Math.round(pl)} · hecho ${Math.round(re)} (${pl?Math.round(re/pl*100):0} %). Plan de referencia fijado el ${fy(se.baseAt)}.</small>`:`<small style="display:block;margin-top:6px">Aún no hay plan de referencia, así que no se puede comparar. ${can()?"Fíjalo cuando tengas las sesiones programadas.":"Tu entrenador aún no ha fijado el plan."}</small>`}
+  ${N.length?`<div style="margin-top:6px">${N.slice(-8).map(o=>`<div class="tmli"><span><b>${o[0]}</b> · ${esc(o[1])}</span></div>`).join("")}</div>`:""}
+  ${can()?`<div class="bar" style="margin-top:8px"><button class="w" data-tem="base">${has?"Actualizar plan de referencia":"Fijar plan de referencia"}</button></div><small>El plan de referencia guarda lo que hay programado ahora en cada semana (minutos × RPE; si la sesión no tiene RPE, usa uno según el tipo de semana). El gráfico se actualiza solo con los entrenos hechos y el check-in.</small>`:""}</div>`}
+const grid_hd=W=>{const t=ymd(new Date());return`<div class="tmr"><div class="tml">Semana</div><div class="tmg" style="grid-template-columns:repeat(${W.length},${CW}px)">${W.map((d,i)=>{const cn=t>=ymd(d)&&t<=ymd(addD(d,6));return`<div class="tmh${cn?" now":""}"><b>${i+1}</b><small>${fm(ymd(d))}</small></div>`}).join("")}</div></div>`};
 function grid(se){
   const W=weeks(se),n=W.length,t=ymd(new Date());
   const hd=`<div class="tmr"><div class="tml">Semana</div><div class="tmg" style="grid-template-columns:repeat(${n},${CW}px)">${W.map((d,i)=>{const cn=t>=ymd(d)&&t<=ymd(addD(d,6));return`<div class="tmh${cn?" now":""}"><b>${i+1}</b><small>${fm(ymd(d))}</small></div>`}).join("")}</div></div>`;
@@ -9825,7 +9851,7 @@ window.temH=function(){
   const l=st().seasons,se=cur();
   if(!se)return hero+`<div class="empty">${can()?"Aún no hay temporada. Crea la primera para planificar macrociclos, mesociclos, microciclos y torneos.":"Tu entrenador aún no ha planificado tu temporada."}</div>`+seasonForm();
   const ch=l.length>1?`<div class="qch" style="margin:0 0 8px">${l.map(x=>`<button class="qc${x.id===se.id?" on":""}" data-tem="ss" data-v="${esc(x.id)}">${esc(x.name)}</button>`).join("")}</div>`:"";
-  return hero+ch+`<div class="card"><b>${esc(se.name)}</b> <small>${esc(se.sp||"")} · ${fy(se.start)} → ${fy(se.end)}</small>${grid(se)}${legend()}<small style="display:block;margin-top:6px">${can()?"Puedes editarlo todo en cualquier momento. Toca una semana para ver sus sesiones y cambiar su tipo (carga, descarga, competición, transición).":"Toca una semana para ver sus sesiones."}</small></div>`+weekDet(se)+form(se)+lists(se)+seasonForm()+(can()&&evMissing(se).length?`<div class="bar"><button class="w" data-tem="evsync">📅 Añadir a la Agenda los torneos que faltan</button></div>`:"")+(can()?`<div class="bar"><button class="w" data-tem="sedit">Editar temporada</button><button data-tem="sdel">Eliminar esta temporada</button></div>`:"")};
+  return hero+ch+`<div class="card"><b>${esc(se.name)}</b> <small>${esc(se.sp||"")} · ${fy(se.start)} → ${fy(se.end)}</small>${grid(se)}${legend()}<small style="display:block;margin-top:6px">${can()?"Puedes editarlo todo en cualquier momento. Toca una semana para ver sus sesiones y cambiar su tipo (carga, descarga, competición, transición).":"Toca una semana para ver sus sesiones."}</small></div>`+cmpCard(se)+weekDet(se)+form(se)+lists(se)+seasonForm()+(can()&&evMissing(se).length?`<div class="bar"><button class="w" data-tem="evsync">📅 Añadir a la Agenda los torneos que faltan</button></div>`:"")+(can()?`<div class="bar"><button class="w" data-tem="sedit">Editar temporada</button><button data-tem="sdel">Eliminar esta temporada</button></div>`:"")};
 document.addEventListener("input",e=>{const i=e.target.closest&&e.target.closest("[data-temi]");if(i)TM.f[i.dataset.temi]=i.value});
 document.addEventListener("change",e=>{const i=e.target.closest&&e.target.closest("[data-temi]");if(i)TM.f[i.dataset.temi]=i.value});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-tem]");if(!b||tab!=="tem")return;e.stopPropagation();const a=b.dataset.tem,v=b.dataset.v,T=st(),se=cur(),f=TM.f;
@@ -9834,6 +9860,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-tem]");if(
   else if(a==="open"){const s=S.sessions.find(x=>x.id===v);if(s){S.cur=s.id;et=s.type||et;tab="ent";entV="edit";window.scrollTo(0,0)}}
   else if(!can())return;
   else if(a==="mset"&&se&&TM.wk){se.micros=se.micros||{};if(v)se.micros[TM.wk]=v;else delete se.micros[TM.wk];touch()}
+  else if(a==="base"&&se){if(confirm((se.base?"Se sustituirá el plan de referencia anterior por lo que hay programado ahora. ¿Continuar?":"Se guardará lo que hay programado ahora como plan de referencia. ¿Continuar?"))){se.base=estPlan(se,weeks(se));se.baseAt=ymd(new Date());touch()}}
   else if(a==="evsync"&&se){evMissing(se).forEach(h=>evPut(h));return}
   else if(a==="fk"){f.k=v;f.e=""}
   else if(a==="fp"){f.p=v}
