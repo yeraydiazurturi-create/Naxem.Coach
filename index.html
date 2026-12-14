@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-version" content="2026-12-14.149">
+<meta name="app-version" content="2026-12-14.150">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nexum</title>
@@ -9900,7 +9900,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-tem]");if(
   else if(a==="rview"){rView(v);return}
   else if(a==="svx"){if(TM.ov){temOvClose();return}TM.sv="";TM.ses=null;TM.in=0;TM.wk="";window.scrollTo(0,0)}
   else if(!can()&&a!=="svkeep")return;
-  else if(a==="svsave"&&se){const z=JSON.parse(JSON.stringify(se));z.id=uid();z.savedAt=ymd(new Date());delete z.base;delete z.baseAt;{const WW=weeks(se),inr=S.sessions.filter(x=>x.date&&x.date>=se.start&&x.date<=se.end);z.ctx={weeks:WW.length,comp:(se.hitos||[]).length,min:Math.round(inr.reduce((c,x)=>c+nm(x.total),0)),minDone:Math.round(inr.filter(x=>x.done).reduce((c,x)=>c+nm(x.total),0))};try{const bd=nxBody(),aa=nxA(),tr=(v,u)=>v?(Math.floor(v/10)*10)+"-"+(Math.floor(v/10)*10+10)+" "+u:"";z.ctx.kg=tr(bd.peso,"kg");z.ctx.cm=tr(bd.alt,"cm");z.ctx.sx=aa.sexo==="Hombre"||aa.sexo==="Mujer"?aa.sexo:""}catch(e){}};(z.hitos||[]).forEach(h=>{delete h.ev});z.ses=S.sessions.filter(x=>x.date&&x.date>=se.start&&x.date<=se.end).map(x=>({id:x.id,name:x.name,date:x.date,total:x.total,rpe:x.rpe,done:!!x.done,pkg:x.pkg?1:0}));if(SV().length>=30)TM.f.sm="Ya tienes 30 temporadas guardadas: quita alguna antes.";else if(JSON.stringify(z).length>150000)TM.f.sm="Esta temporada es demasiado grande para guardarla.";else{svPut(SV().concat([z]),"✓ Temporada guardada.").then(()=>render());return}}
+  else if(a==="svsave"&&se){const z=JSON.parse(JSON.stringify(se));z.id=uid();z.savedAt=ymd(new Date());delete z.base;delete z.baseAt;{const WW=weeks(se),inr=S.sessions.filter(x=>x.date&&x.date>=se.start&&x.date<=se.end);z.ctx={weeks:WW.length,comp:(se.hitos||[]).length,min:Math.round(inr.reduce((c,x)=>c+nm(x.total),0)),minDone:Math.round(inr.filter(x=>x.done).reduce((c,x)=>c+nm(x.total),0))};try{const bd=nxBody(),aa=nxA(),tr=(v,u)=>v?(Math.floor(v/5)*5)+"-"+(Math.floor(v/5)*5+5)+" "+u:"";z.ctx.kg=tr(bd.peso,"kg");z.ctx.cm=tr(bd.alt,"cm");z.ctx.sx=aa.sexo==="Hombre"||aa.sexo==="Mujer"?aa.sexo:""}catch(e){}};(z.hitos||[]).forEach(h=>{delete h.ev});z.ses=S.sessions.filter(x=>x.date&&x.date>=se.start&&x.date<=se.end).map(x=>({id:x.id,name:x.name,date:x.date,total:x.total,rpe:x.rpe,done:!!x.done,pkg:x.pkg?1:0}));if(SV().length>=30)TM.f.sm="Ya tienes 30 temporadas guardadas: quita alguna antes.";else if(JSON.stringify(z).length>150000)TM.f.sm="Esta temporada es demasiado grande para guardarla.";else{svPut(SV().concat([z]),"✓ Temporada guardada.").then(()=>render());return}}
   else if(a==="svdel"){if(confirm("¿Quitar esta temporada guardada?")){svPut(SV().filter(x=>x.id!==v),"").then(()=>render());return}}
   else if(a==="svpub"){const L=SV().map(x=>x.id===v?Object.assign({},x,{pub:!x.pub}):x),on=L.find(x=>x.id===v)&&L.find(x=>x.id===v).pub;svPut(L,on?"✓ Ahora otros entrenadores la ven en tu perfil (con los nombres de sesión: revisa que no lleven nombres de atletas).":"Ya no aparece en tu perfil.").then(()=>render());return}
   else if(a==="svkeep"){const z=cur();if(z&&z.id==="recv"){if(SV().length>=30)TM.f.sm="Ya tienes 30 temporadas guardadas: quita alguna antes.";else{const c=JSON.parse(JSON.stringify(z));c.id=uid();c.pub=false;c.savedAt=ymd(new Date());svPut(SV().concat([c]),"✓ Guardada en tus temporadas.").then(()=>{TM.f.km=TM.f.sm;temOv()});return}}}
