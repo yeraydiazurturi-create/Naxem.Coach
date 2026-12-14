@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-version" content="2026-12-14.143">
+<meta name="app-version" content="2026-12-14.144">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nexum</title>
@@ -2391,7 +2391,7 @@ $("who").innerHTML=!USER||!ready?"":(ROLE==="coach"&&CL?(NUTRI?'<button data-nu=
 if(!ready){$("app").innerHTML='<div class="empty">Cargando…</div>';return}
 if(cfgBad()){$("app").innerHTML='<div class="card"><b>Falta conectar la base de datos</b><br><small>Pega tu URL y tu clave de Supabase en SUPA_URL y SUPA_KEY, al principio del script de este archivo.</small></div>';return}
 if(NUTRI&&!CL){nutriShell();return}if(ROLE==="coach"&&USER&&COACH&&COACH.suspendido&&!ISADM){susH();return}if(ROLE==="coach"&&USER&&!ISADM&&vidNeed("coach")){vidScreen("coach");return}if(ROLE==="coach"&&USER&&CQE&&!CL&&!CS){if(!($("cqf")&&$("cqf").contains(document.activeElement)))cqeH();NAVOK=true;return}if(CS&&ROLE==="coach"){regH();return}if(ROLE==="coach"&&USER&&!NUTRI&&!CL&&COACH&&(presEdit||(!ISADM&&!COACH.presentacion))){presH();return}if(!USER){loginH();return}if(ROLE==="client"&&GATE&&!GATE.ok){payGateH();return}if(CLI()&&S&&vidNeed("client")){vidScreen("client");return}if(cqNeed()){cqGate();return}if(CLI()&&S&&!okMail((S.prof||{}).email)){mailH();return}if(CLI()&&S&&!S.wv){if(!wvOk&&!wvBusy&&!wvErr)wvLoad();if(!wvOk&&!wvErr){$("who").innerHTML="";$("app").innerHTML='<div class="empty">Cargando…</div>';return}if(WV&&WV.u){if(!$("wvv"))wvGate();return}}if(CLI()&&S){const g=gateNext();if(g){gateH(g);return}}document.body.classList.toggle("plon",!!(PW&&CLI()));if(PW&&CLI()){plKeep();plRender();return}
-NAVOK=true;$("app").innerHTML=tab==="agd"&&ROLE==="coach"&&!CL?'<div class="sec" style="margin-top:4px">Agenda <span class="script">equipo y atletas</span></div>'+agendaH():tab==="cli"?cliH():m?(ROLE==="coach"&&!CL?coachHomeH():hoyT(profH())):gtBar(tab)+(TT[tab]?'<div class="sec" style="margin-top:4px">'+TT[tab][0]+' <span class="script">'+TT[tab][1]+'</span></div>':"")+({apg:()=>apgH(),ini:iniH,ent:entH,cal:calH,car:carH,rec:recH2,cin:cinH,dia:diaH,tst:tstH2,pro:progH,per:()=>rzPage(),chat:chatH,nut:nutH,nlg:nlgH,rev:revH,acc:accH,lib:libH,cue:cueH,apx:apxH,pks:pkH,tem:()=>window.temH(),crt:crtH,hlp:hlpH,fcz:fczH,cob:cobH,adm:adH,rnk:()=>window.rnkH(),cpo:()=>window.cpoH(),sal:()=>window.salH(),pat:()=>window.patH(),stz:()=>stzH()}[tab]||nxBad)()}
+NAVOK=true;$("app").innerHTML=tab==="agd"&&ROLE==="coach"&&!CL?'<div class="sec" style="margin-top:4px">Agenda <span class="script">equipo y atletas</span></div>'+agendaH():tab==="cli"?cliH():m?(ROLE==="coach"&&!CL?coachHomeH():hoyT(profH())):gtBar(tab)+(TT[tab]?'<div class="sec" style="margin-top:4px">'+TT[tab][0]+' <span class="script">'+TT[tab][1]+'</span></div>':"")+({apg:()=>apgH(),ini:iniH,ent:entH,cal:calH,car:carH,rec:recH2,cin:cinH,dia:diaH,tst:tstH2,pro:progH,per:()=>rzPage(),chat:chatH,nut:nutH,nlg:nlgH,rev:revH,acc:accH,lib:libH,cue:cueH,apx:apxH,pks:pkH,crt:crtH,hlp:hlpH,fcz:fczH,cob:cobH,adm:adH,rnk:()=>window.rnkH(),cpo:()=>window.cpoH(),sal:()=>window.salH(),pat:()=>window.patH(),stz:()=>stzH()}[tab]||nxBad)()}
 
 document.addEventListener("click",ev=>{const t=ev.target.closest("[data-act]");if(!t)return;const a=t.dataset.act,v=t.dataset.v,s=cur();if(["cLogin","logout","cOpen","cNew","cList","cDel","wa","cp","cSend","cDelMsg","mic","pick","pRole","cRole","cReg","cRegBack","cReg1","cReg2","cEdit",...GA].includes(a)){(["pRole","cRole","cReg","cRegBack","cReg1","cReg2","cEdit",...GA].includes(a)?xact:cact)(a,v);return}
 if(CLP()&&!(a==="newS"&&LG.includes(et))&&!(a==="delS"&&(d=>d&&canDel(d))(S.sessions.find(x=>x.id===(t.dataset.v||S.cur))))&&["addMob","delMob","newS","delS","addEx","delEx","dup","planS","addCT","undoT","bm","imp"].includes(a))return;
@@ -7583,18 +7583,19 @@ window.nxFx={i:el=>{const k=el.dataset.fxk;FX[k]=el.value;FX.sv="";
   FX.sv="✓ Guardada";FX.ho=true;if(v)v.textContent=FX.sv;if(h)h.innerHTML=fxHistH()},
  hx:d=>{if(RO&&!NUTRI)return;S.aerH=fxHist().filter(x=>x.d!==d);save();const h=$("fxhist");if(h)h.innerHTML=fxHistH()}};
 /* Herramientas = menú de 4 tarjetas (Zonas de FC · VAM y VO₂máx · 1RM por velocidad · Saltos y sprints); hay que pinchar para ver cada una */
-const HTL=[["fc","Zonas de FC"],["vam","VAM y VO₂máx"],["rm","1RM por velocidad"],["ss","Saltos y sprints"]];
-const htlOk=k=>k==="fc"?fnOn("hfc"):k==="vam"?fnOn("hvam"):k==="rm"?fnOn("hrm"):(!NUTRI&&fnOn("lab")&&typeof window.hsSS==="function"),htlAny=()=>HTL.some(x=>htlOk(x[0]));
+const HTL=[["fc","Zonas de FC"],["vam","VAM y VO₂máx"],["rm","1RM por velocidad"],["ss","Saltos y sprints"],["tem","Temporada"]];
+const htlOk=k=>k==="tem"?(!NUTRI&&typeof window.temH==="function"):k==="fc"?fnOn("hfc"):k==="vam"?fnOn("hvam"):k==="rm"?fnOn("hrm"):(!NUTRI&&fnOn("lab")&&typeof window.hsSS==="function"),htlAny=()=>HTL.some(x=>htlOk(x[0]));
 function htlPrev(k){
  if(k==="fc"){const c=fzCalc(fzGet());return c.ok?"Reposo "+c.rest+" · máx. "+c.max+" ppm":"Karvonen · tus 5 zonas"}
  if(k==="vam"){const e=fxHist()[0];return e&&FXT[e.t]?"VO₂máx "+fxK(+e.vo2>0?+e.vo2:3.5*+e.vam)+" · "+fxDf(e.d):"VAM · VO₂máx · MSS · perfil"}
+ if(k==="tem"){const q=(S.tem&&S.tem.seasons||[])[0];return q?q.name:"Macro · meso · micro · sesiones"}
  if(k==="rm"){const ok=fxRMrows().filter(x=>x.rm);if(ok.length){const rm=ok.reduce((a,x)=>a+x.rm,0)/ok.length;return"1RM "+fxF(rm,1)+" kg · "+esc(VB[FX.ex]?VB[FX.ex].n:"")}return"Carga y velocidad"}
  return window.hsSSp?window.hsSSp():""}
 function hsH(fcFn){
  const hero=`<div class="hero"><small style="color:#d4cdc4;letter-spacing:.25em">RENDIMIENTO</small><div class="hh">Herramientas</div><div class="script">pulso, resistencia, fuerza y saltos</div></div>`;
  const ks=HTL.filter(x=>htlOk(x[0]));if(!ks.some(x=>x[0]===htl))htl="";
- if(!htl)return hero+'<div class="menu hs">'+ks.map(x=>mt("hsub",x[0],{fc:"PULSO",vam:"RESISTENCIA",rm:"FUERZA",ss:"VÍDEO"}[x[0]],x[1],htlPrev(x[0]),1)).join("")+"</div>";
- const body=htl==="fc"?fcFn():htl==="vam"?fxAerH():htl==="rm"?fxRMH():window.hsSS();
+ if(!htl)return hero+'<div class="menu hs">'+ks.map(x=>mt("hsub",x[0],{fc:"PULSO",vam:"RESISTENCIA",rm:"FUERZA",ss:"VÍDEO",tem:"PLAN"}[x[0]],x[1],htlPrev(x[0]),1)).join("")+"</div>";
+ const body=htl==="fc"?fcFn():htl==="vam"?fxAerH():htl==="rm"?fxRMH():htl==="tem"?window.temH():window.hsSS();
  return '<div class="bar"><button data-act="hsub" data-v="">‹ Herramientas</button></div>'+body}
 {const _fc=fczH;fczH=function(){fxInit();return hsH(()=>_fc.apply(this,arguments))}}
 
@@ -9790,16 +9791,18 @@ async function evPut(h){try{const id=await uidGet(),row={scope:"client",owner:id
 async function evUpd(h){if(!h.ev)return evPut(h);try{const r=await SB.from("events").update({title:evTitle(h),notes:"Torneo · prioridad "+(h.prio||"B")+(PR[h.prio||"B"]?" ("+PR[h.prio||"B"][2]+")":""),day:h.date}).eq("id",h.ev);if(r.error)throw r.error;try{evLoad(true)}catch(e){}}catch(e){TM.f.e="El torneo se guardó, pero no se pudo actualizar en la Agenda: "+(e.message||String(e))}render()}
 async function evDel(id){try{const r=await SB.from("events").delete().eq("id",id);if(r.error)throw r.error;try{evLoad(true)}catch(e){}}catch(e){TM.f.e="No se pudo quitar de la Agenda: "+(e.message||e)}render()}
 function weeks(se){const a=mon(pd(se.start)),b=pd(se.end),o=[];for(let d=a;d<=b&&o.length<110;d=addD(d,7))o.push(d);return o}
+const mic=(se,k)=>{const v=(se.micros||{})[k];return v&&typeof v==="object"?{t:v.t||"",n:v.n||"",o:v.o||""}:{t:v||"",n:"",o:""}};
+const micSet=(se,k,p)=>{se.micros=se.micros||{};const c=Object.assign(mic(se,k),p);if(!c.t&&!c.n&&!c.o)delete se.micros[k];else se.micros[k]=(!c.n&&!c.o)?c.t:c};
 const wi=(W,s)=>{const t=mon(pd(s)).getTime(),i=W.findIndex(d=>d.getTime()===t);return i};
 function lanes(L,W){const it=L.map(x=>({x,a:Math.max(0,wi(W,x.start)),b:wi(W,x.end)})).filter(o=>o.b>=0||wi(W,o.x.start)>=0).map(o=>({x:o.x,a:o.a<0?0:o.a,b:o.b<0?W.length-1:o.b}));it.sort((p,q)=>p.a-q.a);const e=[];it.forEach(o=>{let k=e.findIndex(v=>v<o.a);if(k<0){k=e.length;e.push(-1)}e[k]=o.b;o.l=k});return{it,n:Math.max(1,e.length)}}
 function barRow(label,L,W,cls,del){const g=lanes(L,W);return`<div class="tmr"><div class="tml">${label}</div><div class="tmg" style="grid-template-columns:repeat(${W.length},${CW}px);grid-template-rows:repeat(${g.n},30px)">${g.it.map(o=>`<div class="tmb ${cls}" style="grid-column:${o.a+1}/${o.b+2};grid-row:${o.l+1};--c:${esc(o.x.color||"")}"><b>${esc(o.x.name)}</b>${o.x.focus?`<small>${esc(o.x.focus)}</small>`:""}</div>`).join("")}</div></div>`}
 function sesIn(w){const a=ymd(w),b=ymd(addD(w,6));return(S.sessions||[]).filter(s=>s.date&&s.date>=a&&s.date<=b)}
 const RR={car:7,des:4,com:6,tra:3};
 const nm=v=>parseFloat(String(v==null?"":v).replace(",","."))||0;
-function wkData(se,W){const t=ymd(new Date());return W.map(d=>{const k=ymd(d),e=ymd(addD(d,6)),L=sesIn(d),ref=RR[(se.micros||{})[k]]||6;let real=0,rest=0,rm=0,mins=0;L.forEach(x=>{const m=nm(x.total);mins+=m;if(x.done){real+=m*nm(x.rpe);rm+=m}else if(e>=t||false){rest+=m*(nm(x.rpe)||ref)}});
+function wkData(se,W){const t=ymd(new Date());return W.map(d=>{const k=ymd(d),e=ymd(addD(d,6)),L=sesIn(d),ref=RR[mic(se,k).t]||6;let real=0,rest=0,rm=0,mins=0;L.forEach(x=>{const m=nm(x.total);mins+=m;if(x.done){real+=m*nm(x.rpe);rm+=m}else if(e>=t||false){rest+=m*(nm(x.rpe)||ref)}});
   const rd=[];for(let i=0;i<7;i++){const q=S.rec&&S.rec[ymd(addD(d,i))];if(q&&q.saved&&q.ci&&q.ci.score!=null)rd.push(q.ci.score)}
   const b=(se.base||{})[k];return{k,e,n:L.length,dn:L.filter(x=>x.done).length,real,rest,rm,mins,rd:rd.length?rd.reduce((a,c)=>a+c,0)/rd.length:null,pl:b?b.l:null,pm:b?b.m:null,past:e<t,now:k<=t&&t<=e,ref}})}
-function estPlan(se,W){const o={};W.forEach(d=>{const k=ymd(d),L=sesIn(d),ref=RR[(se.micros||{})[k]]||6;let l=0,m=0;L.forEach(x=>{const mm=nm(x.total);m+=mm;l+=mm*(nm(x.rpe)||ref)});o[k]={l:Math.round(l),m:Math.round(m),n:L.length}});return o}
+function estPlan(se,W){const o={};W.forEach(d=>{const k=ymd(d),L=sesIn(d),ref=RR[mic(se,k).t]||6;let l=0,m=0;L.forEach(x=>{const mm=nm(x.total);m+=mm;l+=mm*(nm(x.rpe)||ref)});o[k]={l:Math.round(l),m:Math.round(m),n:L.length}});return o}
 function cmpRow(se,W,D){const n=W.length,H=96,P=4,mx=Math.max(1,...D.map(x=>Math.max(x.pl||0,x.real+x.rest)));const y=v=>H-P-(H-2*P)*v/mx;
   let g=D.map((x,i)=>{const X=i*CW,tt=esc("Sem "+(i+1)+(x.pl!=null?" · programado "+Math.round(x.pl):"")+" · hecho "+Math.round(x.real)+(x.rest?" · pendiente "+Math.round(x.rest):"")+(x.rd!=null?" · readiness "+Math.round(x.rd):""));
     return`<g><title>${tt}</title>`+(x.pl!=null?`<rect x="${X+4}" y="${y(x.pl)}" width="16" height="${H-P-y(x.pl)}" fill="none" stroke="#8d93a0" stroke-width="1.5" rx="2"/>`:"")+(x.real?`<rect x="${X+24}" y="${y(x.real)}" width="16" height="${H-P-y(x.real)}" fill="#ff6a1a" rx="2"/>`:"")+(x.rest?`<rect x="${X+24}" y="${y(x.real+x.rest)}" width="16" height="${y(x.real)-y(x.real+x.rest)}" fill="#ff6a1a" fill-opacity=".3" stroke="#ff6a1a" stroke-dasharray="3 2" rx="2"/>`:"")+`</g>`}).join("");
@@ -9823,22 +9826,28 @@ const grid_hd=W=>{const t=ymd(new Date());return`<div class="tmr"><div class="tm
 function grid(se){
   const W=weeks(se),n=W.length,t=ymd(new Date());
   const hd=`<div class="tmr"><div class="tml">Semana</div><div class="tmg" style="grid-template-columns:repeat(${n},${CW}px)">${W.map((d,i)=>{const cn=t>=ymd(d)&&t<=ymd(addD(d,6));return`<div class="tmh${cn?" now":""}"><b>${i+1}</b><small>${fm(ymd(d))}</small></div>`}).join("")}</div></div>`;
-  const mi=`<div class="tmr"><div class="tml">Micro</div><div class="tmg" style="grid-template-columns:repeat(${n},${CW}px)">${W.map(d=>{const k=ymd(d),o=(se.micros||{})[k],m=MT.find(x=>x[0]===o);return`<button class="tmm${TM.wk===k?" sel":""}" data-tem="mic" data-v="${k}" style="--c:${m?m[2]:"transparent"}">${m?m[1].slice(0,4):"·"}</button>`}).join("")}</div></div>`;
+  const mi=`<div class="tmr"><div class="tml">Micro</div><div class="tmg" style="grid-template-columns:repeat(${n},${CW}px)">${W.map(d=>{const k=ymd(d),c=mic(se,k),m=MT.find(x=>x[0]===c.t);return`<button class="tmm${TM.wk===k?" sel":""}" data-tem="mic" data-v="${k}" title="${esc(c.n||(m?m[1]:"Microciclo"))}" style="--c:${m?m[2]:"transparent"}">${c.n?esc(c.n.slice(0,6)):m?m[1].slice(0,4):"·"}</button>`}).join("")}</div></div>`;
   const ho=`<div class="tmr"><div class="tml">Torneos</div><div class="tmg" style="grid-template-columns:repeat(${n},${CW}px)">${W.map((d,i)=>{const h=(se.hitos||[]).filter(x=>x.date&&wi(W,x.date)===i);return`<div class="tmt">${h.map(x=>{const p=PR[x.prio]||PR.B;return`<span class="tmp" style="--c:${p[1]}" title="${esc(x.name)} · ${fy(x.date)}">${p[0]}</span>`}).join("")}</div>`}).join("")}</div></div>`;
   const ss=`<div class="tmr"><div class="tml">Sesiones</div><div class="tmg" style="grid-template-columns:repeat(${n},${CW}px)">${W.map(d=>{const L=sesIn(d),k=ymd(d),dn=L.filter(s=>s.done).length;return`<button class="tms${TM.wk===k?" sel":""}${L.length?"":" z"}" data-tem="wk" data-v="${k}">${L.length?dn+"/"+L.length:"–"}</button>`}).join("")}</div></div>`;
   return`<div class="tmw"><div class="tmin" style="width:${LW+n*CW}px">${hd}${barRow("Macro",se.macros||[],W,"ma")}${barRow("Meso",se.mesos||[],W,"me")}${mi}${ho}${ss}</div></div>`}
 function legend(){return`<div class="tmlg">${MT.map(m=>`<span><i style="background:${m[2]}"></i>${m[1]}</span>`).join("")}${Object.keys(PR).map(k=>`<span><i class="r" style="background:${PR[k][1]}"></i>${k} · ${PR[k][2]}</span>`).join("")}</div>`}
-function weekDet(se){if(!TM.wk)return"";const w=pd(TM.wk),L=sesIn(w).sort((a,b)=>a.date<b.date?-1:1),W=weeks(se),i=wi(W,TM.wk);if(i<0)return"";
-  const o=(se.micros||{})[TM.wk],H=(se.hitos||[]).filter(x=>x.date&&wi(W,x.date)===i);
-  return`<div class="card"><b>Semana ${i+1} · ${fm(TM.wk)} – ${fm(ymd(addD(w,6)))}</b>${H.map(x=>`<div class="tmli"><span class="tmp" style="--c:${(PR[x.prio]||PR.B)[1]}">${esc((PR[x.prio]||PR.B)[0])}</span> ${esc(x.name)} · ${fy(x.date)}</div>`).join("")}
-  ${can()?`<div class="qch" style="margin:8px 0">${MT.map(m=>`<button class="qc${o===m[0]?" on":""}" data-tem="mset" data-v="${m[0]}">${m[1]}</button>`).join("")}<button class="qc" data-tem="mset" data-v="">Sin tipo</button></div>`:""}
-  ${L.length?L.map(s=>`<div class="tmli"><span>${fm(s.date)} · ${esc(s.name)}${s.done?" ✓":""}${s.pkg?" · Picos":""}</span> <button class="w" data-tem="open" data-v="${esc(s.id)}">Abrir</button></div>`).join(""):'<small>Sin sesiones esta semana.</small>'}
+function micView(se){const W=weeks(se),i=wi(W,TM.wk);if(i<0){TM.in=0;return""}
+  const w=pd(TM.wk),L=sesIn(w).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0),c=mic(se,TM.wk),m=MT.find(x=>x[0]===c.t),H=(se.hitos||[]).filter(x=>x.date&&wi(W,x.date)===i);
+  const mf=TM.f.mn!==undefined?TM.f.mn:c.n,of=TM.f.mo!==undefined?TM.f.mo:c.o,dow=["dom","lun","mar","mié","jue","vie","sáb"];
+  return`<div class="bar"><button data-tem="back">‹ Temporada</button><button data-tem="mnav" data-v="-1"${i<=0?" disabled":""}>‹ Semana ${i}</button><button data-tem="mnav" data-v="1"${i>=W.length-1?" disabled":""}>Semana ${i+2} ›</button></div>
+  <div class="hero"><small>MICROCICLO · SEMANA ${i+1}</small><div class="hh">${esc(c.n||"Semana "+(i+1))}</div><div class="script">${fm(TM.wk)} – ${fm(ymd(addD(w,6)))}${m?" · "+m[1]:""}</div></div>
+  <div class="card">${can()?`<div class="grid" style="grid-template-columns:1fr 1fr"><div><label>Nombre del microciclo</label><input data-temi="mn" value="${esc(mf)}" placeholder="Ej. Carga 1"></div><div><label>Objetivo</label><input data-temi="mo" value="${esc(of)}" placeholder="Ej. Fuerza máxima"></div></div>
+  <div class="qch" style="margin:8px 0">${MT.map(x=>`<button class="qc${c.t===x[0]?" on":""}" data-tem="mset" data-v="${x[0]}">${x[1]}</button>`).join("")}<button class="qc" data-tem="mset" data-v="">Sin tipo</button></div>
+  <div class="bar"><button class="w on" data-tem="msave">Guardar microciclo</button></div>`:`${c.o?`<small>Objetivo: ${esc(c.o)}</small>`:""}`}
+  ${H.map(x=>`<div class="tmli"><span><span class="tmp" style="--c:${(PR[x.prio]||PR.B)[1]}">${esc((PR[x.prio]||PR.B)[0])}</span> ${esc(x.name)} · ${fy(x.date)}</span></div>`).join("")}</div>
+  <div class="card"><b>Sesiones de esta semana</b>${L.length?L.map(x=>`<button class="tmse" data-tem="open" data-v="${esc(x.id)}"><span><small>${dow[pd(x.date).getDay()]} ${fm(x.date)}</small><b>${esc(x.name)}</b>${x.pkg?" <small>· Picos</small>":""}</span><em>${x.done?"✓ hecha":(nm(x.total)?nm(x.total)+" min":"")} ›</em></button>`).join(""):'<small>Sin sesiones esta semana.</small>'}
   ${can()?`<div class="bar" style="margin-top:8px"><button class="w" data-act="tab" data-v="crt">+ Crear sesión</button></div>`:""}</div>`}
 const evMissing=se=>(se.hitos||[]).filter(h=>!h.ev);
 const fi=(k,l,t,ph)=>`<div><label>${l}</label><input data-temi="${k}" type="${t||"text"}" value="${esc(TM.f[k]||"")}" placeholder="${esc(ph||"")}"></div>`;
-function form(se){if(!can())return"";const k=TM.f.k||"ma",ks=[["ma","Macrociclo"],["me","Mesociclo"],["ho","Torneo"]];
+function form(se){if(!can())return"";const f0=TM.f,k=TM.f.k||"ma",ks=[["ma","Macrociclo"],["me","Mesociclo"],["mi","Microciclo"],["ho","Torneo"]];
   const sel=`<div class="qch" style="margin:6px 0 8px">${ks.map(x=>`<button class="qc${k===x[0]?" on":""}" data-tem="fk" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>`;
   let b;if(k==="ho")b=`<div class="grid" style="grid-template-columns:2fr 1fr">${fi("n","Nombre del torneo","text","Ej. Open de Pamplona")}${fi("d","Fecha","date")}</div><div class="qch" style="margin:8px 0">${Object.keys(PR).map(p=>`<button class="qc${(TM.f.p||"B")===p?" on":""}" data-tem="fp" data-v="${p}">${p} · ${PR[p][2]}</button>`).join("")}</div>`;
+  else if(k==="mi")b=`<div class="grid" style="grid-template-columns:1fr 1fr">${fi("n","Nombre del microciclo","text","Ej. Carga")}${fi("o","Objetivo (opcional)","text","Ej. Volumen")}${fi("a","Semana de inicio","date")}${fi("z","Semana final (opcional)","date")}</div><div class="qch" style="margin:8px 0">${MT.map(x=>`<button class="qc${f0.t===x[0]?" on":""}" data-tem="ft" data-v="${x[0]}">${x[1]}</button>`).join("")}</div><small>Una semana por microciclo. Si eliges varias, se crea uno por semana (Carga 1, Carga 2…). Luego entras en cada uno para ver sus sesiones.</small>`;
   else b=`<div class="grid" style="grid-template-columns:1fr 1fr">${fi("n",k==="ma"?"Nombre del macrociclo":"Nombre del mesociclo","text",k==="ma"?"Ej. Pretemporada":"Ej. Fuerza máxima")}${fi("o","Objetivo (opcional)","text","Ej. Base aeróbica")}${fi("a","Desde","date")}${fi("z","Hasta","date")}</div>`;
   const ed=!!TM.f.eid;return`<div class="card"><b>${ed?"Editar elemento":"Añadir al esquema"}</b>${ed?"":sel}${b}<div class="bar" style="margin-top:8px"><button class="w on" data-tem="add">${ed?"Guardar cambios":"Añadir"}</button>${ed?`<button data-tem="ecan">Cancelar</button>`:""}</div>${TM.f.e?`<small style="color:#ff8a7a">${esc(TM.f.e)}</small>`:""}</div>`}
 function lists(se){const it=[];(se.macros||[]).forEach(x=>it.push(["ma",x,x.start,"Macrociclo",x.start+"|"+x.end]));(se.mesos||[]).forEach(x=>it.push(["me",x,x.start,"Mesociclo",x.start+"|"+x.end]));(se.hitos||[]).forEach(x=>it.push(["ho",x,x.date,"Torneo "+(x.prio||"B"),x.date]));
@@ -9847,19 +9856,24 @@ function lists(se){const it=[];(se.macros||[]).forEach(x=>it.push(["ma",x,x.star
 function seasonForm(){if(!can())return"";const f=TM.f;return`<div class="card"><b>${f.seid?"Editar temporada":"Nueva temporada"}</b><div class="grid" style="grid-template-columns:1fr 1fr">${fi("sn","Nombre","text","Ej. Temporada 2026/27")}<div><label>Deporte</label><select data-temi="sp">${SP.map(s=>`<option${f.sp===s?" selected":""}>${s}</option>`).join("")}</select></div>${fi("ss","Empieza","date")}${fi("se","Termina","date")}</div><div class="bar" style="margin-top:8px"><button class="w on" data-tem="sadd">${f.seid?"Guardar cambios":"Crear temporada"}</button>${f.seid?`<button data-tem="scan">Cancelar</button>`:""}</div>${f.e2?`<small style="color:#ff8a7a">${esc(f.e2)}</small>`:""}</div>`}
 window.temH=function(){
   if(!CL||!S)return'<div class="empty">Abre la ficha de un atleta para ver su temporada.</div>';
+  if(TM.in&&TM.wk){const q=cur();if(q)return micView(q);TM.in=0}
   const hero=`<div class="hero"><small>PLANIFICACIÓN</small><div class="hh">Temporada</div><div class="script">macro · meso · micro · sesiones</div></div>`;
   const l=st().seasons,se=cur();
   if(!se)return hero+`<div class="empty">${can()?"Aún no hay temporada. Crea la primera para planificar macrociclos, mesociclos, microciclos y torneos.":"Tu entrenador aún no ha planificado tu temporada."}</div>`+seasonForm();
   const ch=l.length>1?`<div class="qch" style="margin:0 0 8px">${l.map(x=>`<button class="qc${x.id===se.id?" on":""}" data-tem="ss" data-v="${esc(x.id)}">${esc(x.name)}</button>`).join("")}</div>`:"";
-  return hero+ch+`<div class="card"><b>${esc(se.name)}</b> <small>${esc(se.sp||"")} · ${fy(se.start)} → ${fy(se.end)}</small>${grid(se)}${legend()}<small style="display:block;margin-top:6px">${can()?"Puedes editarlo todo en cualquier momento. Toca una semana para ver sus sesiones y cambiar su tipo (carga, descarga, competición, transición).":"Toca una semana para ver sus sesiones."}</small></div>`+cmpCard(se)+weekDet(se)+form(se)+lists(se)+seasonForm()+(can()&&evMissing(se).length?`<div class="bar"><button class="w" data-tem="evsync">📅 Añadir a la Agenda los torneos que faltan</button></div>`:"")+(can()?`<div class="bar"><button class="w" data-tem="sedit">Editar temporada</button><button data-tem="sdel">Eliminar esta temporada</button></div>`:"")};
+  return hero+ch+`<div class="card"><b>${esc(se.name)}</b> <small>${esc(se.sp||"")} · ${fy(se.start)} → ${fy(se.end)}</small>${grid(se)}${legend()}<small style="display:block;margin-top:6px">${can()?"Puedes editarlo todo en cualquier momento. Toca un microciclo (o sus sesiones) para entrar: verás los nombres de cada sesión y podrás abrirla.":"Toca un microciclo para ver sus sesiones."}</small></div>`+cmpCard(se)+form(se)+lists(se)+seasonForm()+(can()&&evMissing(se).length?`<div class="bar"><button class="w" data-tem="evsync">📅 Añadir a la Agenda los torneos que faltan</button></div>`:"")+(can()?`<div class="bar"><button class="w" data-tem="sedit">Editar temporada</button><button data-tem="sdel">Eliminar esta temporada</button></div>`:"")};
 document.addEventListener("input",e=>{const i=e.target.closest&&e.target.closest("[data-temi]");if(i)TM.f[i.dataset.temi]=i.value});
 document.addEventListener("change",e=>{const i=e.target.closest&&e.target.closest("[data-temi]");if(i)TM.f[i.dataset.temi]=i.value});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-tem]");if(!b||tab!=="tem")return;e.stopPropagation();const a=b.dataset.tem,v=b.dataset.v,T=st(),se=cur(),f=TM.f;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tem]");if(!b||tab!=="fcz"||htl!=="tem")return;e.stopPropagation();const a=b.dataset.tem,v=b.dataset.v,T=st(),se=cur(),f=TM.f;
   if(a==="ss"){TM.sid=v;TM.wk=""}
-  else if(a==="wk"||a==="mic"){TM.wk=TM.wk===v&&a==="wk"?"":v}
+  else if(a==="wk"||a==="mic"){TM.wk=v;TM.in=1;TM.f.mn=TM.f.mo=undefined;window.scrollTo(0,0)}
+  else if(a==="back"){TM.in=0;TM.f.mn=TM.f.mo=undefined;window.scrollTo(0,0)}
+  else if(a==="mnav"&&se){const W=weeks(se),i=wi(W,TM.wk)+(+v);if(W[i]){TM.wk=ymd(W[i]);TM.f.mn=TM.f.mo=undefined}}
   else if(a==="open"){const s=S.sessions.find(x=>x.id===v);if(s){S.cur=s.id;et=s.type||et;tab="ent";entV="edit";window.scrollTo(0,0)}}
   else if(!can())return;
-  else if(a==="mset"&&se&&TM.wk){se.micros=se.micros||{};if(v)se.micros[TM.wk]=v;else delete se.micros[TM.wk];touch()}
+  else if(a==="mset"&&se&&TM.wk){micSet(se,TM.wk,{t:v});touch()}
+  else if(a==="msave"&&se&&TM.wk){const c=mic(se,TM.wk);micSet(se,TM.wk,{n:(f.mn!==undefined?f.mn:c.n).trim(),o:(f.mo!==undefined?f.mo:c.o).trim()});f.mn=f.mo=undefined;touch()}
+  else if(a==="ft"){f.t=v}
   else if(a==="base"&&se){if(confirm((se.base?"Se sustituirá el plan de referencia anterior por lo que hay programado ahora. ¿Continuar?":"Se guardará lo que hay programado ahora como plan de referencia. ¿Continuar?"))){se.base=estPlan(se,weeks(se));se.baseAt=ymd(new Date());touch()}}
   else if(a==="evsync"&&se){evMissing(se).forEach(h=>evPut(h));return}
   else if(a==="fk"){f.k=v;f.e=""}
@@ -9874,11 +9888,12 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-tem]");if(
     else if(k==="ho"&&f.eid){const h=se.hitos.find(q=>q.id===f.eid);if(!f.d)f.e="Pon la fecha del torneo.";else if(h){h.name=n;h.date=f.d;h.prio=f.p||"B";TM.f={sp:f.sp,sn:f.sn,ss:f.ss,se:f.se};touch();evUpd(h)}}
     else if(f.eid){if(!f.a||!f.z)f.e="Pon fecha de inicio y de fin.";else if(f.z<f.a)f.e="El fin no puede ser anterior al inicio.";else{const x=(k==="ma"?se.macros:se.mesos).find(q=>q.id===f.eid);if(x){x.name=n;x.focus=(f.o||"").trim();x.start=f.a;x.end=f.z}TM.f={sp:f.sp,sn:f.sn,ss:f.ss,se:f.se};touch()}}
     else if(k==="ho"){if(!f.d)f.e="Pon la fecha del torneo.";else{const h={id:uid(),name:n,date:f.d,prio:f.p||"B"};se.hitos.push(h);if(f.d<se.start||f.d>se.end)f.e="Ojo: la fecha queda fuera de la temporada, no se verá en el esquema.";f.n=f.d="";touch();evPut(h)}}
+    else if(k==="mi"){if(!f.a)f.e="Pon la semana de inicio.";else{const z=f.z||f.a;if(z<f.a)f.e="El fin no puede ser anterior al inicio.";else{const a=mon(pd(f.a)),b=mon(pd(z)),N=[];for(let d=a;d<=b&&N.length<60;d=addD(d,7))N.push(d);N.forEach((d,q)=>micSet(se,ymd(d),{n:n+(N.length>1?" "+(q+1):""),o:(f.o||"").trim(),t:f.t||""}));f.n=f.o=f.a=f.z="";touch()}}}
     else{if(!f.a||!f.z)f.e="Pon fecha de inicio y de fin.";else if(f.z<f.a)f.e="El fin no puede ser anterior al inicio.";else{(k==="ma"?se.macros:se.mesos).push({id:uid(),name:n,focus:(f.o||"").trim(),start:f.a,end:f.z});f.n=f.o=f.a=f.z="";touch()}}}
   else if(a==="del"&&se){const k=b.dataset.k,L=k==="ma"?se.macros:k==="me"?se.mesos:se.hitos,i=L.findIndex(x=>x.id===v);if(i>=0&&confirm("¿Quitar este elemento del esquema?"+(k==="ho"&&L[i].ev?" También se quitará de la Agenda.":""))){const ev=k==="ho"?L[i].ev:"";L.splice(i,1);touch();if(ev)evDel(ev)}}
   else if(a==="sdel"&&se){if(confirm("¿Eliminar la temporada «"+se.name+"»? Las sesiones no se borran.")){T.seasons=T.seasons.filter(x=>x.id!==se.id);TM.sid="";TM.wk="";touch()}}
   render()},true);
-try{GRP[0][1].push("tem");GLB.tem="Temporada";NAV_G.tem="car";TT.tem=["Temporada","macro · meso · micro"];const g=ACT_TABS.find(x=>x[1]==="ent");if(g)g[2].push("tem")}catch(e){}
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest('[data-act="hsub"],[data-act="tab"]'))TM.in=0},true)
 })();
 </script>
 <style>
@@ -9898,6 +9913,7 @@ try{GRP[0][1].push("tem");GLB.tem="Temporada";NAV_G.tem="car";TT.tem=["Temporada
 .tmp{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--c);color:#101011;font-size:11px;font-weight:700}
 .tms{border:0;border-left:1px solid rgba(255,255,255,.07);background:transparent;color:#ece7de;font-size:12px;height:30px;padding:0;border-radius:0}.tms.z{color:#6e655b}
 .tmlg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:11px;color:#ae9f8f}.tmlg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}.tmlg i.r{border-radius:50%}
+.tmse{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:10px 12px;margin-top:8px;color:#ece7de}.tmse span{display:flex;flex-direction:column;min-width:0}.tmse b{font-size:14px}.tmse small{color:#ae9f8f}.tmse em{font-style:normal;color:#ff8a3d;font-size:12px;white-space:nowrap}
 .tmli{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.07);font-size:13px}
 </style>
 <style>
