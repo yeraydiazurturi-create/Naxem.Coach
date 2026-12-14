@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-version" content="2026-12-14.140">
+<meta name="app-version" content="2026-12-14.141">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nexum</title>
@@ -9785,6 +9785,9 @@ const can=()=>ROLE==="coach"&&!RO;
 const st=()=>(S.tem&&typeof S.tem==="object"&&Array.isArray(S.tem.seasons))?S.tem:(S.tem={seasons:[]});
 const cur=()=>{const l=st().seasons;return l.find(x=>x.id===TM.sid)||l[0]||null};
 function touch(){if(ROLE==="coach")S.pu=Date.now();save()}
+const evTitle=h=>"🏆 "+h.name+" ("+(h.prio||"B")+")";
+async function evPut(h){try{const id=await uidGet(),row={scope:"client",owner:id,owner_name:myName(),coach_id:id,client_id:CL.id,title:evTitle(h),notes:"Torneo · prioridad "+(h.prio||"B")+(PR[h.prio||"B"]?" ("+PR[h.prio||"B"][2]+")":""),day:h.date,hora:"",kind:"event"};const r=await SB.from("events").insert(row).select("id").single();if(r.error)throw r.error;h.ev=r.data.id;touch();try{evLoad(true)}catch(e){}}catch(e){TM.f.e="El torneo se guardó, pero no se pudo añadir a la Agenda: "+(e.message||String(e))}render()}
+async function evDel(id){try{const r=await SB.from("events").delete().eq("id",id);if(r.error)throw r.error;try{evLoad(true)}catch(e){}}catch(e){TM.f.e="No se pudo quitar de la Agenda: "+(e.message||e)}render()}
 function weeks(se){const a=mon(pd(se.start)),b=pd(se.end),o=[];for(let d=a;d<=b&&o.length<110;d=addD(d,7))o.push(d);return o}
 const wi=(W,s)=>{const t=mon(pd(s)).getTime(),i=W.findIndex(d=>d.getTime()===t);return i};
 function lanes(L,W){const it=L.map(x=>({x,a:Math.max(0,wi(W,x.start)),b:wi(W,x.end)})).filter(o=>o.b>=0||wi(W,o.x.start)>=0).map(o=>({x:o.x,a:o.a<0?0:o.a,b:o.b<0?W.length-1:o.b}));it.sort((p,q)=>p.a-q.a);const e=[];it.forEach(o=>{let k=e.findIndex(v=>v<o.a);if(k<0){k=e.length;e.push(-1)}e[k]=o.b;o.l=k});return{it,n:Math.max(1,e.length)}}
@@ -9804,6 +9807,7 @@ function weekDet(se){if(!TM.wk)return"";const w=pd(TM.wk),L=sesIn(w).sort((a,b)=
   ${can()?`<div class="qch" style="margin:8px 0">${MT.map(m=>`<button class="qc${o===m[0]?" on":""}" data-tem="mset" data-v="${m[0]}">${m[1]}</button>`).join("")}<button class="qc" data-tem="mset" data-v="">Sin tipo</button></div>`:""}
   ${L.length?L.map(s=>`<div class="tmli"><span>${fm(s.date)} · ${esc(s.name)}${s.done?" ✓":""}${s.pkg?" · Picos":""}</span> <button class="w" data-tem="open" data-v="${esc(s.id)}">Abrir</button></div>`).join(""):'<small>Sin sesiones esta semana.</small>'}
   ${can()?`<div class="bar" style="margin-top:8px"><button class="w" data-act="tab" data-v="crt">+ Crear sesión</button></div>`:""}</div>`}
+const evMissing=se=>(se.hitos||[]).filter(h=>!h.ev);
 const fi=(k,l,t,ph)=>`<div><label>${l}</label><input data-temi="${k}" type="${t||"text"}" value="${esc(TM.f[k]||"")}" placeholder="${esc(ph||"")}"></div>`;
 function form(se){if(!can())return"";const k=TM.f.k||"ma",ks=[["ma","Macrociclo"],["me","Mesociclo"],["ho","Torneo"]];
   const sel=`<div class="qch" style="margin:6px 0 8px">${ks.map(x=>`<button class="qc${k===x[0]?" on":""}" data-tem="fk" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>`;
@@ -9812,7 +9816,7 @@ function form(se){if(!can())return"";const k=TM.f.k||"ma",ks=[["ma","Macrociclo"
   return`<div class="card"><b>Añadir al esquema</b>${sel}${b}<div class="bar" style="margin-top:8px"><button class="w on" data-tem="add">Añadir</button></div>${TM.f.e?`<small style="color:#ff8a7a">${esc(TM.f.e)}</small>`:""}</div>`}
 function lists(se){const it=[];(se.macros||[]).forEach(x=>it.push(["ma",x,x.start,"Macrociclo",x.start+"|"+x.end]));(se.mesos||[]).forEach(x=>it.push(["me",x,x.start,"Mesociclo",x.start+"|"+x.end]));(se.hitos||[]).forEach(x=>it.push(["ho",x,x.date,"Torneo "+(x.prio||"B"),x.date]));
   it.sort((a,b)=>a[2]<b[2]?-1:1);if(!it.length)return"";
-  return`<div class="card"><b>Elementos del esquema</b>${it.map(o=>`<div class="tmli"><span><small>${o[3]}</small> ${esc(o[1].name)} · ${o[4].split("|").map(fy).join(" → ")}</span>${can()?`<button class="w" data-tem="del" data-k="${o[0]}" data-v="${esc(o[1].id)}">Quitar</button>`:""}</div>`).join("")}</div>`}
+  return`<div class="card"><b>Elementos del esquema</b>${it.map(o=>`<div class="tmli"><span><small>${o[3]}</small> ${esc(o[1].name)}${o[0]==="ho"&&o[1].ev?" 📅":""} · ${o[4].split("|").map(fy).join(" → ")}</span>${can()?`<button class="w" data-tem="del" data-k="${o[0]}" data-v="${esc(o[1].id)}">Quitar</button>`:""}</div>`).join("")}</div>`}
 function seasonForm(){if(!can())return"";const f=TM.f;return`<div class="card"><b>Nueva temporada</b><div class="grid" style="grid-template-columns:1fr 1fr">${fi("sn","Nombre","text","Ej. Temporada 2026/27")}<div><label>Deporte</label><select data-temi="sp">${SP.map(s=>`<option${f.sp===s?" selected":""}>${s}</option>`).join("")}</select></div>${fi("ss","Empieza","date")}${fi("se","Termina","date")}</div><div class="bar" style="margin-top:8px"><button class="w on" data-tem="sadd">Crear temporada</button></div>${f.e2?`<small style="color:#ff8a7a">${esc(f.e2)}</small>`:""}</div>`}
 window.temH=function(){
   if(!CL||!S)return'<div class="empty">Abre la ficha de un atleta para ver su temporada.</div>';
@@ -9820,7 +9824,7 @@ window.temH=function(){
   const l=st().seasons,se=cur();
   if(!se)return hero+`<div class="empty">${can()?"Aún no hay temporada. Crea la primera para planificar macrociclos, mesociclos, microciclos y torneos.":"Tu entrenador aún no ha planificado tu temporada."}</div>`+seasonForm();
   const ch=l.length>1?`<div class="qch" style="margin:0 0 8px">${l.map(x=>`<button class="qc${x.id===se.id?" on":""}" data-tem="ss" data-v="${esc(x.id)}">${esc(x.name)}</button>`).join("")}</div>`:"";
-  return hero+ch+`<div class="card"><b>${esc(se.name)}</b> <small>${esc(se.sp||"")} · ${fy(se.start)} → ${fy(se.end)}</small>${grid(se)}${legend()}<small style="display:block;margin-top:6px">${can()?"Toca una semana para ver sus sesiones y cambiar su tipo (carga, descarga, competición, transición).":"Toca una semana para ver sus sesiones."}</small></div>`+weekDet(se)+form(se)+lists(se)+seasonForm()+(can()?`<div class="bar"><button data-tem="sdel">Eliminar esta temporada</button></div>`:"")};
+  return hero+ch+`<div class="card"><b>${esc(se.name)}</b> <small>${esc(se.sp||"")} · ${fy(se.start)} → ${fy(se.end)}</small>${grid(se)}${legend()}<small style="display:block;margin-top:6px">${can()?"Toca una semana para ver sus sesiones y cambiar su tipo (carga, descarga, competición, transición).":"Toca una semana para ver sus sesiones."}</small></div>`+weekDet(se)+form(se)+lists(se)+seasonForm()+(can()&&evMissing(se).length?`<div class="bar"><button class="w" data-tem="evsync">📅 Añadir a la Agenda los torneos que faltan</button></div>`:"")+(can()?`<div class="bar"><button data-tem="sdel">Eliminar esta temporada</button></div>`:"")};
 document.addEventListener("input",e=>{const i=e.target.closest&&e.target.closest("[data-temi]");if(i)TM.f[i.dataset.temi]=i.value});
 document.addEventListener("change",e=>{const i=e.target.closest&&e.target.closest("[data-temi]");if(i)TM.f[i.dataset.temi]=i.value});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-tem]");if(!b||tab!=="tem")return;e.stopPropagation();const a=b.dataset.tem,v=b.dataset.v,T=st(),se=cur(),f=TM.f;
@@ -9829,14 +9833,15 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-tem]");if(
   else if(a==="open"){const s=S.sessions.find(x=>x.id===v);if(s){S.cur=s.id;et=s.type||et;tab="ent";entV="edit";window.scrollTo(0,0)}}
   else if(!can())return;
   else if(a==="mset"&&se&&TM.wk){se.micros=se.micros||{};if(v)se.micros[TM.wk]=v;else delete se.micros[TM.wk];touch()}
+  else if(a==="evsync"&&se){evMissing(se).forEach(h=>evPut(h));return}
   else if(a==="fk"){f.k=v;f.e=""}
   else if(a==="fp"){f.p=v}
   else if(a==="sadd"){const n=(f.sn||"").trim();if(!n||!f.ss||!f.se){f.e2="Pon nombre, fecha de inicio y de fin."}else if(f.se<f.ss){f.e2="El fin no puede ser anterior al inicio."}else{const o={id:uid(),name:n,sp:f.sp||SP[0],start:f.ss,end:f.se,macros:[],mesos:[],hitos:[],micros:{}};T.seasons.push(o);TM.sid=o.id;f.sn=f.ss=f.se="";f.e2="";touch()}}
   else if(a==="add"&&se){const k=f.k||"ma",n=(f.n||"").trim();f.e="";
     if(!n)f.e="Pon un nombre.";
-    else if(k==="ho"){if(!f.d)f.e="Pon la fecha del torneo.";else{se.hitos.push({id:uid(),name:n,date:f.d,prio:f.p||"B"});if(f.d<se.start||f.d>se.end)f.e="Ojo: la fecha queda fuera de la temporada, no se verá en el esquema.";f.n=f.d="";touch()}}
+    else if(k==="ho"){if(!f.d)f.e="Pon la fecha del torneo.";else{const h={id:uid(),name:n,date:f.d,prio:f.p||"B"};se.hitos.push(h);if(f.d<se.start||f.d>se.end)f.e="Ojo: la fecha queda fuera de la temporada, no se verá en el esquema.";f.n=f.d="";touch();evPut(h)}}
     else{if(!f.a||!f.z)f.e="Pon fecha de inicio y de fin.";else if(f.z<f.a)f.e="El fin no puede ser anterior al inicio.";else{(k==="ma"?se.macros:se.mesos).push({id:uid(),name:n,focus:(f.o||"").trim(),start:f.a,end:f.z});f.n=f.o=f.a=f.z="";touch()}}}
-  else if(a==="del"&&se){const k=b.dataset.k,L=k==="ma"?se.macros:k==="me"?se.mesos:se.hitos,i=L.findIndex(x=>x.id===v);if(i>=0&&confirm("¿Quitar este elemento del esquema?")){L.splice(i,1);touch()}}
+  else if(a==="del"&&se){const k=b.dataset.k,L=k==="ma"?se.macros:k==="me"?se.mesos:se.hitos,i=L.findIndex(x=>x.id===v);if(i>=0&&confirm("¿Quitar este elemento del esquema?"+(k==="ho"&&L[i].ev?" También se quitará de la Agenda.":""))){const ev=k==="ho"?L[i].ev:"";L.splice(i,1);touch();if(ev)evDel(ev)}}
   else if(a==="sdel"&&se){if(confirm("¿Eliminar la temporada «"+se.name+"»? Las sesiones no se borran.")){T.seasons=T.seasons.filter(x=>x.id!==se.id);TM.sid="";TM.wk="";touch()}}
   render()},true);
 try{GRP[0][1].push("tem");GLB.tem="Temporada";NAV_G.tem="car";TT.tem=["Temporada","macro · meso · micro"];const g=ACT_TABS.find(x=>x[1]==="ent");if(g)g[2].push("tem")}catch(e){}
