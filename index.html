@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-version" content="2026-12-14.139">
+<meta name="app-version" content="2026-12-14.150">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nexum</title>
@@ -2677,7 +2677,7 @@ else if(a==="save"){const vd=V("px_v"),bio=V("px_bio"),q={};PQ.forEach(x=>q[x[0]
 const redes={ig:normSoc(V("px_ig"),"ig"),tk:normSoc(V("px_tk"),"tk"),yt:normSoc(V("px_yt"),"yt"),web:normSoc(V("px_web"),"web")};
 if(!/^https?:\/\/\S+/i.test(vd))PXM="Añade el enlace de tu vídeo de presentación.";else if(!Object.values(redes).some(Boolean))PXM="Añade al menos una red social o tu web.";else if(bio.length<30)PXM="Escribe unas líneas sobre ti (mínimo 30 caracteres).";else if(PQ.some(x=>q[x[0]].length<5))PXM="Responde a todas las preguntas del cuestionario.";else PXM="";
 if(PXM){render();return}
-try{const id=await uidGet(),P={video:vd,redes,bio,q},at=new Date().toISOString();const r=await SB.from("coaches").update({presentacion:P,presentacion_at:at}).eq("id",id);if(r.error)throw r.error;COACH=Object.assign({},COACH,{presentacion:P,presentacion_at:at});presEdit=false;PXF={};render();window.scrollTo(0,0)}catch(e){PXM="No se pudo guardar: "+(e.message||e);render()}}});
+try{const id=await uidGet(),P=Object.assign({video:vd,redes,bio,q},((COACH&&COACH.presentacion)||{}).temporadas?{temporadas:COACH.presentacion.temporadas}:{}),at=new Date().toISOString();const r=await SB.from("coaches").update({presentacion:P,presentacion_at:at}).eq("id",id);if(r.error)throw r.error;COACH=Object.assign({},COACH,{presentacion:P,presentacion_at:at});presEdit=false;PXF={};render();window.scrollTo(0,0)}catch(e){PXM="No se pudo guardar: "+(e.message||e);render()}}});
 const presCoachH=()=>{const p=GATE&&GATE.coach_pres;if(!p||!GATE.coach_ready||GATE.suspendido)return"";const bio=String(p.bio||""),vid=/^https?:\/\//i.test(p.video||"")?p.video:"";return`<div style="margin:14px 0 4px;padding-top:12px;border-top:1px solid rgba(128,128,128,.35);text-align:left"><b>Conoce a ${esc(GATE.coach||"tu entrenador")}</b>${bio?`<p style="margin:6px 0;font-size:13px;white-space:pre-wrap">${esc(bio.length>280?bio.slice(0,280)+"…":bio)}</p>`:""}${vid?`<p style="margin:6px 0"><a href="${esc(vid)}" target="_blank" rel="noopener">▶ Ver vídeo de presentación</a></p>`:""}<p style="margin:6px 0;font-size:13px">${socH(p.redes)}</p></div>`};
 function adIv(){const L=AD.iv||[];if(!L.length)return'<div class="empty">Todavía no hay entrenadores.</div>';
 return`<div class="card"><small>Aquí ves quién entra en la plataforma: su vídeo, sus redes y su cuestionario. Marcar como «revisada» es solo para ti, no bloquea a nadie.</small></div>`+L.map(c=>{const P=c.pres;return`<div class="card"><div class="row"><b>${esc(c.nombre||"Sin nombre")}</b>${adChip(!P?["Sin presentación","#8d877d"]:c.revisada?["Revisada","#5f8f4e"]:["Por revisar","#d9a441"])}</div><small>${esc(c.email||"")}${c.empresa?" · "+esc(c.empresa):""}${c.localidad?" · "+esc(c.localidad):""}<br>Alta ${fD(c.creado)} · ${c.atletas} atletas${c.pres_at?" · presentación "+fD(c.pres_at):""}</small>
@@ -7584,18 +7584,19 @@ window.nxFx={i:el=>{const k=el.dataset.fxk;FX[k]=el.value;FX.sv="";
   FX.sv="✓ Guardada";FX.ho=true;if(v)v.textContent=FX.sv;if(h)h.innerHTML=fxHistH()},
  hx:d=>{if(RO&&!NUTRI)return;S.aerH=fxHist().filter(x=>x.d!==d);save();const h=$("fxhist");if(h)h.innerHTML=fxHistH()}};
 /* Herramientas = menú de 4 tarjetas (Zonas de FC · VAM y VO₂máx · 1RM por velocidad · Saltos y sprints); hay que pinchar para ver cada una */
-const HTL=[["fc","Zonas de FC"],["vam","VAM y VO₂máx"],["rm","1RM por velocidad"],["ss","Saltos y sprints"]];
-const htlOk=k=>k==="fc"?fnOn("hfc"):k==="vam"?fnOn("hvam"):k==="rm"?fnOn("hrm"):(!NUTRI&&fnOn("lab")&&typeof window.hsSS==="function"),htlAny=()=>HTL.some(x=>htlOk(x[0]));
+const HTL=[["fc","Zonas de FC"],["vam","VAM y VO₂máx"],["rm","1RM por velocidad"],["ss","Saltos y sprints"],["tem","Temporada"]];
+const htlOk=k=>k==="tem"?(!NUTRI&&typeof window.temH==="function"):k==="fc"?fnOn("hfc"):k==="vam"?fnOn("hvam"):k==="rm"?fnOn("hrm"):(!NUTRI&&fnOn("lab")&&typeof window.hsSS==="function"),htlAny=()=>HTL.some(x=>htlOk(x[0]));
 function htlPrev(k){
  if(k==="fc"){const c=fzCalc(fzGet());return c.ok?"Reposo "+c.rest+" · máx. "+c.max+" ppm":"Karvonen · tus 5 zonas"}
  if(k==="vam"){const e=fxHist()[0];return e&&FXT[e.t]?"VO₂máx "+fxK(+e.vo2>0?+e.vo2:3.5*+e.vam)+" · "+fxDf(e.d):"VAM · VO₂máx · MSS · perfil"}
+ if(k==="tem"){const q=(S.tem&&S.tem.seasons||[])[0];return q?q.name:"Macro · meso · micro · sesiones"}
  if(k==="rm"){const ok=fxRMrows().filter(x=>x.rm);if(ok.length){const rm=ok.reduce((a,x)=>a+x.rm,0)/ok.length;return"1RM "+fxF(rm,1)+" kg · "+esc(VB[FX.ex]?VB[FX.ex].n:"")}return"Carga y velocidad"}
  return window.hsSSp?window.hsSSp():""}
 function hsH(fcFn){
  const hero=`<div class="hero"><small style="color:#d4cdc4;letter-spacing:.25em">RENDIMIENTO</small><div class="hh">Herramientas</div><div class="script">pulso, resistencia, fuerza y saltos</div></div>`;
  const ks=HTL.filter(x=>htlOk(x[0]));if(!ks.some(x=>x[0]===htl))htl="";
- if(!htl)return hero+'<div class="menu hs">'+ks.map(x=>mt("hsub",x[0],{fc:"PULSO",vam:"RESISTENCIA",rm:"FUERZA",ss:"VÍDEO"}[x[0]],x[1],htlPrev(x[0]),1)).join("")+"</div>";
- const body=htl==="fc"?fcFn():htl==="vam"?fxAerH():htl==="rm"?fxRMH():window.hsSS();
+ if(!htl)return hero+'<div class="menu hs">'+ks.map(x=>mt("hsub",x[0],{fc:"PULSO",vam:"RESISTENCIA",rm:"FUERZA",ss:"VÍDEO",tem:"PLAN"}[x[0]],x[1],htlPrev(x[0]),1)).join("")+"</div>";
+ const body=htl==="fc"?fcFn():htl==="vam"?fxAerH():htl==="rm"?fxRMH():htl==="tem"?window.temH():window.hsSS();
  return '<div class="bar"><button data-act="hsub" data-v="">‹ Herramientas</button></div>'+body}
 {const _fc=fczH;fczH=function(){fxInit();return hsH(()=>_fc.apply(this,arguments))}}
 
@@ -9769,6 +9770,224 @@ document.addEventListener("click",async ev=>{const b=ev.target.closest("[data-gr
 window.GR=GR;window.grLoad=grLoad;window.gname=gname;
 })();
 </script>
+<script>
+/* ===== v140 · Temporada: macrociclos, mesociclos, microciclos, torneos y sesiones en un esquema (por atleta, se guarda en S.tem) ===== */
+(function(){
+const MT=[["car","Carga","#ff6a1a"],["des","Descarga","#3fb8af"],["com","Competición","#e8c13a"],["tra","Transición","#8d93a0"]];
+const PR={A:["A","#e8c13a","Objetivo principal"],B:["B","#ff6a1a","Importante"],C:["C","#8d93a0","De preparación"]};
+const SP=["Pádel","Fútbol","Baloncesto","Tenis","Otro"];
+const CW=46,LW=84;
+const TM={sid:"",wk:"",f:{}};
+const pd=s=>{const a=String(s||"").split("-");return new Date(+a[0],+a[1]-1,+a[2])};
+const mon=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const fm=s=>s?s.slice(8)+"/"+s.slice(5,7):"";
+const fy=s=>s?fm(s)+"/"+s.slice(0,4):"";
+const can=()=>ROLE==="coach"&&!RO&&!TM.sv;
+const SES=()=>(TM.sv&&TM.ses)||S.sessions||[];
+const st=()=>(S.tem&&typeof S.tem==="object"&&Array.isArray(S.tem.seasons))?S.tem:(S.tem={seasons:[]});
+const presO=()=>COACH&&COACH.presentacion&&typeof COACH.presentacion==="object"?COACH.presentacion:null;
+const SV=()=>{const p=presO();return p&&Array.isArray(p.temporadas)?p.temporadas:[]};
+async function svPut(list,msg){const old=COACH.presentacion;if(!presO()){TM.f.sm="Para guardar temporadas completa antes tu presentación de entrenador.";return false}
+  COACH.presentacion=Object.assign({},old,{temporadas:list});
+  try{const id=await uidGet(),r=await SB.from("coaches").update({presentacion:COACH.presentacion}).eq("id",id);if(r.error)throw r.error;TM.f.sm=msg||"";return true}
+  catch(e){COACH.presentacion=old;TM.f.sm="No se pudo guardar: "+(e.message||String(e));return false}}
+const cur=()=>{if(TM.sv==="recv"&&TM.recv)return migM(TM.recv);if(TM.sv){const z=SV().find(x=>x.id===TM.sv);if(z)return migM(z);TM.sv="";TM.ses=null}const l=st().seasons,q=l.find(x=>x.id===TM.sid)||l[0]||null;if(q)migM(q);return q};
+function touch(){if(ROLE==="coach")S.pu=Date.now();save()}
+const isP=q=>/f[uú]tbol|baloncesto|basket/i.test((q&&q.sp)||"");
+const cn=pl=>{const q=cur(),p=isP(q);return p?(pl?"Partidos":"Partido"):(pl?"Competiciones":"Competición")};
+const evTitle=h=>(isP(cur())?"🏟️ ":"🏆 ")+h.name+" ("+(h.prio||"B")+")";
+async function evPut(h){try{const id=await uidGet(),row={scope:"client",owner:id,owner_name:myName(),coach_id:id,client_id:CL.id,title:evTitle(h),notes:cn()+" · prioridad "+(h.prio||"B")+(PR[h.prio||"B"]?" ("+PR[h.prio||"B"][2]+")":""),day:h.date,hora:"",kind:"event"};const r=await SB.from("events").insert(row).select("id").single();if(r.error)throw r.error;h.ev=r.data.id;touch();try{evLoad(true)}catch(e){}}catch(e){TM.f.e="Se guardó, pero no se pudo añadir a la Agenda: "+(e.message||String(e))}render()}
+async function evUpd(h){if(!h.ev)return evPut(h);try{const r=await SB.from("events").update({title:evTitle(h),notes:cn()+" · prioridad "+(h.prio||"B")+(PR[h.prio||"B"]?" ("+PR[h.prio||"B"][2]+")":""),day:h.date}).eq("id",h.ev);if(r.error)throw r.error;try{evLoad(true)}catch(e){}}catch(e){TM.f.e="Se guardó, pero no se pudo actualizar en la Agenda: "+(e.message||String(e))}render()}
+async function evDel(id){try{const r=await SB.from("events").delete().eq("id",id);if(r.error)throw r.error;try{evLoad(true)}catch(e){}}catch(e){TM.f.e="No se pudo quitar de la Agenda: "+(e.message||e)}render()}
+function weeks(se){const a=mon(pd(se.start)),b=pd(se.end),o=[];for(let d=a;d<=b&&o.length<110;d=addD(d,7))o.push(d);return o}
+/* Microciclos: lista se.mics [{id,n,o,t,start,end}]; una misma semana puede tener varios. (Antes: un tipo por semana en se.micros; se convierte solo.) */
+function migM(se){if(!Array.isArray(se.mics))se.mics=[];if(se.micros&&typeof se.micros==="object"){Object.keys(se.micros).forEach(k=>{const v=se.micros[k],c=v&&typeof v==="object"?v:{t:v};se.mics.push({id:uid(),n:c.n||"",o:c.o||"",t:c.t||"",start:k,end:ymd(addD(pd(k),6))})});delete se.micros}return se}
+const micsIn=(se,a,b)=>(se.mics||[]).filter(m=>m.start<=b&&m.end>=a).sort((x,y)=>x.start<y.start?-1:x.start>y.start?1:0);
+const refD=(se,d)=>{const m=micsIn(se,d,d)[0];return RR[m?m.t:""]||6};
+const wi=(W,s)=>{const t=mon(pd(s)).getTime(),i=W.findIndex(d=>d.getTime()===t);return i};
+function lanes(L,W){const it=L.map(x=>({x,a:Math.max(0,wi(W,x.start)),b:wi(W,x.end)})).filter(o=>o.b>=0||wi(W,o.x.start)>=0).map(o=>({x:o.x,a:o.a<0?0:o.a,b:o.b<0?W.length-1:o.b}));it.sort((p,q)=>p.a-q.a);const e=[];it.forEach(o=>{let k=e.findIndex(v=>v<o.a);if(k<0){k=e.length;e.push(-1)}e[k]=o.b;o.l=k});return{it,n:Math.max(1,e.length)}}
+function barRow(label,L,W,cls,del){const g=lanes(L,W);return`<div class="tmr"><div class="tml">${label}</div><div class="tmg" style="grid-template-columns:repeat(${W.length},${CW}px);grid-template-rows:repeat(${g.n},30px)">${g.it.map(o=>`<div class="tmb ${cls}" style="grid-column:${o.a+1}/${o.b+2};grid-row:${o.l+1};--c:${esc(o.x.color||"")}"><b>${esc(o.x.name)}</b>${o.x.focus?`<small>${esc(o.x.focus)}</small>`:""}</div>`).join("")}</div></div>`}
+function sesIn(w){const a=ymd(w),b=ymd(addD(w,6));return SES().filter(s=>s.date&&s.date>=a&&s.date<=b)}
+const RR={car:7,des:4,com:6,tra:3};
+const nm=v=>parseFloat(String(v==null?"":v).replace(",","."))||0;
+function wkData(se,W){const t=ymd(new Date());return W.map(d=>{const k=ymd(d),e=ymd(addD(d,6)),L=sesIn(d);let real=0,rest=0,rm=0,mins=0;L.forEach(x=>{const m=nm(x.total);mins+=m;if(x.done){real+=m*nm(x.rpe);rm+=m}else if(e>=t){rest+=m*(nm(x.rpe)||refD(se,x.date))}});
+  const rd=[];for(let i=0;i<7;i++){const q=S.rec&&S.rec[ymd(addD(d,i))];if(q&&q.saved&&q.ci&&q.ci.score!=null)rd.push(q.ci.score)}
+  const b=(se.base||{})[k];return{k,e,n:L.length,dn:L.filter(x=>x.done).length,real,rest,rm,mins,rd:rd.length?rd.reduce((a,c)=>a+c,0)/rd.length:null,pl:b?b.l:null,pm:b?b.m:null,past:e<t,now:k<=t&&t<=e}})}
+function estPlan(se,W){const o={};W.forEach(d=>{const k=ymd(d),L=sesIn(d);let l=0,m=0;L.forEach(x=>{const mm=nm(x.total);m+=mm;l+=mm*(nm(x.rpe)||refD(se,x.date))});o[k]={l:Math.round(l),m:Math.round(m),n:L.length}});return o}
+function cmpRow(se,W,D){const n=W.length,H=96,P=4,mx=Math.max(1,...D.map(x=>Math.max(x.pl||0,x.real+x.rest)));const y=v=>H-P-(H-2*P)*v/mx;
+  let g=D.map((x,i)=>{const X=i*CW,tt=esc("Sem "+(i+1)+(x.pl!=null?" · programado "+Math.round(x.pl):"")+" · hecho "+Math.round(x.real)+(x.rest?" · pendiente "+Math.round(x.rest):"")+(x.rd!=null?" · readiness "+Math.round(x.rd):""));
+    return`<g><title>${tt}</title>`+(x.pl!=null?`<rect x="${X+4}" y="${y(x.pl)}" width="16" height="${H-P-y(x.pl)}" fill="none" stroke="#8d93a0" stroke-width="1.5" rx="2"/>`:"")+(x.real?`<rect x="${X+24}" y="${y(x.real)}" width="16" height="${H-P-y(x.real)}" fill="#ff6a1a" rx="2"/>`:"")+(x.rest?`<rect x="${X+24}" y="${y(x.real+x.rest)}" width="16" height="${y(x.real)-y(x.real+x.rest)}" fill="#ff6a1a" fill-opacity=".3" stroke="#ff6a1a" stroke-dasharray="3 2" rx="2"/>`:"")+`</g>`}).join("");
+  const pt=D.map((x,i)=>x.rd==null?null:[i*CW+CW/2,H-P-(H-2*P)*x.rd/100]).filter(Boolean);
+  if(pt.length)g+=`<polyline points="${pt.map(q=>q.join(",")).join(" ")}" fill="none" stroke="#f6ede2" stroke-width="2"/>`+pt.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="3" fill="#f6ede2"/>`).join("");
+  return`<div class="tmr"><div class="tml">Carga</div><svg width="${n*CW}" height="${H}" viewBox="0 0 ${n*CW} ${H}">${g}</svg></div>`}
+function cmpNotes(se,W,D){const o=[];D.forEach((x,i)=>{const w="Sem "+(i+1);
+  if(x.past&&x.pl>0){const q=x.real/x.pl;if(q<.7)o.push([w,"carga real al "+Math.round(q*100)+" % de lo programado: se hizo menos de lo previsto."]);else if(q>1.3)o.push([w,"carga real al "+Math.round(q*100)+" % de lo programado: se hizo más de lo previsto."])}
+  if(x.now&&x.pl>0&&x.real+x.rest>0){const q=(x.real+x.rest)/x.pl;if(Math.abs(q-1)>.3)o.push([w,"con lo hecho y lo pendiente la semana acaba al "+Math.round(q*100)+" % de lo programado."])}
+  const pr=D.slice(Math.max(0,i-4),i).filter(y=>y.real>0),a=pr.length?pr.reduce((c,y)=>c+y.real,0)/pr.length:0;if(a&&x.real/a>1.5)o.push([w,"carga ×"+(x.real/a).toFixed(1)+" respecto a la media de las semanas previas ⚠️"]);
+  if((x.past||x.now)&&x.rd!=null&&x.rd<50)o.push([w,"readiness medio "+Math.round(x.rd)+": recuperación baja. Valora una semana de descarga."])});
+  return o}
+function cmpCard(se){const W=weeks(se),D=wkData(se,W),has=!!se.base,N=cmpNotes(se,W,D),pastD=D.filter(x=>x.past||x.now);
+  const tot=a=>a.reduce((c,x)=>c+x,0),pl=tot(pastD.map(x=>x.pl||0)),re=tot(pastD.map(x=>x.real));
+  return`<div class="card"><b>Programado vs. cómo va</b><div class="tmw" style="margin-top:6px"><div class="tmin" style="width:${LW+W.length*CW}px">${grid_hd(W)}${cmpRow(se,W,D)}</div></div>
+  <div class="tmlg"><span><i style="border:1.5px solid #8d93a0"></i>Programado</span><span><i style="background:#ff6a1a"></i>Hecho (sRPE)</span><span><i style="background:rgba(255,106,26,.3);border:1px dashed #ff6a1a"></i>Pendiente</span><span><i class="r" style="background:#f6ede2"></i>Readiness</span></div>
+  ${has?`<small style="display:block;margin-top:6px">Hasta hoy: programado ${Math.round(pl)} · hecho ${Math.round(re)} (${pl?Math.round(re/pl*100):0} %). Plan de referencia fijado el ${fy(se.baseAt)}.</small>`:`<small style="display:block;margin-top:6px">Aún no hay plan de referencia, así que no se puede comparar. ${can()?"Fíjalo cuando tengas las sesiones programadas.":"Tu entrenador aún no ha fijado el plan."}</small>`}
+  ${N.length?`<div style="margin-top:6px">${N.slice(-8).map(o=>`<div class="tmli"><span><b>${o[0]}</b> · ${esc(o[1])}</span></div>`).join("")}</div>`:""}
+  ${can()?`<div class="bar" style="margin-top:8px"><button class="w" data-tem="base">${has?"Actualizar plan de referencia":"Fijar plan de referencia"}</button></div><small>El plan de referencia guarda lo que hay programado ahora en cada semana (minutos × RPE; si la sesión no tiene RPE, usa uno según el tipo de semana). El gráfico se actualiza solo con los entrenos hechos y el check-in.</small>`:""}</div>`}
+const grid_hd=W=>{const t=ymd(new Date());return`<div class="tmr"><div class="tml">Semana</div><div class="tmg" style="grid-template-columns:repeat(${W.length},${CW}px)">${W.map((d,i)=>{const cn=t>=ymd(d)&&t<=ymd(addD(d,6));return`<div class="tmh${cn?" now":""}"><b>${i+1}</b><small>${fm(ymd(d))}</small></div>`}).join("")}</div></div>`};
+function grid(se){
+  const W=weeks(se),n=W.length,t=ymd(new Date());
+  const hd=`<div class="tmr"><div class="tml">Semana</div><div class="tmg" style="grid-template-columns:repeat(${n},${CW}px)">${W.map((d,i)=>{const cn=t>=ymd(d)&&t<=ymd(addD(d,6));return`<div class="tmh${cn?" now":""}"><b>${i+1}</b><small>${fm(ymd(d))}</small></div>`}).join("")}</div></div>`;
+  const ml=lanes(se.mics||[],W),mi=`<div class="tmr"><div class="tml">Micro</div><div class="tmg" style="grid-template-columns:repeat(${n},${CW}px);grid-template-rows:repeat(${ml.n},30px)">${ml.it.map(o=>{const m=MT.find(x=>x[0]===o.x.t);return`<button class="tmb mi${TM.wk&&wi(W,o.x.start)===wi(W,TM.wk)?" sel":""}" data-tem="wk" data-v="${ymd(W[o.a])}" title="${esc((o.x.n||(m?m[1]:"Microciclo"))+" · "+fm(o.x.start)+"–"+fm(o.x.end))}" style="grid-column:${o.a+1}/${o.b+2};grid-row:${o.l+1};--c:${m?m[2]:"#8d93a0"}"><b>${esc(o.x.n||(m?m[1]:"Micro"))}</b></button>`}).join("")}</div></div>`;
+  const ho=`<div class="tmr"><div class="tml">${isP(se)?"Partidos":"Compet."}</div><div class="tmg" style="grid-template-columns:repeat(${n},${CW}px)">${W.map((d,i)=>{const h=(se.hitos||[]).filter(x=>x.date&&wi(W,x.date)===i);return`<div class="tmt">${h.map(x=>{const p=PR[x.prio]||PR.B;return`<span class="tmp" style="--c:${p[1]}" title="${esc(x.name)} · ${fy(x.date)}">${p[0]}</span>`}).join("")}</div>`}).join("")}</div></div>`;
+  const ss=`<div class="tmr"><div class="tml">Sesiones</div><div class="tmg" style="grid-template-columns:repeat(${n},${CW}px)">${W.map(d=>{const L=sesIn(d),k=ymd(d),dn=L.filter(s=>s.done).length;return`<button class="tms${TM.wk===k?" sel":""}${L.length?"":" z"}" data-tem="wk" data-v="${k}">${L.length?dn+"/"+L.length:"–"}</button>`}).join("")}</div></div>`;
+  return`<div class="tmw"><div class="tmin" style="width:${LW+n*CW}px">${hd}${barRow("Macro",se.macros||[],W,"ma")}${barRow("Meso",se.mesos||[],W,"me")}${mi}${ho}${ss}</div></div>`}
+function legend(){return`<div class="tmlg">${MT.map(m=>`<span><i style="background:${m[2]}"></i>${m[1]}</span>`).join("")}${Object.keys(PR).map(k=>`<span><i class="r" style="background:${PR[k][1]}"></i>${k} · ${PR[k][2]}</span>`).join("")}</div>`}
+function sesR(a,b){return SES().filter(x=>x.date&&x.date>=a&&x.date<=b).sort((p,q)=>p.date<q.date?-1:p.date>q.date?1:0)}
+function sesBtn(x){const dow=["dom","lun","mar","mié","jue","vie","sáb"];const tg=TM.sv?"div":"button",at=TM.sv?"":` data-tem="open" data-v="${esc(x.id)}"`;return`<${tg} class="tmse"${at}><span><small>${dow[pd(x.date).getDay()]} ${fm(x.date)}</small><b>${esc(x.name)}</b>${x.pkg?" <small>· Picos</small>":""}</span><em>${x.done?"✓ hecha":(nm(x.total)?nm(x.total)+" min":"")} ›</em></${tg}>`}
+function micForm(w){const f=TM.f,tp=f.wt||"";return`<div class="card"><b>${f.wid?"Editar microciclo":"Nuevo microciclo en esta semana"}</b><div class="grid" style="grid-template-columns:1fr 1fr"><div><label>Nombre</label><input data-temi="wn" value="${esc(f.wn||"")}" placeholder="Ej. Carga"></div><div><label>Objetivo</label><input data-temi="wo" value="${esc(f.wo||"")}" placeholder="Ej. Volumen"></div><div><label>Desde</label><input data-temi="wa" type="date" value="${esc(f.wa||"")}"></div><div><label>Hasta</label><input data-temi="wz" type="date" value="${esc(f.wz||"")}"></div></div>
+<div class="qch" style="margin:8px 0">${MT.map(x=>`<button class="qc${tp===x[0]?" on":""}" data-tem="fwt" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>
+<div class="bar"><button class="w on" data-tem="wsave">${f.wid?"Guardar cambios":"Añadir microciclo"}</button><button data-tem="wcan">Cancelar</button>${f.wid?`<button data-tem="wdel">Quitar</button>`:""}</div>${f.we?`<small style="color:#ff8a7a">${esc(f.we)}</small>`:""}</div>`}
+function micView(se){const W=weeks(se),i=wi(W,TM.wk);if(i<0){TM.in=0;return""}
+  const w=pd(TM.wk),a=TM.wk,b=ymd(addD(w,6)),M=micsIn(se,a,b),H=(se.hitos||[]).filter(x=>x.date&&wi(W,x.date)===i),all=sesR(a,b),f=TM.f;
+  const cov=x=>M.some(m=>x.date>=m.start&&x.date<=m.end),free=all.filter(x=>!cov(x));
+  return`<div class="bar"><button data-tem="back">‹ Temporada</button><button data-tem="mnav" data-v="-1"${i<=0?" disabled":""}>‹ Semana ${i}</button><button data-tem="mnav" data-v="1"${i>=W.length-1?" disabled":""}>Semana ${i+2} ›</button></div>
+  <div class="hero"><small>SEMANA ${i+1}</small><div class="hh">${fm(a)} – ${fm(b)}</div><div class="script">${M.length?M.length+" microciclo"+(M.length>1?"s":""):"sin microciclos"} · ${all.length} sesion${all.length===1?"":"es"}</div></div>
+  ${H.length?`<div class="card">${H.map(x=>`<div class="tmli"><span><span class="tmp" style="--c:${(PR[x.prio]||PR.B)[1]}">${esc((PR[x.prio]||PR.B)[0])}</span> ${esc(x.name)} · ${fy(x.date)}</span></div>`).join("")}</div>`:""}
+  ${M.map(m=>{const t=MT.find(x=>x[0]===m.t),L=all.filter(x=>x.date>=m.start&&x.date<=m.end);return`<div class="card" style="border-left:4px solid ${t?t[2]:"#8d93a0"}"><div class="row" style="align-items:flex-start"><span><b>${esc(m.n||(t?t[1]:"Microciclo"))}</b>${t?` <small>· ${t[1]}</small>`:""}<br><small>${fy(m.start)} → ${fy(m.end)}${m.o?" · "+esc(m.o):""}</small></span>${can()?`<button class="w" data-tem="medit" data-v="${esc(m.id)}">Editar</button>`:""}</div>${L.length?L.map(sesBtn).join(""):'<small style="display:block;margin-top:8px">Sin sesiones en estas fechas.</small>'}</div>`}).join("")}
+  ${free.length?`<div class="card"><b>${M.length?"Sesiones sin microciclo":"Sesiones de esta semana"}</b>${free.map(sesBtn).join("")}</div>`:(!M.length?'<div class="card"><small>Sin sesiones esta semana.</small></div>':"")}
+  ${can()?(f.wopen?micForm(w):`<div class="bar"><button class="w" data-tem="wnew">+ Añadir microciclo a esta semana</button><button class="w" data-act="tab" data-v="crt">+ Crear sesión</button></div>`):""}`}
+const evMissing=se=>(se.hitos||[]).filter(h=>!h.ev);
+const fi=(k,l,t,ph)=>`<div><label>${l}</label><input data-temi="${k}" type="${t||"text"}" value="${esc(TM.f[k]||"")}" placeholder="${esc(ph||"")}"></div>`;
+function form(se){if(!can())return"";const f0=TM.f,k=TM.f.k||"ma",ks=[["ma","Macrociclo"],["me","Mesociclo"],["mi","Microciclo"],["ho",cn()]];
+  const sel=`<div class="qch" style="margin:6px 0 8px">${ks.map(x=>`<button class="qc${k===x[0]?" on":""}" data-tem="fk" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>`;
+  let b;if(k==="ho")b=`<div class="grid" style="grid-template-columns:2fr 1fr">${fi("n","Nombre ("+cn().toLowerCase()+")","text",isP(cur())?"Ej. vs. Osasuna":"Ej. Open de Pamplona")}${fi("d","Fecha","date")}</div><div class="qch" style="margin:8px 0">${Object.keys(PR).map(p=>`<button class="qc${(TM.f.p||"B")===p?" on":""}" data-tem="fp" data-v="${p}">${p} · ${PR[p][2]}</button>`).join("")}</div>`;
+  else if(k==="mi")b=`<div class="grid" style="grid-template-columns:1fr 1fr">${fi("n","Nombre del microciclo","text","Ej. Carga")}${fi("o","Objetivo (opcional)","text","Ej. Volumen")}${fi("a","Desde","date")}${fi("z","Hasta (opcional: si no, hasta el domingo)","date")}</div><div class="qch" style="margin:8px 0">${MT.map(x=>`<button class="qc${f0.t===x[0]?" on":""}" data-tem="ft" data-v="${x[0]}">${x[1]}</button>`).join("")}</div><small>Puedes poner varios en la misma semana (por ejemplo carga de lunes a miércoles y descarga de jueves a domingo). Si el rango abarca varias semanas, se crea uno por semana (Carga 1, Carga 2…).</small>`;
+  else b=`<div class="grid" style="grid-template-columns:1fr 1fr">${fi("n",k==="ma"?"Nombre del macrociclo":"Nombre del mesociclo","text",k==="ma"?"Ej. Pretemporada":"Ej. Fuerza máxima")}${fi("o","Objetivo (opcional)","text","Ej. Base aeróbica")}${fi("a","Desde","date")}${fi("z","Hasta","date")}</div>`;
+  const ed=!!TM.f.eid;return`<div class="card"><b>${ed?"Editar elemento":"Añadir al esquema"}</b>${ed?"":sel}${b}<div class="bar" style="margin-top:8px"><button class="w on" data-tem="add">${ed?"Guardar cambios":"Añadir"}</button>${ed?`<button data-tem="ecan">Cancelar</button>`:""}</div>${TM.f.e?`<small style="color:#ff8a7a">${esc(TM.f.e)}</small>`:""}</div>`}
+function lists(se){const it=[];(se.macros||[]).forEach(x=>it.push(["ma",x,x.start,"Macrociclo",x.start+"|"+x.end]));(se.mesos||[]).forEach(x=>it.push(["me",x,x.start,"Mesociclo",x.start+"|"+x.end]));(se.hitos||[]).forEach(x=>it.push(["ho",x,x.date,cn()+" "+(x.prio||"B"),x.date]));
+  it.sort((a,b)=>a[2]<b[2]?-1:1);if(!it.length)return"";
+  return`<div class="card"><b>Elementos del esquema</b>${it.map(o=>`<div class="tmli"><span><small>${o[3]}</small> ${esc(o[1].name)}${o[0]==="ho"&&o[1].ev?" 📅":""} · ${o[4].split("|").map(fy).join(" → ")}</span>${can()?`<span><button class="w" data-tem="edit" data-k="${o[0]}" data-v="${esc(o[1].id)}">Editar</button> <button data-tem="del" data-k="${o[0]}" data-v="${esc(o[1].id)}">Quitar</button></span>`:""}</div>`).join("")}</div>`}
+function seasonForm(){if(!can())return"";const f=TM.f;return`<div class="card"><b>${f.seid?"Editar temporada":"Nueva temporada"}</b><div class="grid" style="grid-template-columns:1fr 1fr">${fi("sn","Nombre","text","Ej. Temporada 2026/27")}<div><label>Deporte</label><select data-temi="sp">${SP.map(s=>`<option${f.sp===s?" selected":""}>${s}</option>`).join("")}</select></div>${fi("ss","Empieza","date")}${fi("se","Termina","date")}</div><div class="bar" style="margin-top:8px"><button class="w on" data-tem="sadd">${f.seid?"Guardar cambios":"Crear temporada"}</button>${f.seid?`<button data-tem="scan">Cancelar</button>`:""}</div>${f.e2?`<small style="color:#ff8a7a">${esc(f.e2)}</small>`:""}</div>`}
+function shareCard(){const z=SV().find(x=>x.id===TM.f.shid);if(!z)return"";const L=(typeof SDR!=="undefined"&&SDR.l)||[],q=(TM.f.shq||"").toLowerCase(),R=L.filter(x=>!q||String(x.nombre).toLowerCase().includes(q));
+  return`<div class="card"><b>Compartir «${esc(z.name)}»</b><br><small>Se envía por el chat privado de entrenadores. Viaja el esquema (macros, mesos, microciclos y competiciones o partidos) y un resumen. Nunca nombre, club, salud ni contacto del atleta.</small><label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" data-temi="shses"${TM.f.shses===0?"":" checked"}> Incluir los nombres de las sesiones (revisa que no lleven nombres de atletas)</label><label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" data-temi="shb"${TM.f.shb===0?"":" checked"}> Incluir contexto del atleta: sexo, tramo de peso y de altura (sin nombre, club ni contacto)</label><input data-temi="shq" placeholder="Buscar entrenador…" value="${esc(TM.f.shq||"")}" style="margin-top:8px">${R.length?R.slice(0,30).map(x=>`<div class="tmli"><span>${esc(x.nombre||"Entrenador")} <small>${esc(x.rol==="admin"?"Administración":x.rol==="nutri"?"Nutrición":"Entrenador")}</small></span><button class="w" data-tem="shsend" data-v="${esc(x.id)}">Enviar</button></div>`).join(""):'<small style="display:block;margin-top:8px">No hay entrenadores en la lista todavía.</small>'}${TM.f.shm?`<small style="display:block;margin-top:8px">${esc(TM.f.shm)}</small>`:""}<div class="bar" style="margin-top:8px"><button data-tem="shclose">Cerrar</button></div></div>`}
+
+function savedCard(){if(ROLE!=="coach"||RO)return"";const Z=SV();if(!Z.length&&!TM.f.sm)return"";
+  return`<div class="card"><b>Temporadas guardadas</b>${TM.f.sm?`<br><small style="color:#ff8a3d">${esc(TM.f.sm)}</small>`:""}<br><small>Para volver a verlas cuando quieras y inspirarte. Son solo de consulta: no se aplican a ningún atleta. Puedes compartirlas con otros entrenadores por el chat.</small>${Z.slice().reverse().map(z=>`<div class="tmli"><span><b>${esc(z.name)}</b><br><small>${esc(z.sp||"")} · ${fy(z.start)} → ${fy(z.end)} · ${(z.mics||[]).length} micro · ${(z.ses||[]).length} sesiones · guardada ${fy(z.savedAt)}${z.de?" · de "+esc(z.de):""}</small></span><span><button class="w" data-tem="svview" data-v="${esc(z.id)}">Ver</button> <button class="${z.pub?"on":""}" data-tem="svpub" data-v="${esc(z.id)}">${z.pub?"✓ En mi perfil":"En mi perfil"}</button> <button data-tem="shopen" data-v="${esc(z.id)}">Compartir</button> <button data-tem="svdel" data-v="${esc(z.id)}">Quitar</button></span></div>`).join("")}</div>`}
+function savedView(z){const hero=`<div class="hero"><small>TEMPORADA GUARDADA</small><div class="hh">${esc(z.name)}</div><div class="script">${esc(z.sp||"")} · ${fy(z.start)} → ${fy(z.end)}</div></div>`;
+  return`<div class="bar"><button data-tem="svx">‹ Temporada</button></div>`+hero+`<div class="card">${z.id==="recv"?`<div class="bar"><button class="w on" data-tem="svkeep">Guardar en mis temporadas</button></div>${TM.f.km?`<small>${esc(TM.f.km)}</small><br>`:""}`:""}${z.ctx?`<div class="tmli"><span><b>Contexto</b> · ${z.ctx.weeks} semanas · ${z.ctx.comp} ${(isP(z)?(z.ctx.comp===1?"partido":"partidos"):(z.ctx.comp===1?"competición":"competiciones"))} · ${(+z.ctx.min).toLocaleString("es-ES")} min de entrenamiento (${(+z.ctx.minDone).toLocaleString("es-ES")} hechos)${[z.ctx.sx,z.ctx.kg,z.ctx.cm].filter(Boolean).map(x=>" · "+esc(x)).join("")}</span></div>`:""}<small>${z.id==="recv"?"Temporada compartida"+(z.de?" por "+esc(z.de):" por otro entrenador"):"Guardada el "+fy(z.savedAt)} · solo consulta. Toca un microciclo para ver los nombres de sus sesiones.</small>${grid(z)}${legend()}</div>`+lists(z)}
+window.temH=function(){
+  if(!CL||!S)return'<div class="empty">Abre la ficha de un atleta para ver su temporada.</div>';
+  if(TM.sv){const z=cur();if(TM.sv&&z){if(TM.in&&TM.wk)return micView(z);return savedView(z)}}
+  if(TM.in&&TM.wk){const q=cur();if(q)return micView(q);TM.in=0}
+  const hero=`<div class="hero"><small>PLANIFICACIÓN</small><div class="hh">Temporada</div><div class="script">macro · meso · micro · sesiones</div></div>`;
+  const l=st().seasons,se=cur();
+  if(!se)return hero+`<div class="empty">${can()?"Aún no hay temporada. Crea la primera para planificar macrociclos, mesociclos, microciclos y competiciones o partidos.":"Tu entrenador aún no ha planificado tu temporada."}</div>`+seasonForm()+savedCard()+shareCard();
+  const ch=l.length>1?`<div class="qch" style="margin:0 0 8px">${l.map(x=>`<button class="qc${x.id===se.id?" on":""}" data-tem="ss" data-v="${esc(x.id)}">${esc(x.name)}</button>`).join("")}</div>`:"";
+  return hero+ch+`<div class="card"><b>${esc(se.name)}</b> <small>${esc(se.sp||"")} · ${fy(se.start)} → ${fy(se.end)}</small>${grid(se)}${legend()}<small style="display:block;margin-top:6px">${can()?"Puedes editarlo todo en cualquier momento. Toca un microciclo (o sus sesiones) para entrar: verás los nombres de cada sesión y podrás abrirla.":"Toca un microciclo para ver sus sesiones."}</small></div>`+cmpCard(se)+form(se)+lists(se)+seasonForm()+savedCard()+shareCard()+(can()&&evMissing(se).length?`<div class="bar"><button class="w" data-tem="evsync">📅 Añadir a la Agenda lo que falta (${cn(1).toLowerCase()})</button></div>`:"")+(can()?`<div class="bar"><button class="w" data-tem="sedit">Editar temporada</button><button class="w" data-tem="svsave">💾 Guardar temporada</button><button data-tem="sdel">Eliminar esta temporada</button></div>`:"")};
+document.addEventListener("input",e=>{const i=e.target.closest&&e.target.closest("[data-temi]");if(i)TM.f[i.dataset.temi]=i.value});
+document.addEventListener("change",e=>{const i=e.target.closest&&e.target.closest("[data-temi]");if(i)TM.f[i.dataset.temi]=i.type==="checkbox"?(i.checked?1:0):i.value});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tem]");if(!b||(!TM.ov&&(tab!=="fcz"||htl!=="tem")&&b.dataset.tem!=="rview"&&b.dataset.tem!=="pview"))return;e.stopPropagation();const a=b.dataset.tem,v=b.dataset.v,T=st(),se=cur(),f=TM.f;
+  if(a==="ss"){TM.sid=v;TM.wk=""}
+  else if(a==="wk"||a==="mic"){TM.wk=v;TM.in=1;TM.f.mn=TM.f.mo=undefined;window.scrollTo(0,0)}
+  else if(a==="back"){TM.in=0;TM.f.mn=TM.f.mo=undefined;window.scrollTo(0,0)}
+  else if(a==="mnav"&&se){const W=weeks(se),i=wi(W,TM.wk)+(+v);if(W[i]){TM.wk=ymd(W[i]);TM.f.mn=TM.f.mo=undefined}}
+  else if(a==="open"){const s=S.sessions.find(x=>x.id===v);if(s){S.cur=s.id;et=s.type||et;tab="ent";entV="edit";window.scrollTo(0,0)}}
+  else if(a==="svview"){const z=SV().find(x=>x.id===v);if(z){TM.sv=z.id;TM.ses=z.ses||[];TM.in=0;TM.wk="";window.scrollTo(0,0)}}
+  else if(a==="rclose"){temOvClose();return}
+  else if(a==="shopen"){TM.f.shid=v;TM.f.shm="";TM.f.shq="";try{if(typeof sdLoad==="function")sdLoad()}catch(e){}}
+  else if(a==="shclose"){TM.f.shid=""}
+  else if(a==="shsend"){shSend(v);return}
+  else if(a==="rview"){rView(v);return}
+  else if(a==="svx"){if(TM.ov){temOvClose();return}TM.sv="";TM.ses=null;TM.in=0;TM.wk="";window.scrollTo(0,0)}
+  else if(!can()&&a!=="svkeep")return;
+  else if(a==="svsave"&&se){const z=JSON.parse(JSON.stringify(se));z.id=uid();z.savedAt=ymd(new Date());delete z.base;delete z.baseAt;{const WW=weeks(se),inr=S.sessions.filter(x=>x.date&&x.date>=se.start&&x.date<=se.end);z.ctx={weeks:WW.length,comp:(se.hitos||[]).length,min:Math.round(inr.reduce((c,x)=>c+nm(x.total),0)),minDone:Math.round(inr.filter(x=>x.done).reduce((c,x)=>c+nm(x.total),0))};try{const bd=nxBody(),aa=nxA(),tr=(v,u)=>v?(Math.floor(v/5)*5)+"-"+(Math.floor(v/5)*5+5)+" "+u:"";z.ctx.kg=tr(bd.peso,"kg");z.ctx.cm=tr(bd.alt,"cm");z.ctx.sx=aa.sexo==="Hombre"||aa.sexo==="Mujer"?aa.sexo:""}catch(e){}};(z.hitos||[]).forEach(h=>{delete h.ev});z.ses=S.sessions.filter(x=>x.date&&x.date>=se.start&&x.date<=se.end).map(x=>({id:x.id,name:x.name,date:x.date,total:x.total,rpe:x.rpe,done:!!x.done,pkg:x.pkg?1:0}));if(SV().length>=30)TM.f.sm="Ya tienes 30 temporadas guardadas: quita alguna antes.";else if(JSON.stringify(z).length>150000)TM.f.sm="Esta temporada es demasiado grande para guardarla.";else{svPut(SV().concat([z]),"✓ Temporada guardada.").then(()=>render());return}}
+  else if(a==="svdel"){if(confirm("¿Quitar esta temporada guardada?")){svPut(SV().filter(x=>x.id!==v),"").then(()=>render());return}}
+  else if(a==="svpub"){const L=SV().map(x=>x.id===v?Object.assign({},x,{pub:!x.pub}):x),on=L.find(x=>x.id===v)&&L.find(x=>x.id===v).pub;svPut(L,on?"✓ Ahora otros entrenadores la ven en tu perfil (con los nombres de sesión: revisa que no lleven nombres de atletas).":"Ya no aparece en tu perfil.").then(()=>render());return}
+  else if(a==="svkeep"){const z=cur();if(z&&z.id==="recv"){if(SV().length>=30)TM.f.sm="Ya tienes 30 temporadas guardadas: quita alguna antes.";else{const c=JSON.parse(JSON.stringify(z));c.id=uid();c.pub=false;c.savedAt=ymd(new Date());svPut(SV().concat([c]),"✓ Guardada en tus temporadas.").then(()=>{TM.f.km=TM.f.sm;temOv()});return}}}
+  else if(a==="pview"){pView(v);return}
+  else if(a==="wnew"&&se){const w=pd(TM.wk);TM.f=Object.assign({},f,{wopen:1,wid:"",wn:"",wo:"",wa:TM.wk,wz:ymd(addD(w,6)),wt:"",we:""})}
+  else if(a==="medit"&&se){const m=(se.mics||[]).find(x=>x.id===v);if(m){TM.f=Object.assign({},f,{wopen:1,wid:m.id,wn:m.n||"",wo:m.o||"",wa:m.start,wz:m.end,wt:m.t||"",we:""});setTimeout(()=>{const c=document.querySelector("[data-temi=wn]");if(c)c.scrollIntoView({block:"center"})},50)}}
+  else if(a==="wcan"){f.wopen=0;f.wid=""}
+  else if(a==="fwt"){f.wt=v}
+  else if(a==="wsave"&&se){f.we="";if(!f.wa||!f.wz)f.we="Pon fecha de inicio y de fin.";else if(f.wz<f.wa)f.we="El fin no puede ser anterior al inicio.";else{const o={n:(f.wn||"").trim(),o:(f.wo||"").trim(),t:f.wt||"",start:f.wa,end:f.wz};if(f.wid){const m=se.mics.find(x=>x.id===f.wid);if(m)Object.assign(m,o)}else se.mics.push(Object.assign({id:uid()},o));f.wopen=0;f.wid="";touch()}}
+  else if(a==="wdel"&&se){if(confirm("¿Quitar este microciclo? Las sesiones no se borran.")){se.mics=se.mics.filter(x=>x.id!==f.wid);f.wopen=0;f.wid="";touch()}}
+  else if(a==="ft"){f.t=v}
+  else if(a==="base"&&se){if(confirm((se.base?"Se sustituirá el plan de referencia anterior por lo que hay programado ahora. ¿Continuar?":"Se guardará lo que hay programado ahora como plan de referencia. ¿Continuar?"))){se.base=estPlan(se,weeks(se));se.baseAt=ymd(new Date());touch()}}
+  else if(a==="evsync"&&se){evMissing(se).forEach(h=>evPut(h));return}
+  else if(a==="fk"){f.k=v;f.e=""}
+  else if(a==="fp"){f.p=v}
+  else if(a==="sadd"){const n=(f.sn||"").trim();if(!n||!f.ss||!f.se){f.e2="Pon nombre, fecha de inicio y de fin."}else if(f.se<f.ss){f.e2="El fin no puede ser anterior al inicio."}else if(f.seid){const q=T.seasons.find(x=>x.id===f.seid);if(q){q.name=n;q.sp=f.sp||q.sp;q.start=f.ss;q.end=f.se}f.sn=f.ss=f.se="";f.seid="";f.e2="";touch()}else{const o={id:uid(),name:n,sp:f.sp||SP[0],start:f.ss,end:f.se,macros:[],mesos:[],hitos:[],mics:[]};T.seasons.push(o);TM.sid=o.id;f.sn=f.ss=f.se="";f.e2="";touch()}}
+  else if(a==="edit"&&se){const k=b.dataset.k,L=k==="ma"?se.macros:k==="me"?se.mesos:se.hitos,x=L.find(q=>q.id===v);if(x){TM.f={k:k,eid:x.id,n:x.name,o:x.focus||"",a:x.start||"",z:x.end||"",d:x.date||"",p:x.prio||"B",sp:f.sp,sn:f.sn,ss:f.ss,se:f.se};setTimeout(()=>{const c=document.querySelector("[data-temi=n]");if(c)c.scrollIntoView({block:"center"})},50)}}
+  else if(a==="ecan"){TM.f={sp:f.sp,sn:f.sn,ss:f.ss,se:f.se}}
+  else if(a==="sedit"&&se){TM.f={sp:se.sp,sn:se.name,ss:se.start,se:se.end,seid:se.id,k:f.k};setTimeout(()=>{const c=document.querySelector("[data-temi=sn]");if(c)c.scrollIntoView({block:"center"})},50)}
+  else if(a==="scan"){f.sn=f.ss=f.se="";f.seid=""}
+  else if(a==="add"&&se){const k=f.k||"ma",n=(f.n||"").trim();f.e="";
+    if(!n)f.e="Pon un nombre.";
+    else if(k==="ho"&&f.eid){const h=se.hitos.find(q=>q.id===f.eid);if(!f.d)f.e="Pon la fecha.";else if(h){h.name=n;h.date=f.d;h.prio=f.p||"B";TM.f={sp:f.sp,sn:f.sn,ss:f.ss,se:f.se};touch();evUpd(h)}}
+    else if(f.eid){if(!f.a||!f.z)f.e="Pon fecha de inicio y de fin.";else if(f.z<f.a)f.e="El fin no puede ser anterior al inicio.";else{const x=(k==="ma"?se.macros:se.mesos).find(q=>q.id===f.eid);if(x){x.name=n;x.focus=(f.o||"").trim();x.start=f.a;x.end=f.z}TM.f={sp:f.sp,sn:f.sn,ss:f.ss,se:f.se};touch()}}
+    else if(k==="ho"){if(!f.d)f.e="Pon la fecha.";else{const h={id:uid(),name:n,date:f.d,prio:f.p||"B"};se.hitos.push(h);if(f.d<se.start||f.d>se.end)f.e="Ojo: la fecha queda fuera de la temporada, no se verá en el esquema.";f.n=f.d="";touch();evPut(h)}}
+    else if(k==="mi"){if(!f.a)f.e="Pon la fecha de inicio.";else{const z=f.z||ymd(addD(mon(pd(f.a)),6));if(z<f.a)f.e="El fin no puede ser anterior al inicio.";else{const N=[];for(let d=mon(pd(f.a));ymd(d)<=z&&N.length<60;d=addD(d,7)){const x=ymd(d),y=ymd(addD(d,6));N.push([x<f.a?f.a:x,y>z?z:y])}N.forEach((q,u)=>se.mics.push({id:uid(),n:n+(N.length>1?" "+(u+1):""),o:(f.o||"").trim(),t:f.t||"",start:q[0],end:q[1]}));f.n=f.o=f.a=f.z="";touch()}}}
+    else{if(!f.a||!f.z)f.e="Pon fecha de inicio y de fin.";else if(f.z<f.a)f.e="El fin no puede ser anterior al inicio.";else{(k==="ma"?se.macros:se.mesos).push({id:uid(),name:n,focus:(f.o||"").trim(),start:f.a,end:f.z});f.n=f.o=f.a=f.z="";touch()}}}
+  else if(a==="del"&&se){const k=b.dataset.k,L=k==="ma"?se.macros:k==="me"?se.mesos:se.hitos,i=L.findIndex(x=>x.id===v);if(i>=0&&confirm("¿Quitar este elemento del esquema?"+(k==="ho"&&L[i].ev?" También se quitará de la Agenda.":""))){const ev=k==="ho"?L[i].ev:"";L.splice(i,1);touch();if(ev)evDel(ev)}}
+  else if(a==="sdel"&&se){if(confirm("¿Eliminar la temporada «"+se.name+"»? Las sesiones no se borran.")){T.seasons=T.seasons.filter(x=>x.id!==se.id);TM.sid="";TM.wk="";touch()}}
+  if(TM.ov)temOv();else render()},true);
+/* ----- compartir por el chat privado de entrenadores (sin tabla nueva: mensajes de texto en trozos «NXS1|…») ----- */
+const b64e=u=>{let t="";for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(t)};
+const b64d=t=>{const x=atob(t),u=new Uint8Array(x.length);for(let i=0;i<x.length;i++)u[i]=x.charCodeAt(i);return u};
+async function pack(o){const u=new TextEncoder().encode(JSON.stringify(o));if(typeof CompressionStream==="function"){try{const c=new Blob([u]).stream().pipeThrough(new CompressionStream("deflate-raw"));return["1",b64e(new Uint8Array(await new Response(c).arrayBuffer()))]}catch(e){}}return["0",b64e(u)]}
+async function unpack(en,t){let u=b64d(t);if(en==="1"){const c=new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw"));u=new Uint8Array(await new Response(c).arrayBuffer())}return JSON.parse(new TextDecoder().decode(u))}
+function slim(z,withSes,withBody){const t=a=>String(a==null?"":a).slice(0,80);return{v:1,n:t(z.name),sp:t(z.sp),s:z.start,e:z.end,ma:(z.macros||[]).map(x=>[t(x.name),t(x.focus),x.start,x.end]),me:(z.mesos||[]).map(x=>[t(x.name),t(x.focus),x.start,x.end]),mi:(z.mics||[]).map(x=>[t(x.n),t(x.o),x.t||"",x.start,x.end]),ho:(z.hitos||[]).map(x=>[t(x.name),x.date,x.prio||"B"]),cx:z.ctx?[z.ctx.weeks|0,z.ctx.comp|0,z.ctx.min|0,z.ctx.minDone|0].concat(withBody?[z.ctx.sx||"",z.ctx.kg||"",z.ctx.cm||""]:["","",""]):null,se:withSes?(z.ses||[]).map(x=>[t(x.name),x.date,Math.round(nm(x.total))||0]):[]}}
+function unslim(o){if(!o||o.v!==1)return null;const I=()=>uid();return{id:"recv",name:o.n||"Temporada",sp:o.sp||"",start:o.s,end:o.e,savedAt:ymd(new Date()),macros:(o.ma||[]).map(x=>({id:I(),name:x[0],focus:x[1],start:x[2],end:x[3]})),mesos:(o.me||[]).map(x=>({id:I(),name:x[0],focus:x[1],start:x[2],end:x[3]})),mics:(o.mi||[]).map(x=>({id:I(),n:x[0],o:x[1],t:x[2],start:x[3],end:x[4]})),hitos:(o.ho||[]).map(x=>({id:I(),name:x[0],date:x[1],prio:x[2]})),ctx:o.cx?{weeks:o.cx[0],comp:o.cx[1],min:o.cx[2],minDone:o.cx[3],sx:o.cx[4]||"",kg:o.cx[5]||"",cm:o.cx[6]||""}:null,ses:(o.se||[]).map(x=>({id:I(),name:x[0],date:x[1],total:String(x[2]||""),rpe:"",done:false}))}}
+async function shSend(to){const f=TM.f,z=SV().find(x=>x.id===f.shid);if(!z||!to)return;f.shm="Enviando…";render();
+  try{const pk=await pack(slim(z,f.shses!==0,f.shb!==0)),en=pk[0],d=pk[1],sid=uid()+uid(),ti=String(z.name||"Temporada").replace(/[|\n]/g," ").slice(0,40),H="NXS1|"+sid+"|",CZ=880,N=Math.ceil(d.length/CZ);
+    if(N>12)throw new Error("La temporada es demasiado grande para enviarla. Prueba sin los nombres de las sesiones.");
+    const me=await uidGet(),pr=me<to?[me,to]:[to,me];
+    for(let i=0;i<N;i++){const body=H+i+"|"+N+"|"+en+"|"+ti+"|"+d.slice(i*CZ,(i+1)*CZ),r=await SB.from("chat_cdm").insert({a:pr[0],b:pr[1],author_id:me,author:myName(),body:body,kind:"text",url:""});if(r.error)throw r.error}
+    const who=((typeof SDR!=="undefined"&&SDR.l)||[]).find(x=>x.id===to);f.shm="✓ Enviada a "+(who?who.nombre:"ese entrenador")+" por el chat."}
+  catch(e){f.shm="No se pudo enviar: "+(e.message||String(e))}
+  render()}
+function parseM(m){const x=String(m.body||"").split("|");if(x[0]!=="NXS1"||x.length<7)return null;return{sid:x[1],i:+x[2],n:+x[3],en:x[4],ti:x[5],d:x.slice(6).join("|")}}
+const _cl=chatL;
+chatL=function(){if(chn!=="cdm"||!Array.isArray(CH)||!CH.some(m=>String(m.body||"").slice(0,5)==="NXS1|"))return _cl.apply(this,arguments);
+  const keep=CH,seen={},out=[];keep.forEach(m=>{const q=parseM(m);if(!q){out.push(m);return}const g=seen[q.sid]||(seen[q.sid]={n:q.n,c:0,t:q.ti});g.c++;if(!g.first){g.first=1;out.push(Object.assign({},m,{_sid:q.sid,body:""}))}});
+  out.forEach(m=>{if(m._sid){const g=seen[m._sid];m.body="🗓️ Temporada compartida: «"+g.t+"»"+(g.c<g.n?" (recibiendo "+g.c+"/"+g.n+"…)":"\n[[NXS:"+m._sid+"]]")}});
+  CH=out;let h;try{h=_cl.apply(this,arguments)}finally{CH=keep}
+  return h.replace(/\[\[NXS:([a-z0-9]+)\]\]/g,(a,id)=>`<button class="w" data-tem="rview" data-v="${id}">Ver temporada</button>`)};
+async function rView(sid){try{const P=(CH||[]).map(m=>({m,q:parseM(m)})).filter(o=>o.q&&o.q.sid===sid).sort((a,b)=>a.q.i-b.q.i);if(!P.length||P.length<P[0].q.n)return;const o=unslim(await unpack(P[0].q.en,P.map(x=>x.q.d).join("")));if(!o)throw 0;o.de=P[0].m.author||"";TM.f.km="";TM.recv=o;TM.sv="recv";TM.ses=o.ses;TM.in=0;TM.wk="";TM.ov=1;temOv()}catch(e){TM.sv="";TM.ses=null;TM.ov=0;alert("No se ha podido abrir esta temporada.")}}
+const FTM={m:{},busy:{}};
+async function ftmLoad(id){if(FTM.m[id]!==undefined||FTM.busy[id])return;FTM.busy[id]=1;let d=[];try{const r=await SB.rpc("coach_temporadas",{p_id:id});d=!r.error&&Array.isArray(r.data)?r.data:[]}catch(e){}FTM.m[id]=d;FTM.busy[id]=0;if(chn==="cdm"&&chp===id&&!typing())render()}
+function pView(v){const x=String(v).split("|"),L=FTM.m[x[0]]||[],z=L.find(q=>q.id===x[1]);if(!z)return;const o=JSON.parse(JSON.stringify(z));o.id="recv";o.pub=false;const w=((typeof SDR!=="undefined"&&SDR.l)||[]).find(q=>q.id===x[0]);o.de=w?w.nombre:"";TM.f.km="";TM.recv=o;TM.sv="recv";TM.ses=o.ses||[];TM.in=0;TM.wk="";TM.ov=1;temOv()}
+{const _fh=fchHtml;fchHtml=function(id,rol){const h=_fh.apply(this,arguments);if(!h||(rol!=="coach"&&rol!=="admin"))return h;ftmLoad(id);const L=FTM.m[id];if(!L||!L.length)return h;
+  const sec=`<div style="margin-top:10px"><small style="letter-spacing:.2em;color:#ff8a3d">TEMPORADAS QUE COMPARTE</small>${L.map(z=>`<div style="display:flex;align-items:center;gap:10px;margin-top:6px;padding:8px 10px;background:#1a1612;border:1px solid #3a2a1c;border-radius:10px"><span style="flex:1"><b>${esc(z.name||"Temporada")}</b><br><small style="color:#a89d92">${esc(z.sp||"")} · ${fy(z.start)} → ${fy(z.end)} · ${(z.mics||[]).length} microciclos</small></span><button class="w" data-tem="pview" data-v="${esc(id)}|${esc(z.id)}">Ver</button></div>`).join("")}</div>`;
+  return h.replace(/<\/div>$/,sec+"</div>")}}
+function temOv(){let o=document.getElementById("temov");if(!o){o=document.createElement("div");o.id="temov";o.className="rcov";document.body.appendChild(o);document.body.style.overflow="hidden"}const z=cur();o.innerHTML='<div class="rcw"><button class="rcx" data-tem="rclose">‹ Cerrar</button><div class="tmov">'+(z?(TM.in&&TM.wk?micView(z):savedView(z)):"")+'</div></div>'}
+function temOvClose(){const o=document.getElementById("temov");if(o)o.remove();document.body.style.overflow="";TM.ov=0;TM.sv="";TM.ses=null;TM.recv=null;TM.in=0;TM.wk=""}
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest('[data-act="hsub"],[data-act="tab"]')){TM.in=0;if(!TM.ov){TM.sv="";TM.ses=null}}}
+,true)
+})();
+</script>
+<style>
+.tmw{overflow-x:auto;margin:10px -4px 0;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+.tmr{display:flex;align-items:stretch;margin-bottom:4px}
+.tml{flex:0 0 84px;position:sticky;left:0;z-index:2;background:var(--card,#17171a);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#ae9f8f;display:flex;align-items:center;padding-right:6px}
+.tmg{display:grid;gap:0}
+.tmh{text-align:center;border-left:1px solid rgba(255,255,255,.07);font-size:11px;line-height:1.15;padding:2px 0}
+.tmh b{display:block;font-size:13px}.tmh small{color:#8a7f73;font-size:10px}.tmh.now{color:#ff6a1a}
+.tmb{border-radius:8px;margin:0 2px;padding:3px 7px;overflow:hidden;white-space:nowrap;font-size:12px;line-height:1.2;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.tmb small{font-size:10px;opacity:.8;overflow:hidden;text-overflow:ellipsis}
+.tmb.ma{background:rgba(255,106,26,.9);color:#101011}
+.tmb.me{background:rgba(255,179,107,.22);border:1px solid rgba(255,179,107,.55);color:#ffd9b3}
+.tmm{border:0;border-left:1px solid rgba(255,255,255,.07);background:color-mix(in srgb,var(--c) 30%,transparent);color:#ece7de;font-size:10px;height:30px;padding:0;border-radius:0;border-bottom:3px solid var(--c)}
+.tmm.sel,.tms.sel{outline:2px solid #ff6a1a;outline-offset:-2px}
+.tmt{border-left:1px solid rgba(255,255,255,.07);min-height:30px;display:flex;flex-wrap:wrap;gap:2px;align-items:center;justify-content:center}
+.tmp{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--c);color:#101011;font-size:11px;font-weight:700}
+.tms{border:0;border-left:1px solid rgba(255,255,255,.07);background:transparent;color:#ece7de;font-size:12px;height:30px;padding:0;border-radius:0}.tms.z{color:#6e655b}
+.tmlg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:11px;color:#ae9f8f}.tmlg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}.tmlg i.r{border-radius:50%}
+.tmb.mi{border:1px solid var(--c);background:color-mix(in srgb,var(--c) 32%,transparent);color:#ece7de;text-align:left}.tmb.mi.sel{outline:2px solid #ff6a1a;outline-offset:-2px}
+.tmse{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:10px 12px;margin-top:8px;color:#ece7de}.tmse span{display:flex;flex-direction:column;min-width:0}.tmse b{font-size:14px}.tmse small{color:#ae9f8f}.tmse em{font-style:normal;color:#ff8a3d;font-size:12px;white-space:nowrap}
+.tmli{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.07);font-size:13px}
+</style>
 <style>
 /* ===== v129 · Sesión Protocolo Test Nexum ===== */
 .nxp-hero{background:linear-gradient(135deg,#ff9a4a 0%,#ef5b12 55%,#d73e06 100%);border-radius:18px;padding:18px 16px 16px;color:#1a0a03;margin:4px 0 16px;box-shadow:0 18px 40px -22px rgba(0,0,0,.75)}
