@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-version" content="2026-12-15.154">
+<meta name="app-version" content="2026-12-15.155">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nexum</title>
@@ -9797,7 +9797,7 @@ window.GR=GR;window.grLoad=grLoad;window.gname=gname;
 const MT=[["car","Carga","#ff6a1a"],["des","Descarga","#3fb8af"],["com","Competición","#e8c13a"],["tra","Transición","#8d93a0"]];
 const PR={A:["A","#e8c13a","Objetivo principal"],B:["B","#ff6a1a","Importante"],C:["C","#8d93a0","De preparación"]};
 const SP=["Pádel","Fútbol","Baloncesto","Tenis","Otro"];
-const CW=46,LW=84;
+const CW=46,LW=56;const cpx=n=>Math.max(4,(Math.min(window.innerWidth||390,560)-LW-40)/Math.max(1,n)),cz=n=>{const c=cpx(n);return c>=30?"":c>=14?" s":" xs"};
 const TM={sid:"",wk:"",f:{}};
 const pd=s=>{const a=String(s||"").split("-");return new Date(+a[0],+a[1]-1,+a[2])};
 const mon=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
@@ -9828,7 +9828,7 @@ const micsIn=(se,a,b)=>(se.mics||[]).filter(m=>m.start<=b&&m.end>=a).sort((x,y)=
 const refD=(se,d)=>{const m=micsIn(se,d,d)[0];return RR[m?m.t:""]||6};
 const wi=(W,s)=>{const t=mon(pd(s)).getTime(),i=W.findIndex(d=>d.getTime()===t);return i};
 function lanes(L,W){const it=L.map(x=>({x,a:Math.max(0,wi(W,x.start)),b:wi(W,x.end)})).filter(o=>o.b>=0||wi(W,o.x.start)>=0).map(o=>({x:o.x,a:o.a<0?0:o.a,b:o.b<0?W.length-1:o.b}));it.sort((p,q)=>p.a-q.a);const e=[];it.forEach(o=>{let k=e.findIndex(v=>v<o.a);if(k<0){k=e.length;e.push(-1)}e[k]=o.b;o.l=k});return{it,n:Math.max(1,e.length)}}
-function barRow(label,L,W,cls,del){const g=lanes(L,W);return`<div class="tmr"><div class="tml">${label}</div><div class="tmg" style="grid-template-columns:repeat(${W.length},${CW}px);grid-template-rows:repeat(${g.n},30px)">${g.it.map(o=>`<div class="tmb ${cls}" style="grid-column:${o.a+1}/${o.b+2};grid-row:${o.l+1};--c:${esc(o.x.color||"")}"><b>${esc(o.x.name)}</b>${o.x.focus?`<small>${esc(o.x.focus)}</small>`:""}</div>`).join("")}</div></div>`}
+function barRow(label,L,W,cls,del){const g=lanes(L,W);return`<div class="tmr"><div class="tml">${label}</div><div class="tmg" style="grid-template-columns:repeat(${W.length},minmax(0,1fr));grid-template-rows:repeat(${g.n},30px)">${g.it.map(o=>`<div class="tmb ${cls}" style="grid-column:${o.a+1}/${o.b+2};grid-row:${o.l+1};--c:${esc(o.x.color||"")}"><b>${esc(o.x.name)}</b>${o.x.focus?`<small>${esc(o.x.focus)}</small>`:""}</div>`).join("")}</div></div>`}
 function sesIn(w){const a=ymd(w),b=ymd(addD(w,6));return SES().filter(s=>s.date&&s.date>=a&&s.date<=b)}
 const RR={car:7,des:4,com:6,tra:3};
 const nm=v=>parseFloat(String(v==null?"":v).replace(",","."))||0;
@@ -9840,8 +9840,8 @@ function cmpRow(se,W,D){const n=W.length,H=96,P=4,mx=Math.max(1,...D.map(x=>Math
   let g=D.map((x,i)=>{const X=i*CW,tt=esc("Sem "+(i+1)+(x.pl!=null?" · programado "+Math.round(x.pl):"")+" · hecho "+Math.round(x.real)+(x.rest?" · pendiente "+Math.round(x.rest):"")+(x.rd!=null?" · readiness "+Math.round(x.rd):""));
     return`<g><title>${tt}</title>`+(x.pl!=null?`<rect x="${X+4}" y="${y(x.pl)}" width="16" height="${H-P-y(x.pl)}" fill="none" stroke="#8d93a0" stroke-width="1.5" rx="2"/>`:"")+(x.real?`<rect x="${X+24}" y="${y(x.real)}" width="16" height="${H-P-y(x.real)}" fill="#ff6a1a" rx="2"/>`:"")+(x.rest?`<rect x="${X+24}" y="${y(x.real+x.rest)}" width="16" height="${y(x.real)-y(x.real+x.rest)}" fill="#ff6a1a" fill-opacity=".3" stroke="#ff6a1a" stroke-dasharray="3 2" rx="2"/>`:"")+`</g>`}).join("");
   const pt=D.map((x,i)=>x.rd==null?null:[i*CW+CW/2,H-P-(H-2*P)*x.rd/100]).filter(Boolean);
-  if(pt.length)g+=`<polyline points="${pt.map(q=>q.join(",")).join(" ")}" fill="none" stroke="#f6ede2" stroke-width="2"/>`+pt.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="3" fill="#f6ede2"/>`).join("");
-  return`<div class="tmr"><div class="tml">Carga</div><svg width="${n*CW}" height="${H}" viewBox="0 0 ${n*CW} ${H}">${g}</svg></div>`}
+  if(pt.length)g+=`<polyline points="${pt.map(q=>q.join(",")).join(" ")}" fill="none" stroke="#f6ede2" stroke-width="2" vector-effect="non-scaling-stroke"/>`+(n<=16?pt.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="3" fill="#f6ede2"/>`).join(""):"");
+  return`<div class="tmr"><div class="tml">Carga</div><svg class="tmsv" width="100%" height="${H}" viewBox="0 0 ${n*CW} ${H}" preserveAspectRatio="none">${g}</svg></div>`}
 function cmpNotes(se,W,D){const o=[];D.forEach((x,i)=>{const w="Sem "+(i+1);
   if(x.past&&x.pl>0){const q=x.real/x.pl;if(q<.7)o.push([w,"carga real al "+Math.round(q*100)+" % de lo programado: se hizo menos de lo previsto."]);else if(q>1.3)o.push([w,"carga real al "+Math.round(q*100)+" % de lo programado: se hizo más de lo previsto."])}
   if(x.now&&x.pl>0&&x.real+x.rest>0){const q=(x.real+x.rest)/x.pl;if(Math.abs(q-1)>.3)o.push([w,"con lo hecho y lo pendiente la semana acaba al "+Math.round(q*100)+" % de lo programado."])}
@@ -9850,19 +9850,19 @@ function cmpNotes(se,W,D){const o=[];D.forEach((x,i)=>{const w="Sem "+(i+1);
   return o}
 function cmpCard(se){const W=weeks(se),D=wkData(se,W),has=!!se.base,N=cmpNotes(se,W,D),pastD=D.filter(x=>x.past||x.now);
   const tot=a=>a.reduce((c,x)=>c+x,0),pl=tot(pastD.map(x=>x.pl||0)),re=tot(pastD.map(x=>x.real));
-  return`<div class="card"><b>Programado vs. cómo va</b><div class="tmw" style="margin-top:6px"><div class="tmin" style="width:${LW+W.length*CW}px">${grid_hd(W)}${cmpRow(se,W,D)}</div></div>
+  return`<div class="card"><b>Programado vs. cómo va</b><div class="tmw" style="margin-top:6px"><div class="tmin${cz(W.length)}">${grid_hd(W)}${cmpRow(se,W,D)}</div></div>
   <div class="tmlg"><span><i style="border:1.5px solid #8d93a0"></i>Programado</span><span><i style="background:#ff6a1a"></i>Hecho (sRPE)</span><span><i style="background:rgba(255,106,26,.3);border:1px dashed #ff6a1a"></i>Pendiente</span><span><i class="r" style="background:#f6ede2"></i>Readiness</span></div>
   ${has?`<small style="display:block;margin-top:6px">Hasta hoy: programado ${Math.round(pl)} · hecho ${Math.round(re)} (${pl?Math.round(re/pl*100):0} %). Plan de referencia fijado el ${fy(se.baseAt)}.</small>`:`<small style="display:block;margin-top:6px">Aún no hay plan de referencia, así que no se puede comparar. ${can()?"Fíjalo cuando tengas las sesiones programadas.":"Tu entrenador aún no ha fijado el plan."}</small>`}
   ${N.length?`<div style="margin-top:6px">${N.slice(-8).map(o=>`<div class="tmli"><span><b>${o[0]}</b> · ${esc(o[1])}</span></div>`).join("")}</div>`:""}
   ${can()?`<div class="bar" style="margin-top:8px"><button class="w" data-tem="base">${has?"Actualizar plan de referencia":"Fijar plan de referencia"}</button></div><small>El plan de referencia guarda lo que hay programado ahora en cada semana (minutos × RPE; si la sesión no tiene RPE, usa uno según el tipo de semana). El gráfico se actualiza solo con los entrenos hechos y el check-in.</small>`:""}</div>`}
-const grid_hd=W=>{const t=ymd(new Date());return`<div class="tmr"><div class="tml">Semana</div><div class="tmg" style="grid-template-columns:repeat(${W.length},${CW}px)">${W.map((d,i)=>{const cn=t>=ymd(d)&&t<=ymd(addD(d,6));return`<div class="tmh${cn?" now":""}"><b>${i+1}</b><small>${fm(ymd(d))}</small></div>`}).join("")}</div></div>`};
+const grid_hd=W=>{const t=ymd(new Date());return`<div class="tmr"><div class="tml">Semana</div><div class="tmg" style="grid-template-columns:repeat(${W.length},minmax(0,1fr))">${W.map((d,i)=>{const cn=t>=ymd(d)&&t<=ymd(addD(d,6));return`<div class="tmh${cn?" now":""}"><b>${i%Math.ceil(16/cpx(W.length))===0?i+1:"&nbsp;"}</b><small>${cpx(W.length)>=30?fm(ymd(d)):""}</small></div>`}).join("")}</div></div>`};
 function grid(se){
   const W=weeks(se),n=W.length,t=ymd(new Date());
-  const hd=`<div class="tmr"><div class="tml">Semana</div><div class="tmg" style="grid-template-columns:repeat(${n},${CW}px)">${W.map((d,i)=>{const cn=t>=ymd(d)&&t<=ymd(addD(d,6));return`<div class="tmh${cn?" now":""}"><b>${i+1}</b><small>${fm(ymd(d))}</small></div>`}).join("")}</div></div>`;
-  const ml=lanes(se.mics||[],W),mi=`<div class="tmr"><div class="tml">Micro</div><div class="tmg" style="grid-template-columns:repeat(${n},${CW}px);grid-template-rows:repeat(${ml.n},30px)">${ml.it.map(o=>{const m=MT.find(x=>x[0]===o.x.t);return`<button class="tmb mi${TM.wk&&wi(W,o.x.start)===wi(W,TM.wk)?" sel":""}" data-tem="wk" data-v="${ymd(W[o.a])}" title="${esc((o.x.n||(m?m[1]:"Microciclo"))+" · "+fm(o.x.start)+"–"+fm(o.x.end))}" style="grid-column:${o.a+1}/${o.b+2};grid-row:${o.l+1};--c:${m?m[2]:"#8d93a0"}"><b>${esc(o.x.n||(m?m[1]:"Micro"))}</b></button>`}).join("")}</div></div>`;
-  const ho=`<div class="tmr"><div class="tml">${isP(se)?"Partidos":"Compet."}</div><div class="tmg" style="grid-template-columns:repeat(${n},${CW}px)">${W.map((d,i)=>{const h=(se.hitos||[]).filter(x=>x.date&&wi(W,x.date)===i);return`<div class="tmt">${h.map(x=>{const p=PR[x.prio]||PR.B;return`<span class="tmp" style="--c:${p[1]}" title="${esc(x.name)} · ${fy(x.date)}">${p[0]}</span>`}).join("")}</div>`}).join("")}</div></div>`;
-  const ss=`<div class="tmr"><div class="tml">Sesiones</div><div class="tmg" style="grid-template-columns:repeat(${n},${CW}px)">${W.map(d=>{const L=sesIn(d),k=ymd(d),dn=L.filter(s=>s.done).length;return`<button class="tms${TM.wk===k?" sel":""}${L.length?"":" z"}" data-tem="wk" data-v="${k}">${L.length?dn+"/"+L.length:"–"}</button>`}).join("")}</div></div>`;
-  return`<div class="tmw"><div class="tmin" style="width:${LW+n*CW}px">${hd}${barRow("Macro",se.macros||[],W,"ma")}${barRow("Meso",se.mesos||[],W,"me")}${mi}${ho}${ss}</div></div>`}
+  const hd=`<div class="tmr"><div class="tml">Semana</div><div class="tmg" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${W.map((d,i)=>{const cn=t>=ymd(d)&&t<=ymd(addD(d,6));return`<div class="tmh${cn?" now":""}"><b>${i%Math.ceil(16/cpx(W.length))===0?i+1:"&nbsp;"}</b><small>${cpx(W.length)>=30?fm(ymd(d)):""}</small></div>`}).join("")}</div></div>`;
+  const ml=lanes(se.mics||[],W),mi=`<div class="tmr"><div class="tml">Micro</div><div class="tmg" style="grid-template-columns:repeat(${n},minmax(0,1fr));grid-template-rows:repeat(${ml.n},30px)">${ml.it.map(o=>{const m=MT.find(x=>x[0]===o.x.t);return`<button class="tmb mi${TM.wk&&wi(W,o.x.start)===wi(W,TM.wk)?" sel":""}" data-tem="wk" data-v="${ymd(W[o.a])}" title="${esc((o.x.n||(m?m[1]:"Microciclo"))+" · "+fm(o.x.start)+"–"+fm(o.x.end))}" style="grid-column:${o.a+1}/${o.b+2};grid-row:${o.l+1};--c:${m?m[2]:"#8d93a0"}"><b>${esc(o.x.n||(m?m[1]:"Micro"))}</b></button>`}).join("")}</div></div>`;
+  const ho=`<div class="tmr"><div class="tml">${isP(se)?"Partidos":"Compet."}</div><div class="tmg" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${W.map((d,i)=>{const h=(se.hitos||[]).filter(x=>x.date&&wi(W,x.date)===i);return`<div class="tmt">${h.map(x=>{const p=PR[x.prio]||PR.B;return`<span class="tmp" style="--c:${p[1]}" title="${esc(x.name)} · ${fy(x.date)}">${p[0]}</span>`}).join("")}</div>`}).join("")}</div></div>`;
+  const ss=`<div class="tmr"><div class="tml">Sesiones</div><div class="tmg" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${W.map(d=>{const L=sesIn(d),k=ymd(d),dn=L.filter(s=>s.done).length;return`<button class="tms${TM.wk===k?" sel":""}${L.length?"":" z"}" data-tem="wk" data-v="${k}">${L.length?dn+"/"+L.length:"–"}</button>`}).join("")}</div></div>`;
+  return`<div class="tmw"><div class="tmin${cz(n)}">${hd}${barRow("Macro",se.macros||[],W,"ma")}${barRow("Meso",se.mesos||[],W,"me")}${mi}${ho}${ss}</div></div>`}
 function legend(){return`<div class="tmlg">${MT.map(m=>`<span><i style="background:${m[2]}"></i>${m[1]}</span>`).join("")}${Object.keys(PR).map(k=>`<span><i class="r" style="background:${PR[k][1]}"></i>${k} · ${PR[k][2]}</span>`).join("")}</div>`}
 function sesR(a,b){return SES().filter(x=>x.date&&x.date>=a&&x.date<=b).sort((p,q)=>p.date<q.date?-1:p.date>q.date?1:0)}
 function sesBtn(x){const dow=["dom","lun","mar","mié","jue","vie","sáb"];const tg=TM.sv?"div":"button",at=TM.sv?"":` data-tem="open" data-v="${esc(x.id)}"`;return`<${tg} class="tmse"${at}><span><small>${dow[pd(x.date).getDay()]} ${fm(x.date)}</small><b>${esc(x.name)}</b>${x.pkg?" <small>· Picos</small>":""}</span><em>${x.done?"✓ hecha":(nm(x.total)?nm(x.total)+" min":"")} ›</em></${tg}>`}
@@ -9989,9 +9989,9 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest('[da
 })();
 </script>
 <style>
-.tmw{overflow-x:auto;margin:10px -4px 0;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+.tmw{overflow:hidden;margin:10px 0 0;padding:0 8px 6px 0}.tmin{width:100%}.tmsv{flex:1 1 0;min-width:0;display:block}
 .tmr{display:flex;align-items:stretch;margin-bottom:4px}
-.tml{flex:0 0 84px;position:sticky;left:0;z-index:2;background:var(--card,#17171a);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#ae9f8f;display:flex;align-items:center;padding-right:6px}
+.tml{flex:0 0 56px;position:sticky;left:0;z-index:2;background:var(--card,#17171a);font-size:9px;letter-spacing:.02em;text-transform:uppercase;color:#ae9f8f;display:flex;align-items:center;padding-right:4px}.tmg{flex:1 1 0;min-width:0}
 .tmg{display:grid;gap:0}
 .tmh{text-align:center;border-left:1px solid rgba(255,255,255,.07);font-size:11px;line-height:1.15;padding:2px 0}
 .tmh b{display:block;font-size:13px}.tmh small{color:#8a7f73;font-size:10px}.tmh.now{color:#ff6a1a}
@@ -10004,7 +10004,7 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest('[da
 .tmt{border-left:1px solid rgba(255,255,255,.07);min-height:30px;display:flex;flex-wrap:wrap;gap:2px;align-items:center;justify-content:center}
 .tmp{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--c);color:#101011;font-size:11px;font-weight:700}
 .tms{border:0;border-left:1px solid rgba(255,255,255,.07);background:transparent;color:#ece7de;font-size:12px;height:30px;padding:0;border-radius:0}.tms.z{color:#6e655b}
-.tmlg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:11px;color:#ae9f8f}.tmlg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}.tmlg i.r{border-radius:50%}
+.tmin.s .tmb{margin:0 1px;padding:2px 3px;font-size:10px}.tmin.s .tmb small,.tmin.xs .tmb small{display:none}.tmin.xs .tmb{margin:0 1px;padding:0;font-size:0}.tmin.s .tmp{width:11px;height:11px;font-size:0}.tmin.xs .tmp{width:6px;height:6px;font-size:0}.tmin.s .tms,.tmin.xs .tms{font-size:0;background:rgba(255,106,26,.35)}.tmin.s .tms.z,.tmin.xs .tms.z{background:transparent}.tmin.s .tmh b,.tmin.xs .tmh b{font-size:9px}.tmin.xs .tmh{border-left:0}.tmin.xs .tmt,.tmin.xs .tms{border-left:0}.tmlg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:11px;color:#ae9f8f}.tmlg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}.tmlg i.r{border-radius:50%}
 .tmb.mi{border:1px solid var(--c);background:color-mix(in srgb,var(--c) 32%,transparent);color:#ece7de;text-align:left}.tmb.mi.sel{outline:2px solid #ff6a1a;outline-offset:-2px}
 .tmse{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:10px 12px;margin-top:8px;color:#ece7de}.tmse span{display:flex;flex-direction:column;min-width:0}.tmse b{font-size:14px}.tmse small{color:#ae9f8f}.tmse em{font-style:normal;color:#ff8a3d;font-size:12px;white-space:nowrap}
 .tmli{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.07);font-size:13px}
