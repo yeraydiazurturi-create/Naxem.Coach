@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Nexum</string>
+    <string name="title_activity_main">Nexum</string>
+    <string name="package_name">app.nexum.coach</string>
+    <string name="custom_url_scheme">app.nexum.coach</string>
+</resources>

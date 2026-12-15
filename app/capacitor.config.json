@@ -1,0 +1,11 @@
+{
+  "appId": "app.nexum.coach",
+  "appName": "Nexum",
+  "webDir": "www",
+  "backgroundColor": "#1a120c",
+  "server": { "androidScheme": "https" },
+  "plugins": {
+    "SplashScreen": { "launchAutoHide": true, "backgroundColor": "#1a120c" },
+    "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
+  }
+}
