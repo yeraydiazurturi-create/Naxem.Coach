@@ -1,4 +1,4 @@
--- YA APLICADA en Supabase (proyecto GetNaxem) el 08/12/2026. Se guarda en el repo como registro.
+-- YA APLICADA en Supabase (proyecto GetNexum) el 08/12/2026. Se guarda en el repo como registro.
 -- La nutricionista puede editar toda la parte de nutrición del atleta:
 -- menú (nut), recetas (rcx), fase (nfase), objetivo fijado de kcal/macros, reparto e indicaciones (nmac),
 -- datos del último plan generado (nutAuto) y las preferencias de alimentación del cuestionario (com, diet, aler, nogus, coc).
