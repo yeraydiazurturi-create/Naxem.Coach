@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-version" content="2026-12-16.177">
+<meta name="app-version" content="2026-12-16.178">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nexum</title>
@@ -4478,6 +4478,15 @@ function posGo(){if(ROLE!=="client"||!CL||!CL.id)return;if(POS.cid!==CL.id){POS.
 /* ---------- dibujo: foto + puntos + líneas ---------- */
 const posMid=(kp,a,b,W,H)=>[(kp[a][0]+kp[b][0])/2*W,(kp[a][1]+kp[b][1])/2*H];
 function posPt(kp,c,W,H){if(c==="E")return posMid(kp,1,2,W,H);if(c==="S")return posMid(kp,3,4,W,H);if(c==="P")return posMid(kp,9,10,W,H);return[kp[+c][0]*W,kp[+c][1]*H]}
+/* descompensación entre articulaciones (solo frontal y espalda): diferencia de altura entre el lado izq. y der. de cada par, en % de la distancia entre las dos (≈ pendiente de la línea que las une) */
+const POSD=[[1,2],[3,4],[9,10],[11,12],[13,14]];
+function posDesc(pl,kp){if(pl==="side"||!kp)return[];return POSD.filter(([a,b])=>kp[a][2]>=.5&&kp[b][2]>=.5).map(([a,b])=>{const dx=kp[a][0]-kp[b][0],dy=kp[a][1]-kp[b][1],it=POS.L&&POS.L[pl]||{},k=(+it.h||4)/(+it.w||3),d=Math.hypot(dx,dy*k);return{a,b,pct:d>0?Math.abs(dy*k)/d*100:0}})}
+const posDc=p=>p<2?"#7bd88f":p<5?"#f5b042":"#ff6b5e";
+function posDescSvg(pl,kp,W,H,big){return posDesc(pl,kp).map(d=>{const x=(kp[d.a][0]+kp[d.b][0])/2*W,y=(kp[d.a][1]+kp[d.b][1])/2*H,c=posDc(d.pct),A=[kp[d.a][0]*W,kp[d.a][1]*H],B=[kp[d.b][0]*W,kp[d.b][1]*H];
+  return`<line data-dl="${d.a}-${d.b}" x1="${A[0].toFixed(1)}" y1="${A[1].toFixed(1)}" x2="${B[0].toFixed(1)}" y2="${B[1].toFixed(1)}" stroke="${c}" stroke-width="${big?3:5}" stroke-dasharray="12 8" opacity=".9"/><text class="pos-pc" data-dp="${d.a}-${d.b}" x="${x.toFixed(1)}" y="${(y-14).toFixed(1)}" text-anchor="middle" fill="${c}" style="font:700 ${big?30:44}px system-ui,sans-serif;paint-order:stroke;stroke:#000;stroke-width:${big?6:9}px;stroke-linejoin:round">${d.pct.toFixed(1).replace(".",",")}%</text>`}).join("")}
+function posDescUpd(pl,kp,sv,W,H){posDesc(pl,kp).forEach(d=>{const t=sv.querySelector(`[data-dp="${d.a}-${d.b}"]`),l=sv.querySelector(`[data-dl="${d.a}-${d.b}"]`);if(!t||!l)return;const c=posDc(d.pct);
+  t.setAttribute("x",((kp[d.a][0]+kp[d.b][0])/2*W).toFixed(1));t.setAttribute("y",((kp[d.a][1]+kp[d.b][1])/2*H-14).toFixed(1));t.setAttribute("fill",c);t.textContent=d.pct.toFixed(1).replace(".",",")+"%";
+  l.setAttribute("x1",(kp[d.a][0]*W).toFixed(1));l.setAttribute("y1",(kp[d.a][1]*H).toFixed(1));l.setAttribute("x2",(kp[d.b][0]*W).toFixed(1));l.setAttribute("y2",(kp[d.b][1]*H).toFixed(1));l.setAttribute("stroke",c)})}
 function posSvg(pl,kp,big,sel){const it=(POS.L&&POS.L[pl])||{},W=1000,H=Math.round(W*((+it.h||4)/(+it.w||3))),R=big?9:13,SW=big?4:7;
   const ln=(a,b,c,w,op,da)=>{const A=posPt(kp,a,W,H),B=posPt(kp,b,W,H);return`<line data-ln="${a}-${b}" x1="${A[0].toFixed(1)}" y1="${A[1].toFixed(1)}" x2="${B[0].toFixed(1)}" y2="${B[1].toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}"${da?` stroke-dasharray="${da}"`:""}/>`};
   const con=POSL.map(([a,b])=>[a,b,POSC[POSS[a]===POSS[b]?POSS[a]:0],kp[a][2]<.4||kp[b][2]<.4]);
@@ -4485,6 +4494,7 @@ function posSvg(pl,kp,big,sel){const it=(POS.L&&POS.L[pl])||{},W=1000,H=Math.rou
   con.forEach(c=>o+=ln(c[0],c[1],"#000",SW+3,c[3]?.25:.5));o+=ln("E","S","#000",SW+3,.5)+ln("S","P","#000",SW+3,.5);
   con.forEach(c=>o+=ln(c[0],c[1],c[2],SW,c[3]?.45:.95));o+=ln("E","S","#9be37a",SW*.8,.95,"14 10")+ln("S","P","#9be37a",SW*.8,.95,"14 10");
   kp.forEach((p,i)=>{o+=`<circle class="pos-pt" data-pi="${i}" cx="${(p[0]*W).toFixed(1)}" cy="${(p[1]*H).toFixed(1)}" r="${R}" fill="${POSC[POSS[i]]}" stroke="#000" stroke-width="${big?3:4}" opacity="${p[2]<.4?.55:1}"/>`});
+  o+=posDescSvg(pl,kp,W,H,big);
   if(big)kp.forEach((p,i)=>{o+=`<circle class="pos-hit" data-pi="${i}" cx="${(p[0]*W).toFixed(1)}" cy="${(p[1]*H).toFixed(1)}" r="34" fill="transparent"/>`});
   if(big&&sel!=null&&kp[sel])o+=`<text class="pos-lb" data-lb="1" x="${Math.min(W-170,Math.max(6,kp[sel][0]*W+16)).toFixed(1)}" y="${Math.max(30,kp[sel][1]*H-16).toFixed(1)}">${esc(POSN[sel])}</text>`;
   return o+"</svg>"}
@@ -4528,6 +4538,7 @@ function posBigDraw(){let o=document.getElementById("posbig");const b=POS.big;
 function posBigUpd(){const b=POS.big,sv=document.querySelector("#posbi .pos-sv");if(!b||!b.kp||!sv)return;const W=1000,H=+sv.dataset.h;
   sv.querySelectorAll("[data-ln]").forEach(l=>{const[a,c]=l.dataset.ln.split("-"),A=posPt(b.kp,a,W,H),B=posPt(b.kp,c,W,H);l.setAttribute("x1",A[0].toFixed(1));l.setAttribute("y1",A[1].toFixed(1));l.setAttribute("x2",B[0].toFixed(1));l.setAttribute("y2",B[1].toFixed(1))});
   sv.querySelectorAll("[data-pi]").forEach(c=>{const p=b.kp[+c.dataset.pi];c.setAttribute("cx",(p[0]*W).toFixed(1));c.setAttribute("cy",(p[1]*H).toFixed(1))});
+  posDescUpd(b.pl,b.kp,sv,W,H);
   let t=sv.querySelector("[data-lb]");if(b.sel==null){if(t)t.remove();return}
   if(!t){t=document.createElementNS("http://www.w3.org/2000/svg","text");t.setAttribute("class","pos-lb");t.setAttribute("data-lb","1");sv.appendChild(t)}
   t.textContent=POSN[b.sel];const p=b.kp[b.sel];t.setAttribute("x",Math.min(W-170,Math.max(6,p[0]*W+16)).toFixed(1));t.setAttribute("y",Math.max(30,p[1]*H-16).toFixed(1))}
