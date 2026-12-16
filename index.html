@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-version" content="2026-12-16.173">
+<meta name="app-version" content="2026-12-16.174">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nexum</title>
@@ -898,7 +898,7 @@ return drc+((false)?"":`<div class="bar">${CLI()?`<button class="w on" data-rr="
 const TP=["Velocidad","Fuerza","Resistencia","Soporte","Antropometría"];
 const TC=[["s10","Velocidad","Sprint 10 m","s","min"],["s40","Velocidad","Sprint 40 m","s","min"],["t5105","Velocidad","Prueba 5-10-5","s","min"],["sj","Velocidad","Squat jump","cm"],["cmj","Velocidad","CMJ","cm"],["cmja","Velocidad","CMJ con brazos","cm"],["dj","Velocidad","Drop jump","cm"],["depj","Velocidad","Depth jump","cm"],
 ["pb","Fuerza","Press banca con barra","kg","","w"],["ss","Fuerza","Sentadilla con barra alta","kg","","w"],["dom","Fuerza","Dominadas máx. reps","reps"],["doml","Fuerza","Dominadas lastradas","kg","","w"],["pmh","Fuerza","Peso muerto hexagonal","kg","","w"],["hip","Fuerza","Hip-thrust","kg","","w"],
-["r2","Resistencia","Carrera continua 2 km","mm:ss","min","t"],["r5","Resistencia","Carrera continua 5 km","mm:ss","min","t"],["pi","Resistencia","Prueba del pi",""],["coo","Resistencia","Test de Cooper (12 min)","m"],
+["r2","Resistencia","Carrera continua 2 km","mm:ss","min","t"],["r5","Resistencia","Carrera continua 5 km","mm:ss","min","t"],["pi","Resistencia","Prueba del pi",""],["ftp","Resistencia","Bici · potencia umbral (FTP)","W"],["css","Resistencia","Natación · CSS (ritmo por 100 m)","mm:ss","min","t"],["coo","Resistencia","Test de Cooper (12 min)","m"],
 ["mo1","Soporte","Dorsiflexión de tobillo","cm"],["mo2","Soporte","Sit and reach","cm"],["mo3","Soporte","Rotación de cadera","°"],
 ["pes","Antropometría","Peso","kg"],["alt","Antropometría","Altura","cm"],["mm","Antropometría","Masa magra","kg"],["gr","Antropometría","% de grasa","%"],["pcin","Antropometría","Perímetro de cintura","cm"],["pcad","Antropometría","Perímetro de cadera","cm"],["ppec","Antropometría","Perímetro de pecho","cm"],["pbra","Antropometría","Perímetro de brazo relajado","cm"],["pmus","Antropometría","Perímetro de muslo","cm"],["pgem","Antropometría","Perímetro de gemelo","cm"],["ftri","Antropometría","Pliegue del tríceps","mm"],["fsub","Antropometría","Pliegue subescapular","mm"],["fabd","Antropometría","Pliegue abdominal","mm"],["fmus","Antropometría","Pliegue del muslo","mm"],["mgr","Antropometría","Masa grasa","kg"],["agu","Antropometría","Agua corporal","%"],["vis","Antropometría","Grasa visceral","nivel"],["fc0","Antropometría","Frecuencia cardiaca en reposo","lpm"]].map(a=>({id:a[0],p:a[1],n:a[2],u:a[3],dir:a[4]||"max",k:a[5]||"n"}));
 /* 1RM estimado = MEDIA de seis fórmulas (Epley, Brzycki, Lombardi, O'Connor, Mayhew y Wathan). Con 1 repetición (o menos) es el propio peso. Brzycki no se usa con 37 o más repeticiones (división por cero). */
@@ -3950,6 +3950,31 @@ const cdTg=(e,k)=>cdSec(setV(e.tim,k,false));
 function cdCh(e,s){const K=cdk(e,s);if(!K)return"";const p=cdPlan(e,0,K),o=[];if(cdTg(e,0))o.push(cdFs(p.s));const pt=cdPaceT(K,p.m,p.s,1);if(pt&&(e.pace||o.length))o.push(pt);return o.length?"🎯 "+o.join(" · "):""}
 function cdChips(e,k,K){const p=cdPlan(e,k,K),o=[];if(e.reps)o.push(schT(e," × "));if(repL(e).length>1)o.push("Serie "+(k+1)+": "+repAt(e,k));
  if(cdTg(e,k))o.push("Tiempo objetivo "+cdFs(p.s));const pt=cdPaceT(K,p.m,p.s,1);if(pt&&(e.pace||cdTg(e,k)))o.push("Ritmo objetivo "+pt);const ef=effT(e);if(ef)o.push(ef);return o}
+/* ===== v174 · zonas por cliente: ritmo o vatios y pulsaciones de cada serie según sus propios datos =====
+   Carrera: VAM del cliente (Herramientas o tests Cooper/2 km/5 km) con las zonas Z1-Z5 de la app.
+   Bici: FTP (test de bici del protocolo), zonas por % del FTP. Natación: CSS (test del protocolo), zonas por % de la velocidad del CSS.
+   Pulsaciones: las «Zonas de FC» del cliente (Karvonen). */
+const CZB=[[0,.55],[.55,.75],[.75,.90],[.90,1.05],[1.05,1.20]],CZS=[[0,.85],[.85,.93],[.93,.98],[.98,1.03],[1.03,1.15]];
+function czLast(id){const L=(S.tests||{})[id];if(!L||!L.length)return null;return L.slice().sort((a,b)=>String(a.d||"")<String(b.d||"")?-1:1)[L.length-1]}
+function czVam(){let c=[];try{const h=fxHist()[0];if(h)c.push({d:h.d,v:+h.vam})}catch(_){}
+ const co=czLast("coo");if(co&&+co.v>0)c.push({d:co.d||"",v:(+co.v-504.9)/44.73/3.5});
+ [["r2",2000],["r5",5000]].forEach(a=>{const x=czLast(a[0]);if(x&&+x.v>0){const t=+x.v/60,v=a[1]/t,vo=(-4.6+.182258*v+.000104*v*v)/(.8+.1894393*Math.exp(-.012778*t)+.2989558*Math.exp(-.1932605*t));if(vo>0){const q=(-.182258+Math.sqrt(.182258*.182258+4*.000104*(4.6+vo)))/(2*.000104);c.push({d:x.d||"",v:q*.06})}}});
+ c=c.filter(x=>x.v>3&&x.v<30).sort((a,b)=>String(a.d)<String(b.d)?-1:1);return c.length?c[c.length-1].v:null}
+/* zonas del cliente para un deporte: z[i] = {lo,hi} en velocidad (km/h) · vatios · fracción de velocidad del CSS */
+function czRef(K){let hr=null;try{const c=fzCalc(fzGet());if(c.ok)hr=c.b}catch(_){}
+ if(K==="run"){const v=czVam();if(!v)return{K,hr,need:"su VAM (test de carrera en el protocolo o en Herramientas)"};const Z=fxZones(v,null);return{K,hr,v,z:Z.slice(0,5).map(x=>({lo:x.lo,hi:x.hi}))}}
+ if(K==="bike"){const t=czLast("ftp");if(!t||!(+t.v>0))return{K,hr,need:"su FTP (test de bici en el protocolo)"};return{K,hr,v:+t.v,z:CZB.map(x=>({lo:x[0]*t.v,hi:x[1]*t.v}))}}
+ const t=czLast("css");if(!t||!(+t.v>0))return{K,hr,need:"su CSS (test de natación en el protocolo)"};return{K,hr,v:+t.v,z:CZS.map(x=>({lo:x[0],hi:x[1]}))}}
+function czRng(R,a,b){const lo=R.z[a].lo,hi=R.z[b].hi;
+ if(R.K==="run"){return a===0?"más lento que "+fxPace(hi)+" /km":fxPace(hi)+"–"+fxPace(lo)+" /km"}
+ if(R.K==="bike"){return a===0?"menos de "+Math.round(hi)+" W":Math.round(lo)+"–"+Math.round(hi)+" W"}
+ return a===0?"más lento que "+cdFs(R.v/hi)+" /100 m":cdFs(R.v/hi)+"–"+cdFs(R.v/lo)+" /100 m"}
+function czZs(e){if(!e||e.effType!=="Zona cardíaca")return null;const m=String(e.effVal||"").match(/z\s*([1-5])/ig);if(!m)return null;const n=m.map(x=>+x.replace(/\D/g,""));return[Math.min.apply(null,n),Math.max.apply(null,n)]}
+function czBox(e,K){if(!K||!(ROLE==="client"||(typeof CL!=="undefined"&&CL)))return"";const zs=czZs(e);if(!zs)return"";const R=czRef(K),a=zs[0]-1,b=zs[1]-1,nm=zs[0]===zs[1]?"Z"+zs[0]:"Z"+zs[0]+"-Z"+zs[1];
+ const L=[];if(R.need)L.push("Falta "+R.need+" para calcular "+nm+".");else L.push("<b>"+nm+"</b> · "+czRng(R,a,b));
+ if(R.hr)L.push("❤ "+R.hr[a][0]+"–"+R.hr[b][1]+" ppm");else L.push("Faltan su FC en reposo y máxima («Zonas de FC») para las pulsaciones.");
+ const rm=String(e.rest||"").match(/(?:por debajo de|bajo|menos de|<)\s*(?:la\s*)?z\s*([1-5])/i);let rl="";if(rm&&R.hr){const z=+rm[1];rl=`<br>Descanso: baja de <b>${R.hr[z-1][0]} ppm</b> (por debajo de Z${z})`}
+ return `<div class="prgi czb">🎯 Tus datos: ${L.join(" · ")}${rl}</div>`}
 /* ---- editor del entrenador ---- */
 const CDL={run:["Distancia o tiempo por serie","1 km · 400 m · 20 min","Ritmo objetivo (min/km)","4:30"],bike:["Distancia o tiempo por serie","10 km · 5 min · 20 min","Velocidad objetivo (km/h)","28"],swim:["Distancia o tiempo por serie","100 m · 400 m · 2 min","Ritmo objetivo (min/100 m)","1:45"]};
 function cdHint(e,K){const n=Math.min(12,Math.max(1,parseInt(e.series)||repL(e).length||1)),G=[];for(let k=0;k<n;k++){const p=cdPlan(e,k,K),t=[p.m?cdDs(p.m,K):"",p.s?cdFs(p.s):"",cdPaceT(K,p.m,p.s,1)].filter(Boolean).join(" · ");if(!t)continue;const g=G[G.length-1];if(g&&g.t===t)g.n++;else G.push({n:1,t})}
@@ -3959,6 +3984,7 @@ document.addEventListener("input",ev=>{const t=ev.target,f=t.dataset&&t.dataset.
 /* ---- lectura del atleta (tarjeta abierta) ---- */
 function cdSum(e,K){const p=cdPlan(e,0,K),t=cdTg(e,0),pt=cdPaceT(K,p.m,p.s,1);return `<div class="sum"><span>Series <b>${esc(e.series)}</b></span><span>Distancia / tiempo <b>${esc(e.reps||"–")}</b></span>${t?`<span>Tiempo objetivo <b>${cdFs(t)}</b></span>`:""}${pt&&(e.pace||t)?`<span>Ritmo objetivo <b>${esc(pt)}</b></span>`:""}${e.effVal?`<span>${esc(e.effType)} <b>${esc(lstT(e.effVal,false))}</b></span>`:""}</div>`}
 function cdSets(e,K){const n=Math.min(40,Math.max(1,parseInt(e.series)||repL(e).length||1));if(!(repL(e).length>1||lstA(e.tim,false).length>1))return"";const o=[];for(let k=0;k<n;k++){const p=cdPlan(e,k,K);o.push(`<div>Serie ${k+1}: <b>${[p.m?cdDs(p.m,K):"",p.s?cdFs(p.s):"",cdPaceT(K,p.m,p.s,1)].filter(Boolean).map(esc).join(" · ")||"–"}</b></div>`)}return`<div class="prgi prs"><b class="sh">Serie a serie</b>${o.join("")}</div>`}
+{const _e=cdEd,_s=cdSum,_i=cdIn;cdIn=function(e,l,k,K){return czBox(e,K)+_i(e,l,k,K)};cdEd=function(e,K){return _e(e,K)+czBox(e,K)};cdSum=function(e,K){return _s(e,K)+czBox(e,K)}}
 /* ---- registro: lo que apunta el atleta ---- */
 const cdSL=l=>l?(l.ts!=null&&l.ts!==""?cdNum(l.ts):Math.round(cdNum(l.tm)*60+cdNum(l.tsec))):0;
 const cdFc=v=>{const n=cdNum(v);return n>=30&&n<=240?n:0};
@@ -10188,12 +10214,13 @@ const BI={
  wu:[["Frontal / atrás pogo jumps","10 m"],["2x Lateral pogo jumps","10 m"],["Continuos broad jumps","10 m"],["45º uni bounds (pausa)","10 m"],["Lateral bounds (pausa)","10 m"],["Continuos lateral bounds","10 m"],["Bear crawl hold","30 s"],["Dead bug with pullover","10 reps"]].map((w,i)=>({id:"w"+i,n:w[0],p:w[1]})),
  vp:[{id:"cmj",link:"cmj",n:"CMJ",t:"jump",u:"cm"},{id:"cmja",link:"cmja",n:"CMJ brazos",t:"jump",u:"cm"},{id:"sj",link:"sj",n:"Squat Jump",t:"jump",u:"cm"},{id:"depj",link:"depj",n:"Depth Jump",t:"jump",u:"cm"},{id:"dj",link:"dj",n:"Drop Jump",t:"dj"},{id:"s10",link:"s10",n:"Sprint 10 m",t:"time",u:"s",d:10},{id:"s40",link:"s40",n:"Sprint 40 m",t:"time",u:"s",d:40},{id:"t5105",link:"t5105",n:"5-10-5",t:"cod",u:"s"}],
  fz:[{id:"doml",link:"doml",n:"Chin ups",s:"Dominadas lastradas",ref:"dom",chin:1},{id:"pb",link:"pb",n:"Bench press",s:"Press de banca (máquina)",ref:"bp",chin:0},{id:"pmh",link:"pmh",n:"Deadlift hex",s:"Peso muerto hexagonal",ref:"hex",chin:0},{id:"ss",link:"ss",n:"Back squat",s:"Sentadilla trasera",ref:"sq",chin:0},{id:"hip",link:"hip",n:"Hip thrust",s:"Hip thrust",ref:"ht",chin:0},{id:"dom",link:"dom",n:"Dominadas máx. reps",s:"Peso corporal, con goma de asistencia opcional (2 a 25 kg)",t:"reps"}],
- rs:[{id:"r2",link:"r2",n:"Run 2k / Cooper test",t:"run",d:2000},{id:"r5",link:"r5",n:"Run 5k",t:"run",d:5000},{id:"pi",link:"pi",n:"PI test",t:"pi"}]};
+ rs:[{id:"r2",link:"r2",n:"Run 2k / Cooper test",t:"run",d:2000},{id:"r5",link:"r5",n:"Run 5k",t:"run",d:5000},{id:"pi",link:"pi",n:"PI test",t:"pi"},{id:"bk",link:"ftp",n:"Bici · test de 20 min",t:"bike"},{id:"sw",link:"css",n:"Natación · test CSS (400 m + 200 m)",t:"swim"}]};
 const DEF=()=>({v:1,n:"Protocolo Test Nexum",att:3,ser:5,sec:SECK.map(k=>({k,n:SECN[k],on:1,it:clone(BI[k])}))});
-const TYN={jump:"Salto · mejor el mayor",dj:"Drop jump · altura y contacto (RSI)",time:"Tiempo · mejor el menor",cod:"Cambio de dirección · izq / der",num:"Valor propio",run:"Carrera · tiempo y distancia",pi:"Course Navette · palier"};
+const TYN={jump:"Salto · mejor el mayor",dj:"Drop jump · altura y contacto (RSI)",time:"Tiempo · mejor el menor",cod:"Cambio de dirección · izq / der",num:"Valor propio",run:"Carrera · tiempo y distancia",pi:"Course Navette · palier",bike:"Bici · tiempo, vatios y km/h (calcula el FTP)",swim:"Natación · 400 m y 200 m (calcula el CSS)"};
 function norm(c){if(!c||!Array.isArray(c.sec))return DEF();c=clone(c);c.n=String(c.n||"Protocolo Test Nexum");c.att=Math.max(1,Math.min(5,Math.round(N(c.att)||3)));c.ser=Math.max(3,Math.min(8,Math.round(N(c.ser)||5)));
  c.sec=c.sec.filter(s=>s&&SECK.includes(s.k));SECK.forEach(k=>{if(!c.sec.some(s=>s.k===k))c.sec.push({k,n:SECN[k],on:0,it:[]})});
  {const v=c.sec.find(x=>x.k==="vp"),f=c.sec.find(x=>x.k==="fz");if(v)v.it=(v.it||[]).filter(i=>!(i&&i.id==="dompc"));if(f&&!c.dpc2){c.dpc2=1;if(!(f.it||[]).some(i=>i&&i.id==="dom"))(f.it=f.it||[]).push(clone(BI.fz.find(i=>i.id==="dom")))}}
+ if(!c.bs1){c.bs1=1;const r=c.sec.find(x=>x.k==="rs");if(r){r.it=r.it||[];BI.rs.filter(i=>i.t==="bike"||i.t==="swim").forEach(i=>{if(!r.it.some(y=>y&&y.id===i.id))r.it.push(clone(i))})}}
  c.sec.forEach(s=>{s.n=String(s.n||SECN[s.k]);s.on=s.on?1:0;s.it=(s.it||[]).filter(Boolean);s.it.forEach(i=>{if(!i.id)i.id=rid(s.k);i.n=String(i.n||"Sin nombre");if(s.k==="sop"){i.c=(i.c||[]).filter(Boolean);i.lr=i.lr?1:0}if(s.k==="fz")i.chin=i.chin?1:0})});return c}
 const secOf=(c,k)=>c.sec.find(s=>s.k===k)||{it:[],on:0};
 
@@ -10266,6 +10293,8 @@ ${[...Array(ser).keys()].map(i=>`<div class="nxp-ser"><span>${i+1}</span>${inp(p
 <div class="nxp-card">${note("fz")}</div>`}
 function stRs(n,s){return`<div class="nxp-card">${head(n,s,"El último <em>esfuerzo</em>","")}
 ${s.it.map(it=>it.t==="run"?`<div class="nxp-row"><b>${E(it.n)}<small>${it.d?F0(N(it.d))+" m · ":""}para Cooper: 12 min 0 s y los metros</small>${vh(it)}</b><div class="nxp-g3"><div><label>Min</label>${inp("rs."+it.id+".mi","")}</div><div><label>Seg</label>${inp("rs."+it.id+".se","")}</div><div><label>Metros</label>${inp("rs."+it.id+".d","")}</div></div></div>`
+ :it.t==="bike"?`<div class="nxp-row"><b>${E(it.n)}<small>20 min a tope y constante: tiempo, vatios medios y km (opcional)</small>${vh(it)}</b><div class="nxp-g3"><div><label>Min</label>${inp("rs."+it.id+".mi","20")}</div><div><label>Seg</label>${inp("rs."+it.id+".se","0")}</div><div><label>Vatios medios</label>${inp("rs."+it.id+".w","")}</div></div><div style="margin-top:6px"><label>Distancia (km, opcional)</label>${inp("rs."+it.id+".d","")}</div></div>`
+ :it.t==="swim"?`<div class="nxp-row"><b>${E(it.n)}<small>dos pruebas a tope con descanso: tiempo total de 400 m y de 200 m</small>${vh(it)}</b><label>400 m</label><div class="nxp-g2"><div><label>Min</label>${inp("rs."+it.id+".m4","")}</div><div><label>Seg</label>${inp("rs."+it.id+".s4","")}</div></div><label>200 m</label><div class="nxp-g2"><div><label>Min</label>${inp("rs."+it.id+".m2","")}</div><div><label>Seg</label>${inp("rs."+it.id+".s2","")}</div></div></div>`
  :it.t==="pi"?`<div class="nxp-row"><b>${E(it.n)}<small>palier / periodo alcanzado</small>${vh(it)}</b>${inp("rs."+it.id+".n","Nivel")}</div>`
  :`<div class="nxp-row"><b>${E(it.n)}<small>${E(it.u||"")}</small>${vh(it)}</b>${inp("rs."+it.id+".v","Valor")}</div>`).join("")}${note("rs")}</div>`}
 function runH(){const D=draft();if(!D){PV="";return null}const ST=steps(D),st=Math.max(0,Math.min(ST.length-1,D.step|0)),last=st===ST.length-1,cur=ST[st],c=D.cfg;
@@ -10304,7 +10333,10 @@ function calc(D){D=mig(clone(D));const c=norm(D.cfg),on=k=>{const s=secOf(c,k);r
   pts.forEach(p=>{p.fit=m!=null?v0+m*p.load:null;p.pct=ref?p.load/ref:null;p.z=p.pct!=null?lk(ZON,p.pct):""});return o});
  const run=o=>{const mi=N(o&&o.mi),se=N(o&&o.se),t=mi==null&&se==null?null:(mi||0)*60+(se||0),d=N(o&&o.d);if(!(t>0)||!(d>0))return null;const tmin=t/60,v=d/tmin,coo=Math.abs(tmin-12)<.005;
   return{t,d,coo,pace:t/(d/1000),kmh:d/1000/(t/3600),vo2:coo?(d-504.9)/44.73:(-4.6+.182258*v+.000104*v*v)/(.8+.1894393*Math.exp(-.012778*tmin)+.2989558*Math.exp(-.1932605*tmin)),met:coo?"Test de Cooper (12 min)":"VDOT de Daniels"}};
- R.rs=on("rs").map(it=>{const o=(D.rs||{})[it.id]||{};if(it.t==="run")return{it,r:run(o)};if(it.t==="pi"){const pl=N(o.n);return{it,r:pl>0?{n:pl,kmh:8+.5*pl,vo2:6*(8+.5*pl)-24.4}:null}}const v=N(o.v);return{it,r:v!=null?{b:v}:null}});
+ const tm=(a,b)=>{const m=N(a),q=N(b);return m==null&&q==null?0:(m||0)*60+(q||0)};
+ R.rs=on("rs").map(it=>{const o=(D.rs||{})[it.id]||{};if(it.t==="run")return{it,r:run(o)};
+  if(it.t==="bike"){const t=tm(o.mi,o.se),w=N(o.w),d=N(o.d);if(!(t>0&&w>0))return{it,r:null};return{it,r:{t,w,d:d>0?d:0,kmh:d>0?d/(t/3600):null,ftp:t<17*60?null:w*(t<=25*60?.95:1)}}}
+  if(it.t==="swim"){const t4=tm(o.m4,o.s4),t2=tm(o.m2,o.s2);if(!(t4>0&&t2>0&&t4>t2))return{it,r:null};return{it,r:{t4,t2,p4:t4/4,p2:t2/2,css:(t4-t2)/2}}}if(it.t==="pi"){const pl=N(o.n);return{it,r:pl>0?{n:pl,kmh:8+.5*pl,vo2:6*(8+.5*pl)-24.4}:null}}const v=N(o.v);return{it,r:v!=null?{b:v}:null}});
  const g=k=>{const f=R.fz.find(x=>x.id===k||x.it.link===k);return f&&f.ref};
  R.rat=[["Hip thrust / Back squat","hip","ss"],["Deadlift hex / Back squat","pmh","ss"],["Chin ups (total) / Bench press","doml","pb"]].filter(x=>R.fz.some(f=>f.id===x[1]||f.it.link===x[1])&&R.fz.some(f=>f.id===x[2]||f.it.link===x[2])).map(x=>[x[0],g(x[1])&&g(x[2])?g(x[1])/g(x[2]):null]);
  const A=[],sum=k=>R.sop.reduce((a,s)=>a+s.cnt[k],0),nd=sum("D"),ni=sum("I"),nl=sum("L"),na=R.sop.reduce((a,s)=>a+s.asym.length,0),wh=f=>R.sop.filter(f).map(s=>s.n.split(" · ")[0].toLowerCase()).join(", ");
@@ -10349,7 +10381,9 @@ function vpRow(R,x){const it=x.it,o=x.r,u=unitOf(it);
   else if(it.t==="time"&&N(it.d)>0){const v=N(it.d)/o.b;ind=`${F2(v)} m/s`;sub=F1(v*3.6)+" km/h"}
   else if(it.t==="cod"&&o.as){ind=`Asimetría ${PC(o.as.v)}`;sub=o.as.v>.05?"Más lento saliendo por la "+o.as.slow:"Simétrico (≤ 5 %)"}}
  return`<tr><td><b>${E(it.n)}</b></td><td class="r"><b>${best}</b> ${o?E(u):""}<small>${o&&o.n>1?"media "+fx(o.m,dec):""}</small></td><td>${ind}${sub?`<small>${sub}</small>`:""}</td></tr>`}
-function rsRow(x){const it=x.it,o=x.r;if(it.t==="run")return`<tr><td><b>${E(it.n)}</b>${o?`<small>${o.met}</small>`:""}</td><td class="r">${o?MS(o.t):"–"}<small>${o?F0(o.d)+" m":""}</small></td><td class="r">${o?MS(o.pace)+" /km":"–"}<small>${o?F1(o.kmh)+" km/h":""}</small></td><td class="r"><b>${o?F1(o.vo2):"–"}</b></td></tr>`;
+function rsRow(x){const it=x.it,o=x.r;
+ if(it.t==="bike")return`<tr><td><b>${E(it.n)}</b><small>${o&&o.ftp?"FTP = "+(o.t<=25*60?"95 % de la potencia media":"potencia media"):o?"Con menos de 17 min no se calcula el FTP":""}</small></td><td class="r">${o?MS(o.t):"–"}<small>${o?F0(o.w)+" W medios":""}</small></td><td class="r">${o&&o.kmh?F1(o.kmh)+" km/h":"–"}</td><td class="r"><b>${o&&o.ftp?F0(o.ftp)+" W":"–"}</b></td></tr>`;
+ if(it.t==="swim")return`<tr><td><b>${E(it.n)}</b><small>CSS = (t400 − t200) ÷ 2</small></td><td class="r">${o?MS(o.t4)+" · "+MS(o.t2)+"<small>400 m · 200 m</small>":"–"}</td><td class="r">${o?MS(o.p4)+" /100 m<small>"+MS(o.p2)+" en 200 m</small>":"–"}</td><td class="r"><b>${o?MS(o.css)+" /100 m":"–"}</b></td></tr>`;if(it.t==="run")return`<tr><td><b>${E(it.n)}</b>${o?`<small>${o.met}</small>`:""}</td><td class="r">${o?MS(o.t):"–"}<small>${o?F0(o.d)+" m":""}</small></td><td class="r">${o?MS(o.pace)+" /km":"–"}<small>${o?F1(o.kmh)+" km/h":""}</small></td><td class="r"><b>${o?F1(o.vo2):"–"}</b></td></tr>`;
  if(it.t==="pi")return`<tr><td><b>${E(it.n)}</b><small>Course Navette (Léger)</small></td><td class="r">${o?"Palier "+F1(o.n):"–"}</td><td class="r">${o?F1(o.kmh)+" km/h":"–"}</td><td class="r"><b>${o?F1(o.vo2):"–"}</b></td></tr>`;
  return`<tr><td><b>${E(it.n)}</b></td><td class="r">${o?fx(o.b,2)+" "+E(it.u||""):"–"}</td><td class="r">–</td><td class="r">–</td></tr>`}
 function resH(id){const x=(S.ptl||[]).find(s=>s.id===id);if(!x){PV="";return null}const R=calc(x.data),c=R.cfg;
@@ -10391,7 +10425,7 @@ function toTests(D,R,id){const w=[],d=D.d||today,nm=t=>(TCx().find(x=>x.id===t)|
  R.vp.forEach(x=>{if(!x.r||!x.it.link)return;if(x.it.t==="dj")put(x.it.link,{v:r2(x.r.h),c:Math.round(x.r.c)});else if(x.r.b>0||x.it.t==="num")put(x.it.link,{v:r2(x.r.b)})});
  R.fr.forEach(x=>{if(x.r&&x.it.link)put(x.it.link,x.r.g?{v:x.r.b,g:x.r.g}:{v:x.r.b})});
  R.fz.forEach(f=>{const v=f.chin?f.lastre:f.ref;if(v>0&&f.it.link)put(f.it.link,{v:Math.round(v*10)/10,r:1})});
- R.rs.forEach(x=>{const o=x.r,it=x.it;if(!o)return;if(it.t==="run"){if(o.coo)put("coo",{v:Math.round(o.d)});else if(it.link&&(!N(it.d)||Math.round(o.d)===Math.round(N(it.d))))put(it.link,{v:Math.round(o.t)})}else if(it.t==="pi"){if(it.link)put(it.link,{v:o.n})}else if(it.link)put(it.link,{v:o.b})});
+ R.rs.forEach(x=>{const o=x.r,it=x.it;if(!o)return;if(it.t==="run"){if(o.coo)put("coo",{v:Math.round(o.d)});else if(it.link&&(!N(it.d)||Math.round(o.d)===Math.round(N(it.d))))put(it.link,{v:Math.round(o.t)})}else if(it.t==="pi"){if(it.link)put(it.link,{v:o.n})}else if(it.t==="bike"){if(it.link&&o.ftp)put(it.link,{v:Math.round(o.ftp)})}else if(it.t==="swim"){if(it.link&&o.css)put(it.link,{v:Math.round(o.css*10)/10})}else if(it.link)put(it.link,{v:o.b})});
  return w}
 
 /* ---------- tarjeta de inicio ---------- */
@@ -10419,7 +10453,7 @@ ${(it.c||[]).map((c,ci)=>`<div class="nxp-cr">${ein(`${P}.c.${ci}.n`,"Criterio")
  b+=`<label>Vídeo del ejercicio (opcional)</label>${ein(P+".vid","Enlace de YouTube o de un vídeo")}<p class="nxp-sub" style="margin:2px 0 0">Pega el enlace; tus atletas verán «Ver vídeo» en este ejercicio.</p>`;
  return`<div class="nxp-ei"><div class="nxp-eh">${ein(P+".n","Nombre")}${ctl}</div>${b}</div>`}
 function addOpts(s){const have=new Set(s.it.map(i=>i.id)),bi=(BI[s.k]||[]).filter(i=>!have.has(i.id)).map(i=>[i.id,"Predeterminado · "+i.n]);
- const own={sop:[["+sop","Test de soporte propio"]],wu:[["+wu","Ejercicio propio"]],vp:[["+jump","Salto propio (cm, mejor el mayor)"],["+time","Tiempo propio (s, mejor el menor)"],["+num","Prueba propia (valor y unidad libres)"]],fz:[["+fz","Ejercicio propio"]],rs:[["+run","Carrera propia (tiempo y distancia)"],["+num","Prueba propia (valor y unidad libres)"]]}[s.k];
+ const own={sop:[["+sop","Test de soporte propio"]],wu:[["+wu","Ejercicio propio"]],vp:[["+jump","Salto propio (cm, mejor el mayor)"],["+time","Tiempo propio (s, mejor el menor)"],["+num","Prueba propia (valor y unidad libres)"]],fz:[["+fz","Ejercicio propio"]],rs:[["+run","Carrera propia (tiempo y distancia)"],["+bike","Bici propia (tiempo, vatios y km/h)"],["+swim","Natación propia (400 m y 200 m)"],["+num","Prueba propia (valor y unidad libres)"]]}[s.k];
  return own.concat(bi)}
 function secEd(s,si){const ops=addOpts(s);return`<div class="nxp-card"><div class="nxp-sech">${ein(`sec.${si}.n`,"Nombre de la sección")}${ibtn(`nxPT.esm(${si},-1)`,"↑")}${ibtn(`nxPT.esm(${si},1)`,"↓")}</div>
 <div style="margin:8px 0 2px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="nxp-ty" style="margin:0">${SECN[s.k]} · ${s.it.length} prueba${s.it.length===1?"":"s"}</span>${etog(`sec.${si}.on`,[[1,"Se testea"],[0,"No se testea"]])}</div>
@@ -10493,6 +10527,8 @@ window.nxPT={
   else if(v==="+jump")it={id:rid("vx"),n:"",t:"jump",u:"cm",link:""};
   else if(v==="+time")it={id:rid("vx"),n:"",t:"time",u:"s",d:"",link:""};
   else if(v==="+run")it={id:rid("rx"),n:"",t:"run",d:"",link:""};
+  else if(v==="+bike")it={id:rid("rx"),n:"",t:"bike",link:"ftp"};
+  else if(v==="+swim")it={id:rid("rx"),n:"",t:"swim",link:"css"};
   else if(v==="+num")it={id:rid(s.k==="vp"?"vx":"rx"),n:"",t:"num",u:"",dir:"max",link:""};
   if(it){s.it.push(it);rr();setTimeout(()=>{const e=document.querySelector(`[data-pe="sec.${si}.it.${s.it.length-1}.n"]`);if(e){e.focus();e.scrollIntoView({block:"center"})}},30)}},
  edReset(){if(!confirm("¿Volver al Protocolo Test Nexum predeterminado? Se perderán tus cambios cuando guardes."))return;EC=DEF();EMSG="Restablecido. Pulsa «Guardar protocolo» para aplicarlo.";rr()},
