@@ -7,7 +7,7 @@ En el creador de stories, al añadir música, hay un campo **«Busca una canció
 ## Activarlo (10 minutos, una sola vez)
 
 1. Entra en **developer.spotify.com/dashboard** con tu cuenta de Spotify. Desde 2026 Spotify exige que la cuenta que crea una app en modo desarrollo tenga **Premium**.
-2. **Create app** → nombre «Nexum», una descripción corta, y en *Redirect URI* pon `https://getnaxem.netlify.app` (es obligatorio rellenarlo pero no se usa). En *APIs used* marca **Web API**. Acepta las condiciones.
+2. **Create app** → nombre «Nexum», una descripción corta, y en *Redirect URI* pon `https://getnexum.netlify.app` (es obligatorio rellenarlo pero no se usa). En *APIs used* marca **Web API**. Acepta las condiciones.
 3. Dentro de la app: **Settings** → copia el **Client ID** y pulsa «View client secret» para copiar el **Client secret**.
 4. En **Supabase → Edge Functions → Secrets** (proyecto `jkwhysytxypajunivqmc`) crea estos dos secretos:
    - `SPOTIFY_CLIENT_ID` = el Client ID

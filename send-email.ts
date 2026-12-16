@@ -5,7 +5,7 @@ import nodemailer from "npm:nodemailer@6.9.14";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const J = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-client-info" } });
 const esc = (v: unknown) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;");
-const SITE = Deno.env.get("SITE_URL") || "https://getnaxem.netlify.app";
+const SITE = Deno.env.get("SITE_URL") || "https://getnexum.netlify.app";
 
 function shell(title: string, inner: string) {
   return `<!doctype html><html lang="es"><body style="margin:0;background:#0e0e0f;padding:24px 12px;font-family:Helvetica,Arial,sans-serif"><div style="max-width:520px;margin:0 auto"><div style="font:italic 30px Georgia,serif;color:#dcc7a1;margin:0 0 16px">Nexum</div><div style="background:#efeae0;border-radius:16px;padding:24px;color:#1a1a1c"><h1 style="font-size:20px;margin:0 0 12px">${esc(title)}</h1>${inner}</div><p style="font-size:11px;color:#8d877d;text-align:center;margin:16px 0 0">Recibes este correo porque tienes una cuenta en Nexum. Puedes desactivar los avisos y los resúmenes por correo en Cuenta › Notificaciones.</p></div></body></html>`;
