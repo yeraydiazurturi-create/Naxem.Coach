@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-version" content="2026-12-17.179">
+<meta name="app-version" content="2026-12-17.180">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nexum</title>
@@ -5199,7 +5199,7 @@ im.onload=function(){(im.decode?im.decode():Promise.resolve()).then(run,run)};im
 .mt:has(i:empty){min-height:84px;justify-content:center}.menu.mini .mt:has(i:empty){min-height:84px}
 .v20r{position:relative;display:flex;align-items:center;gap:10px;padding:10px 8px;border-radius:10px;margin-top:6px;overflow:hidden;font-size:14px;border:1px solid var(--hair)}.v20r i{position:absolute;left:0;top:0;bottom:0;background:rgba(var(--wine-rgb),.12);z-index:0}.v20r.me{border-color:var(--wine)}.v20r.me i{background:rgba(var(--wine-rgb),.22)}.v20r>span{position:relative;z-index:1}.v20p{width:26px;text-align:center;font-weight:700;flex:none}.v20n{flex:1;font-weight:600}.v20v{font-weight:700;color:var(--wine);white-space:nowrap}
 .v21s{display:flex;gap:4px;padding:4px;border-radius:12px;border:1px solid var(--hair);margin:0 0 10px}.v21s button{flex:1;border:0;border-radius:9px;padding:10px 0;font-size:13px;font-weight:600;background:transparent;color:inherit;cursor:pointer}.v21s button.on{background:var(--wine);background-image:var(--grad);color:var(--on)}
-.v21f svg{display:block;width:100%;max-width:400px;margin:6px auto 0}.v21m{cursor:pointer}.v21g{height:8px;border-radius:4px;margin-top:10px;background:linear-gradient(90deg,#2a1f16 0%,var(--wine) 25%,var(--wine) 55%,#d6967a 80%,#fac5a2 100%)}.v21l{display:flex;justify-content:space-between;font-size:11px;margin-top:4px;opacity:.7}
+.v21d{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}.v21f svg{display:block;width:100%;max-width:400px;margin:6px auto 0}.v21m{cursor:pointer}.v21g{height:8px;border-radius:4px;margin-top:10px;background:linear-gradient(90deg,#2a1f16 0%,var(--wine) 25%,var(--wine) 55%,#d6967a 80%,#fac5a2 100%)}.v21l{display:flex;justify-content:space-between;font-size:11px;margin-top:4px;opacity:.7}
 .v21c{margin:10px 0}.v21c .qc{display:inline-flex;align-items:center;gap:6px}.v21c .qc i{width:9px;height:9px;border-radius:50%;display:inline-block;border:1px solid rgba(255,150,80,0.3)}
 .v21n{font-family:Anton,Impact,sans-serif;font-size:34px;color:var(--wine,var(--wine))}.v21n small{font-size:12px;margin-left:2px}.v21r{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--hair);font-size:14px}.v21r b{text-align:right;font-weight:600}.v21r select{max-width:150px}
 .v21h{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.7;margin:12px 0 2px}.v21a{padding:10px 12px;border-radius:10px;margin-top:8px;border-left:3px solid var(--rosa);background:rgba(var(--wine-rgb),.07)}.v21a.i{border-left-color:var(--champ);background:rgba(183,159,120,.12)}.v21a b{display:block;font-size:14px}
@@ -6956,7 +6956,7 @@ Object.assign(window,{MUS,MN,exMap,nz});
 const pn21=v=>{const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:0};
 const TM={pb:["pecho","triceps","hombros"],ss:["cuadriceps","gluteos","aductores"],doml:["dorsales","biceps","antebrazos"],dom:["dorsales","biceps","antebrazos"],pmh:["isquios","gluteos","lumbar","trapecio","antebrazos"],hip:["gluteos","isquios"]};
 const LTX=[["pb",/press banca|bench/],["ss",/sentadilla/],["pmh",/peso muerto/],["hip",/hip.?thrust/]];
-let cpM="est",cpS="cuadriceps";
+let cpM="ser",cpS="cuadriceps",cpP="w",cpX="";
 function cpoD(){const d7=dk(6),d28=dk(27),d90=dk(89),s7={},s28={},last={},ex={},un={},e1={};MUS.forEach(m=>{s7[m[0]]=0;s28[m[0]]=0;ex[m[0]]=[]});
 (S.sessions||[]).filter(s=>s.done&&!s.rec&&s.date&&s.date>=d90).forEach(s=>(s.ex||[]).forEach(e=>{const nm=(e.name||"").trim();if(!nm)return;const L=e.log||[],n=L.filter(l=>pn21(l.r)>0||pn21(l.r2)>0).length||pn21(e.series);
 let best=0;logL(e).forEach(l=>{const w=pn21(l.w),r=pn21(l.r);if(w>0&&r>0&&r<=12)best=Math.max(best,rm1(w,r))});if(best)e1[nz(nm)]=Math.max(e1[nz(nm)]||0,best);
@@ -6977,9 +6977,25 @@ if(push+pull>=8){const r=push/Math.max(pull,.1);if(r>1.3)A.push(["Empuje por enc
 const q=D.s7.cuadriceps,i=D.s7.isquios;if(q>=8&&q/Math.max(i,.1)>2)A.push(["Isquios por debajo de cuádriceps","Cuádriceps "+f1(q)+" series frente a "+f1(i)+" en isquios. Sube curl femoral o peso muerto rumano.","w"]);
 const fg=MUS.filter(m=>D.s28[m[0]]===0&&m[0]!=="tibial").map(m=>m[1]);if(fg.length&&fg.length<MUS.length-1)A.push(["Sin estímulo en 28 días",fg.join(", ")+".","i"]);
 return A}
-function cpoH(){const D=cpoD(),mode=cpM,sel=cpS,tot=MUS.reduce((a,m)=>a+D.s28[m[0]],0),fill={};MUS.forEach(m=>{fill[m[0]]=cpoCol(cpoVal(D,m[0],mode))});
+/* v180 · series por músculo: semana (últimos 7 días) y por sesión. Principal = 1 serie, secundario = 0,4 (igual que «Estímulo») */
+function serN(e){const L=e.log||[];return L.filter(l=>pn21(l.r)>0||pn21(l.r2)>0).length||pn21(e.series)}
+function serSes(s){const m={},un=[];let tot=0;MUS.forEach(x=>{m[x[0]]=0});(s.ex||[]).forEach(e=>{const nm=(e.name||"").trim();if(!nm)return;const n=serN(e);if(n<=0)return;tot+=n;const mp=exMap(nm);if(!mp){if(!un.includes(nm))un.push(nm);return}mp.p.forEach(k=>{m[k]+=n});mp.s.forEach(k=>{m[k]+=.4*n})});return{m,un,tot}}
+function serWk(){const d7=dk(6),m={},un=[];let tot=0;MUS.forEach(x=>{m[x[0]]=0});(S.sessions||[]).filter(s=>s.done&&!s.rec&&s.date&&s.date>=d7).forEach(s=>{const r=serSes(s);tot+=r.tot;MUS.forEach(x=>{m[x[0]]+=r.m[x[0]]});r.un.forEach(n=>{if(!un.includes(n))un.push(n)})});return{m,un,tot}}
+function serH(){const wk=cpP==="w",cap=wk?16:6,ss=(S.sessions||[]).filter(s=>s.done&&!s.rec&&s.date).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0).slice(0,40),se=ss.find(s=>s.id===cpX)||ss[0],R=wk?serWk():se?serSes(se):{m:{},un:[],tot:0},fill={};
+MUS.forEach(x=>{const v=R.m[x[0]]||0;fill[x[0]]=v>0?cpoCol(Math.max(12,Math.min(100,v/cap*100))):cpoCol(null)});
+let h=`<div class="v21s">${[["w","Semana"],["s","Por sesión"]].map(x=>`<button class="${cpP===x[0]?"on":""}" data-cp="p" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>`;
+if(!wk)h+=ss.length?`<div class="card"><select data-cps="1" aria-label="Sesión">${ss.map(s=>`<option value="${s.id}" ${se&&s.id===se.id?"selected":""}>${esc(s.date)} · ${esc(s.name||"Entrenamiento")}</option>`).join("")}</select></div>`:"";
+const info=wk?"<p>Series de los últimos 7 días por músculo, de tus entrenos marcados como hechos. Cada serie cuenta 1 para el músculo principal y 0,4 para los secundarios, igual que en «Estímulo». El color llega al máximo con 16 series.</p>":"<p>Series de la sesión elegida por músculo (principal 1, secundario 0,4). El color llega al máximo con 6 series.</p>";
+const tl=wk?"Series por músculo · últimos 7 días":"Series por músculo · sesión";
+if(!R.tot){h+=`<div class="card">${ih("Todavía sin datos",info)}<small>${wk?"No hay entrenos hechos en los últimos 7 días.":"Aún no hay sesiones hechas."}</small></div>`;return h}
+h+=`<div class="card v21f">${ih(tl,info)}<small>${f1(R.tot)} ${R.tot===1?"serie":"series"} en total</small>${figSvg(fill,cpS)}<div class="v21g"></div><div class="v21l"><span>0 series</span><span>${cap}+ series</span></div></div>`;
+const L=MUS.filter(x=>R.m[x[0]]>0).sort((a,b)=>R.m[b[0]]-R.m[a[0]]);
+h+=`<div class="card"><div class="ih"><b>Contador por músculo</b></div>${L.length?L.map(x=>`<div class="v21r"><span><i class="v21d" style="background:${fill[x[0]]}"></i>${x[1]}</span><b>${f1(R.m[x[0]])} ser.</b></div>`).join(""):"<small>Ningún músculo asignado todavía.</small>"}</div>`;
+if(R.un.length)h+=`<div class="card"><small>Sin músculo asignado (no cuentan): ${R.un.slice(0,6).map(esc).join(", ")}${R.un.length>6?" y "+(R.un.length-6)+" más":""}. Se asignan en la pestaña «Estímulo».</small></div>`;
+return h}
+function cpoH(){if(cpM==="ser")return`<div class="v21s">${[["ser","Series"],["est","Estímulo"],["fue","Fuerza"],["rec","Recuperación"]].map(x=>`<button class="on0 ${cpM===x[0]?"on":""}" data-cp="m" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>`+serH();const D=cpoD(),mode=cpM,sel=cpS,tot=MUS.reduce((a,m)=>a+D.s28[m[0]],0),fill={};MUS.forEach(m=>{fill[m[0]]=cpoCol(cpoVal(D,m[0],mode))});
 const TT21={est:"Estímulo · últimos 7 días",fue:"Fuerza relativa por músculo",rec:"Recuperación muscular"},INF={est:"<p>Series efectivas de los últimos 7 días en cada músculo: los principales suman 1 por serie y los secundarios 0,4. 100 puntos equivalen a 16 series a la semana; el rango óptimo suele estar entre 10 y 20.</p><p>Sale de tus entrenos marcados como hechos.</p>",fue:"<p>Se toma tu mejor 1RM estimado (media de seis fórmulas) dividido entre tu peso corporal y se compara con la referencia de Hybrid Test, igual que en Tests. Cada músculo coge el mejor resultado entre sus pruebas y los ejercicios que has registrado.</p><p>Gris = aún sin marca. Hace falta tu peso en Antropometría.</p>",rec:"<p>Tiempo desde el último entreno de cada músculo: 0 si fue hoy y 100 a partir de 4 días. Úsalo como semáforo de fatiga junto a tu Diario.</p>"},LG={est:["Sin estímulo","16+ series"],fue:["Iniciación","Élite"],rec:["Fatigado","Recuperado"]};
-const seg=[["est","Estímulo"],["fue","Fuerza"],["rec","Recuperación"]].map(x=>`<button class="${mode===x[0]?"on":""}" data-cp="m" data-v="${x[0]}">${x[1]}</button>`).join("");
+const seg=[["ser","Series"],["est","Estímulo"],["fue","Fuerza"],["rec","Recuperación"]].map(x=>`<button class="${mode===x[0]?"on":""}" data-cp="m" data-v="${x[0]}">${x[1]}</button>`).join("");
 let h=`<div class="v21s">${seg}</div>`;
 if(!tot){h+=`<div class="card">${ih("Todavía sin datos","<p>El mapa se rellena con las series de tus entrenos marcados como hechos en los últimos 28 días. Cada ejercicio se asigna a sus músculos por el nombre.</p>")}<small>${CLI()?"Marca un entreno como hecho para ver tu mapa muscular.":"Este atleta aún no tiene entrenos hechos en los últimos 28 días."}</small></div>`}
 h+=`<div class="card v21f">${ih(TT21[mode],INF[mode])}${figSvg(fill,sel)}<div class="v21g"></div><div class="v21l"><span>${LG[mode][0]}</span><span>${LG[mode][1]}</span></div></div>`;
@@ -6997,9 +7013,9 @@ const al=cpoAl(D);if(al.length)h+=`<div class="card">${ih("Desequilibrios y avis
 const un=Object.keys(D.un);if(!CLI()&&un.length)h+=`<div class="card">${ih("Ejercicios sin asignar","<p>No se ha reconocido el músculo por el nombre. Elige el principal y se guardará para este atleta.</p>")}${un.slice(0,8).map(k=>`<div class="v21r"><span>${esc(D.un[k])}</span><select data-cpm="${esc(k)}"><option value="">Músculo…</option>${MUS.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join("")}</select></div>`).join("")}</div>`;
 return h}
 window.cpoH=cpoH;
-document.addEventListener("click",ev=>{const b=ev.target.closest("[data-cp]");if(b){ev.stopPropagation();if(b.dataset.cp==="m"){cpM=b.dataset.v;render()}else{cpS=b.dataset.v;render()}return}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-cp]");if(b){ev.stopPropagation();if(b.dataset.cp==="m"){cpM=b.dataset.v;render()}else if(b.dataset.cp==="p"){cpP=b.dataset.v;render()}else{cpS=b.dataset.v;render()}return}
 const g=ev.target.closest("[data-mu]");if(g&&tab==="cpo"){ev.stopPropagation();cpS=g.dataset.mu;render()}},true);
-document.addEventListener("change",ev=>{const s=ev.target.closest("[data-cpm]");if(!s||!s.value)return;ev.stopPropagation();S.mx=S.mx||{};S.mx[s.dataset.cpm]={p:[s.value],s:[]};save();render()},true);
+document.addEventListener("change",ev=>{const q=ev.target.closest("[data-cps]");if(q){ev.stopPropagation();cpX=q.value;render();return}const s=ev.target.closest("[data-cpm]");if(!s||!s.value)return;ev.stopPropagation();S.mx=S.mx||{};S.mx[s.dataset.cpm]={p:[s.value],s:[]};save();render()},true);
 
 
 /* ===== v21 · Notificaciones, actualizaciones y emails ===== */
