@@ -7,7 +7,7 @@
 <title>Nexum</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Nexum"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#0a0807">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Anton&display=swap" rel="stylesheet">
 <script>(function(){try{document.documentElement.setAttribute("data-theme","dark");var z=localStorage.getItem("nx_season");if(z&&localStorage.getItem("nx_szoff")!=="1"&&/^(navidad|halloween|blanca)$/.test(z))document.documentElement.setAttribute("data-season",z)}catch(e){}})()</script>
 <style>
 :root{--red:var(--wine);--wine:#86222f;--ember:#dcc7a1;--champ:#b79f78;--rosa:#c4414e;--bone:#ece7de;--graphite:#1a1a1c;--white:#f4f0e8;--black:#101011;--soft:#f7f4ee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -10646,5 +10646,35 @@ window.nxPTcalc=calc;window.nxPTdef=DEF;
   }catch(e){}
 })();
 </script>
+<style id="nx-brasa">
+/* ===== Panel del entrenador · estética "Brasa" (v2026-12-17.1): tarjetas con brillo, cifras display, mismos colores naranja/carbón ===== */
+body.a-coach{background:radial-gradient(75% 36% at 6% -6%,rgba(var(--wine-rgb),.24),transparent 62%),radial-gradient(60% 30% at 104% 2%,rgba(232,67,10,.14),transparent 62%),radial-gradient(90% 45% at -10% 108%,rgba(var(--wine-rgb),.14),transparent 62%),#0a0807 fixed}
+body.a-coach .card,body.a-coach .mt,body.a-coach .lbc,body.a-coach .rcc{position:relative;background:radial-gradient(120% 95% at 0% 0%,rgba(var(--wine-rgb),.14),transparent 55%),linear-gradient(180deg,#1c1511,#120d0a);border:1px solid rgba(255,150,80,.17);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,205,160,.08),inset 0 0 0 1px rgba(0,0,0,.28),0 20px 44px -26px rgba(0,0,0,.95)}
+body.a-coach .card>b:first-child,body.a-coach .card>.row:first-child>b:first-child{font:600 11px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--ember);display:inline-flex;align-items:center;gap:8px}
+body.a-coach .card>b:first-child::before,body.a-coach .card>.row:first-child>b:first-child::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--wine);box-shadow:0 0 10px 2px rgba(var(--wine-rgb),.7);flex:none}
+body.a-coach .hero{position:relative;overflow:hidden;background:radial-gradient(90% 120% at 0% 0%,rgba(var(--wine-rgb),.42),transparent 58%),radial-gradient(70% 90% at 100% 100%,rgba(232,67,10,.16),transparent 60%),linear-gradient(180deg,#1e1611,#130e0a);border:1px solid rgba(255,150,80,.22);border-left:1px solid rgba(255,150,80,.22);border-radius:24px;padding:24px 20px 22px;box-shadow:inset 0 1px 0 rgba(255,205,160,.10),0 24px 50px -28px rgba(var(--wine-rgb),.55)}
+body.a-coach .hero small{font:600 10px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;letter-spacing:.22em!important;color:var(--ember)!important}
+body.a-coach .hh{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em;font-size:clamp(34px,11vw,58px);line-height:1;color:#fff}
+body.a-coach .hero .script{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:.03em;font-size:clamp(22px,7vw,34px);color:var(--wine);text-shadow:0 0 22px rgba(var(--wine-rgb),.45)}
+body.a-coach .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+body.a-coach .tile{position:relative;text-align:left;padding:14px 14px 12px;border-radius:16px;border:1px solid rgba(255,150,80,.16);background:radial-gradient(110% 90% at 100% 0%,rgba(var(--wine-rgb),.16),transparent 60%),#17110d}
+body.a-coach .tile b{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;font-size:38px;line-height:1;letter-spacing:.01em;color:var(--wine);text-shadow:0 0 24px rgba(var(--wine-rgb),.4)}
+body.a-coach .tile small{display:block;margin-top:8px;font:600 10px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+body.a-coach .mt{transition:transform .15s,border-color .15s,box-shadow .15s}
+body.a-coach .mt:active{transform:scale(.985);border-color:rgba(var(--wine-rgb),.6);box-shadow:0 0 0 1px rgba(var(--wine-rgb),.4),0 0 28px -6px rgba(var(--wine-rgb),.55)}
+body.a-coach .mt b{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.04em;font-size:20px;color:#fff}
+body.a-coach .mt i{font-style:normal;font-family:Anton,Impact,sans-serif;color:var(--wine)}
+body.a-coach .cal{gap:5px}
+body.a-coach .day{min-height:66px;border-radius:12px;background:#17110d;border:1px solid rgba(255,150,80,.10);padding:5px}
+body.a-coach .day>b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:14px;letter-spacing:.02em;color:#e9dccd}
+body.a-coach .day.td{outline:0;border-color:rgba(var(--wine-rgb),.75);background:linear-gradient(180deg,rgba(var(--wine-rgb),.26),#1a120d);box-shadow:0 0 22px -6px rgba(var(--wine-rgb),.7)}
+body.a-coach .day.td>b{color:var(--wine)}
+body.a-coach .day.sel{background:#2a1c13;border-color:rgba(255,179,107,.5)}
+body.a-coach .day i{border-radius:7px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#f1e6d9;padding:1px 4px}
+body.a-coach .day i.evk{border-color:rgba(var(--wine-rgb),.7);background:rgba(var(--wine-rgb),.22);color:#ffd9b8}
+body.a-coach #bnav .nvb{border:1px solid rgba(255,150,80,.18);background:rgba(20,14,10,.88);box-shadow:0 14px 40px -12px rgba(0,0,0,.9),0 0 36px -14px rgba(var(--wine-rgb),.5)}
+body.a-coach #bnav .nvb button.on{background:linear-gradient(180deg,rgba(var(--wine-rgb),.30),rgba(var(--wine-rgb),.12));color:#ffe2c6;box-shadow:inset 0 0 0 1px rgba(var(--wine-rgb),.55),0 0 20px -4px rgba(var(--wine-rgb),.55)}
+body.a-coach .card input,body.a-coach .card select,body.a-coach .card textarea{border-radius:12px;background:#0f0b08;border:1px solid rgba(255,150,80,.16)}
+</style>
 </body>
 </html>
