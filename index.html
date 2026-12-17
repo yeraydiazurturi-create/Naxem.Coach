@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-version" content="2026-12-17.174">
+<meta name="app-version" content="2026-12-17.175">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nexum</title>
@@ -10426,6 +10426,7 @@ const ein=(p,ph,t)=>`<input data-pe="${p}" ${t==="num"?'type="text" inputmode="d
 const etog=(p,opts)=>{const v=String(gp(EC,p)==null?"":gp(EC,p));return`<div class="nxp-tog">${opts.map(o=>`<button type="button" class="${v===String(o[0])?"on":""}" onclick="nxPT.es('${p}',${JSON.stringify(o[0]).replace(/"/g,"&quot;")})">${o[1]}</button>`).join("")}</div>`};
 const lnkSel=(p,pil,flt)=>{const v=gp(EC,p)||"",L=TCx().filter(t=>t.p===pil&&(!flt||flt(t)));return`<label>Guardar el resultado en Tests</label><select data-pe="${p}"><option value="">No guardar en Tests</option>${L.map(t=>`<option value="${t.id}"${v===t.id?" selected":""}>${E(t.n)}</option>`).join("")}</select>`};
 const ibtn=(fn,txt,x)=>`<button type="button" class="nxp-ib${x?" x":""}" onclick="${fn}">${txt}</button>`;
+let PEB="";
 function itemEd(s,si,it,ii){const P=`sec.${si}.it.${ii}`,ctl=ibtn(`nxPT.em(${si},${ii},-1)`,"↑")+ibtn(`nxPT.em(${si},${ii},1)`,"↓")+ibtn(`nxPT.ed2(${si},${ii})`,"✕",1);let b="";
  if(s.k==="sop"){b=`<div style="margin-top:8px">${etog(P+".lr",[[0,"Bilateral"],[1,"Izq / der"]])}</div><label>Cómo se hace</label><textarea data-pe="${P}.d" placeholder="Explicación para el atleta">${E(it.d||"")}</textarea><label>Criterios a valorar</label>
 ${(it.c||[]).map((c,ci)=>`<div class="nxp-cr">${ein(`${P}.c.${ci}.n`,"Criterio")}${ibtn(`nxPT.ecd(${si},${ii},${ci})`,"✕",1)}${ein(`${P}.c.${ci}.d`,"Qué se considera OK")}</div>`).join("")}<div class="bar" style="margin:8px 0 0">${ibtn(`nxPT.eca(${si},${ii})`,"+ Criterio")}</div>${it.link&&!sameSop(it)?`<p class="nxp-sub" style="margin-top:6px">Con estos cambios ya no coincide con la tarjeta de Soporte de Tests: el resultado solo se verá en la sesión.</p>`:""}`}
@@ -10434,7 +10435,7 @@ ${(it.c||[]).map((c,ci)=>`<div class="nxp-cr">${ein(`${P}.c.${ci}.n`,"Criterio")
  else if(s.k==="fz"){const custom=it.ref==="c";b=`<label>Subtítulo</label>${ein(P+".s","Variante, material…")}<div class="nxp-g2"><div><label>Velocidad del 1RM (V1RM)</label><select data-pe="${P}.ref" data-per="1"><option value="c"${custom?" selected":""}>Personalizada</option>${Object.keys(V1).map(k=>`<option value="${k}"${it.ref===k?" selected":""}>${V1[k][0]} (${F2(V1[k][1])})</option>`).join("")}</select></div><div>${custom?`<label>V1RM (m/s)</label>${ein(P+".v1c","0,30","num")}`:""}</div></div>
 <label>Carga</label>${etog(P+".chin",[[0,"Peso de la barra"],[1,"Peso corporal + lastre"]])}${lnkSel(P+".link","Fuerza",t=>t.k==="w")}`}
  else if(s.k==="rs"){b=`<span class="nxp-ty">${TYN[it.t]||""}</span>`+(it.t==="run"?`<label>Distancia prevista (m, vacío = libre)</label>${ein(P+".d","2000","num")}`:it.t==="num"?`<div class="nxp-g2"><div><label>Unidad</label>${ein(P+".u","")}</div><div><label>Mejor resultado</label>${etog(P+".dir",[["max","Mayor"],["min","Menor"]])}</div></div>`:"")+lnkSel(P+".link","Resistencia")}
- b+=`<label>Vídeo del ejercicio (opcional)</label>${ein(P+".vid","Enlace de YouTube o de un vídeo")}<p class="nxp-sub" style="margin:2px 0 0">Pega el enlace; tus atletas verán «Ver vídeo» en este ejercicio.</p>`;
+ b+=`<label>Vídeo del ejercicio (opcional)</label>${ein(P+".vid","Enlace de YouTube o de un vídeo")}<p class="nxp-sub" style="margin:2px 0 0">Pega un enlace o sube el vídeo desde tu móvil u ordenador (máx. 25 MB); tus atletas verán «Ver vídeo» en este ejercicio.</p><div class="bar" style="margin:6px 0 0"><label class="nxp-mini" style="display:inline-block;cursor:pointer">${PEB===P?"Subiendo…":"📎 Subir vídeo"}<input type="file" accept="video/*" data-pev="${P}" hidden${PEB?" disabled":""}></label>${gp(EC,P+".vid")?`<button type="button" class="nxp-mini x" onclick="nxPT.evx('${P}')">✕ Quitar vídeo</button>`:""}</div>`;
  return`<div class="nxp-ei"><div class="nxp-eh">${ein(P+".n","Nombre")}${ctl}</div>${b}</div>`}
 function addOpts(s){const have=new Set(s.it.map(i=>i.id)),bi=(BI[s.k]||[]).filter(i=>!have.has(i.id)).map(i=>[i.id,"Predeterminado · "+i.n]);
  const own={sop:[["+sop","Test de soporte propio"]],wu:[["+wu","Ejercicio propio"]],vp:[["+jump","Salto propio (cm, mejor el mayor)"],["+time","Tiempo propio (s, mejor el menor)"],["+num","Prueba propia (valor y unidad libres)"]],fz:[["+fz","Ejercicio propio"]],rs:[["+run","Carrera propia (tiempo y distancia)"],["+num","Prueba propia (valor y unidad libres)"]]}[s.k];
@@ -10464,6 +10465,7 @@ document.addEventListener("click",ev=>{const t=ev.target;if(!t||!t.closest)retur
 const top0=()=>{try{window.scrollTo(0,0)}catch(e){}};
 const rr=()=>{try{render()}catch(e){}};
 window.nxPT={
+ evx(P){if(!EC)return;sp(EC,P+".vid","");rr()},
  vx(id,k){if(!PD||!PD.vd||!PD.vd[id]||!confirm("¿Quitar este vídeo?"))return;PD.vd[id].splice(k,1);keep();rr()},
  async start(){if(!draft()){if(ROLE==="client")await loadCl();PD=blank();keep()}PV="run";top0();rr()},
  v(p,val){if(!PD)return;sp(PD,p,gp(PD,p)===val?"":val);keep();rr()},
@@ -10523,6 +10525,9 @@ window.nxPT={
   EMSG="Guardando…";rr();
   try{const u=(await SB.auth.getUser()).data.user;const {error}=await SB.from("coaches").update({protocolo:c}).eq("id",u.id);if(error)throw error;COACH.protocolo=c;EC=null;EMSG="Guardado ✓ · Todos tus atletas usarán este protocolo en su próxima sesión de tests.";top0();rr()}
   catch(e){EMSG="No se pudo guardar ("+String(e.message||e)+"). Ejecuta migracion-protocolo.sql en Supabase.";top0();rr()}}};
+document.addEventListener("change",async ev=>{const t=ev.target;if(!t||!t.dataset||t.dataset.pev===undefined)return;ev.stopPropagation();const P=t.dataset.pev,f=t.files&&t.files[0];t.value="";if(!f||!EC||PEB)return;
+ if(f.type.indexOf("video")!==0){alert("Elige un archivo de vídeo.");return}
+ PEB=P;rr();try{const m=await tmUp(f);if(m&&m.k==="video")sp(EC,P+".vid",m.u)}catch(x){alert("No se pudo subir el vídeo: "+(x.message||x)+". Si falla siempre, avísame para revisar los permisos del almacenamiento.")}PEB="";rr()},true);
 document.addEventListener("change",async ev=>{const t=ev.target;if(!t||!t.dataset||t.dataset.pva===undefined)return;ev.stopPropagation();const id=t.dataset.pva,f=t.files&&t.files[0];t.value="";if(!f||!PD||PVB)return;
  PVB=id;rr();try{const m=await tmUp(f);if(m){PD.vd=PD.vd||{};(PD.vd[id]=PD.vd[id]||[]).push(m);keep()}}catch(x){alert("No se pudo subir el vídeo: "+(x.message||x))}PVB="";rr()},true);
 const onIn=ev=>{const t=ev.target;if(!t||!t.dataset)return;if(t.dataset.pfOk!==undefined){PCOK=t.checked?1:0;rr();return}if(t.dataset.pfF!==undefined){const pl=t.dataset.pfF,f=t.files&&t.files[0];t.value="";if(f&&posPl(pl))nxPT.fup(pl,f);return}if(t.dataset.px!=null&&PD){sp(PD,t.dataset.px,t.value);keep()}else if(t.dataset.pe!=null&&EC){sp(EC,t.dataset.pe,t.value);if(t.dataset.per&&ev.type==="change")rr()}};
