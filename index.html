@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-version" content="2026-12-17.179">
+<meta name="app-version" content="2026-12-18.181">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nexum</title>
@@ -7238,7 +7238,7 @@ Object.assign(window.nxDc,{bono:async()=>{const n=+((document.getElementById("dc
 {const _pc4=window.pushCard;window.pushCard=()=>refCard(false)+_pc4()}
 {const _ch2=coachHomeH;coachHomeH=function(){return refCard(true)+_ch2.apply(this,arguments)}}
 /* ===== v66 · planes del entrenador por tramos de clientes: Inicio · Crece · Pro (mensual o anual) ===== */
-const PN_DEF=[{key:"inicio",nombre:"Inicio",max:10,mensual:17.9,anual:179},{key:"crece",nombre:"Crece",max:20,mensual:29.9,anual:299,rec:true},{key:"pro",nombre:"Pro",max:null,mensual:39.9,anual:399}];
+const PN_DEF=[{key:"inicio",nombre:"Inicio",max:10,mensual:17.9,anual:179},{key:"crece",nombre:"Crece",max:20,mensual:29.9,anual:299,rec:true},{key:"pro",nombre:"Pro",max:null,mensual:34.9,anual:349,incl:30,extra:2.49}];
 let PN47={opt:null,busy:false,sel:"",per:"mes",err:"",flash:"",lb:false,codeFor:null};window.PN47=PN47;
 const pnE=n=>{n=+n||0;return Number.isInteger(n)?n.toLocaleString("es-ES")+" €":EUR(n)};
 const pnTiers=()=>{const t=PN47.opt&&PN47.opt.tiers;if(Array.isArray(t)&&t.length)return t;const c=CFG&&CFG.coach_tiers;return Array.isArray(c)&&c.length?c:PN_DEF};
@@ -7251,6 +7251,13 @@ const pnCobro=()=>PN47.opt&&PN47.opt.cobro!=null?PN47.opt.cobro===true:!!(CFG&&C
 const pnN=()=>Array.isArray(CLS)?CLS.length:(PN47.opt&&+PN47.opt.clientes)||0;
 const pnCap=()=>{const t=(COACH&&pnT(COACH.plan))||pnTiers()[0];return t&&t.max!=null?+t.max:null};
 const pnCon=n=>EUR(Math.round(n*100+1e-6)/100);
+/* Pro incluye hasta 30 clientes; cada cliente de más cuesta 2,49 €/mes (en anual, 10 meses como el plan). Editable en Administración (incl, extra) */
+const pnIncl=t=>t&&t.key==="pro"?(+t.incl>0?+t.incl:30):null;
+const pnExtra=t=>t&&t.key==="pro"?(t.extra!=null&&isFinite(+t.extra)&&+t.extra>=0?+t.extra:2.49):0;
+const pnExtraN=(t,n)=>{const i=pnIncl(t);return i==null?0:Math.max(0,(+n||0)-i)};
+const pnExtraP=(t,per,k)=>{const x=pnExtra(t)*(per==="anual"?10:1)*(k||0);return Math.round(x*100)/100};
+const pnTotal=(t,per,n)=>Math.round((pnP(t,per)+pnExtraP(t,per,pnExtraN(t,n)))*100)/100;
+window.pnIncl=pnIncl;window.pnExtra=pnExtra;window.pnExtraN=pnExtraN;window.pnTotal=pnTotal;
 const pnFree=t=>Math.max(0,Math.round(12-pnP(t,"anual")/(+t.mensual||1)));
 Object.assign(window,{pnE,pnTiers,pnCap,pnName}); /* el script principal (fuera de esta función) las usa en el alta y en «Añadir cliente» */
 async function pnLoad(){if(PN47.opt||PN47.lb||ROLE!=="coach"||!COACH)return;PN47.lb=true;try{const r=await SB.rpc("coach_plan_options");if(r.error)throw r.error;PN47.opt=r.data}catch(e){PN47.opt=null}PN47.lb=false;if(PN47.opt)render()}
@@ -7258,9 +7265,10 @@ async function pnErr(error,data){if(data&&data.error)return data.error;try{const
 /* Mensajes claros para los errores del servidor (tope de clientes, etc.) */
 function pnFriendly(m){m=String(m||"");const x=/LIMITE_PLAN:(\d+):?([^\s]*)/.exec(m);if(x)return"Has llegado al límite de tu plan"+(x[2]?" "+x[2]:"")+": "+x[1]+" clientes. Pasa al siguiente plan para añadir más.";return m}
 window.pnFriendly=pnFriendly;
-const pnLim=t=>{const i=pnTiers().indexOf(t),pv=i>0?pnTiers()[i-1]:null;return t.max!=null?"Hasta "+t.max+" clientes":(pv&&pv.max!=null?(pv.max+1)+" o más clientes":"Sin límite de clientes")};
+const pnLim=t=>{const i=pnTiers().indexOf(t),pv=i>0?pnTiers()[i-1]:null;if(pnIncl(t)!=null)return"Hasta "+pnIncl(t)+" clientes incluidos · +"+pnCon(pnExtra(t))+" por cliente extra al mes";return t.max!=null?"Hasta "+t.max+" clientes":(pv&&pv.max!=null?(pv.max+1)+" o más clientes":"Sin límite de clientes")};
 function pnCard1(t,i){const per=PN47.per,an=per==="anual",pr=pnP(t,per),iva=pnIva(),sel=PN47.sel===t.key,cur=COACH&&COACH.plan===t.key&&(COACH.plan_meses===12)===an,n=pnN(),no=t.max!=null&&n>t.max,pv=i>0?pnTiers()[i-1]:null;
  let nota;if(an){const ahorro=Math.max(0,+t.mensual*12-pr);nota="Equivale a "+EUR(pr/12)+" al mes"+(ahorro>0?" · ahorras "+EUR(ahorro)+" al año":"")+" · "+EUR(pr*(1+iva/100))+" con IVA"}
+ else if(pnIncl(t)!=null)nota="Desde el cliente "+(pnIncl(t)+1)+": +"+pnCon(pnExtra(t))+" por cliente al mes + IVA"+(n>pnIncl(t)?" · con tus "+n+" clientes pagarías "+EUR(pnTotal(t,per,n))+"/mes + IVA":"");
  else nota=(t.max!=null?"≈ "+pnCon(+t.mensual/t.max)+" por cliente al mes con el cupo completo":(pv&&pv.max!=null?"Menos de "+pnCon(Math.ceil(+t.mensual/(pv.max+1)*100)/100)+" por cliente al mes desde el cliente "+(pv.max+1):"Sin límite de clientes"))+" · "+EUR(pr*(1+iva/100))+" con IVA";
  const badge=cur?'<i class="pnb pnb2">Tu plan</i>':t.rec?'<i class="pnb">Recomendado</i>':"";
  return`<button class="pnc${sel?" on":""}${no?" no":""}" ${no?"disabled":""} onclick="nxPn.pick('${t.key}')" aria-pressed="${sel}">${badge}<span class="pnt"><b>${esc(t.nombre)}</b><em>${pnLim(t)}</em></span><span class="pnp"><b>${pnE(pr)}</b><small>${an?"/año":"/mes"} + IVA</small></span><small class="pnn">${no?"Tienes "+n+" clientes: no caben en este plan.":nota}</small></button>`}
@@ -7270,7 +7278,7 @@ function pnOpts(){const per=PN47.per,T=pnTiers(),f=pnFree(T[0]);
 function pnPromo(){const p=+COACH.promo_pct||0;if(!p)return"";const m=+COACH.promo_meses||0;return p>=100&&!m?" Tu código "+esc(COACH.promo_code||"")+" deja el plan gratis.":" Tu código "+esc(COACH.promo_code||"")+": "+p+" % de descuento "+(m?"durante "+m+" meses":"siempre")+"."}
 /* Medidor de clientes y empujón a un plan mayor (cuando quedan pocas plazas) */
 function pnMeter(){const cap=pnCap(),n=pnN(),T=pnTiers(),t=(COACH&&pnT(COACH.plan))||T[0],i=T.indexOf(t),nx=T[i+1];
- if(cap==null)return`<div class="v21r"><span>Clientes</span><b>${n} · sin límite</b></div>`;
+ if(cap==null){const inc=pnIncl(t);if(inc!=null){const ex=pnExtraN(t,n);return`<div class="v21r"><span>Clientes</span><b>${n} (${inc} incluidos)</b></div><div class="pnm"><i style="width:${Math.min(100,Math.round(n/inc*100))}%"${n>=inc?' class="hot"':""}></i></div>`+(ex>0?`<p class="pnu">Tienes ${ex} cliente${ex===1?"":"s"} por encima de los ${inc} que cubre Pro: +${EUR(pnExtraP(t,"mes",ex))}/mes + IVA (${pnCon(pnExtra(t))} por cliente extra).</p>`:n>=inc-3?`<p class="pnu">Pro cubre hasta ${inc} clientes. A partir del ${inc+1}, +${pnCon(pnExtra(t))} por cliente al mes + IVA.</p>`:"")}return`<div class="v21r"><span>Clientes</span><b>${n} · sin límite</b></div>`}
  const pc=Math.min(100,Math.round(n/cap*100)),left=cap-n,hot=left<=Math.ceil(cap*.2);
  return`<div class="v21r"><span>Clientes</span><b>${n} de ${cap}</b></div><div class="pnm"><i style="width:${pc}%"${hot?' class="hot"':""}></i></div>`+(hot&&nx?`<p class="pnu">${left<=0?"Has llegado al límite de tu plan.":"Te "+(left===1?"queda 1 plaza":"quedan "+left+" plazas")+"."} Con <b>${esc(nx.nombre)}</b> ${nx.max!=null?"llegas a "+nx.max+" clientes":"no tienes límite"} por ${pnE(nx.mensual)}/mes + IVA. <a href="#" onclick="nxPn.open();return false">Ver planes</a></p>`:"")}
 window.pnH=function(){dcAuto();if(PN47.codeFor!==(COACH.promo_code||"")){PN47.codeFor=COACH.promo_code||"";PN47.opt=null}pnLoad();
@@ -7279,7 +7287,7 @@ window.pnH=function(){dcAuto();if(PN47.codeFor!==(COACH.promo_code||"")){PN47.co
  const sel=PN47.sel,t=pnT(sel),per=PN47.per,an=per==="anual",p=t?pnP(t,per):0,iva=pnIva(),tl=trialLeft(),cobro=pnCobro(),st=COACH.sub_estado||"",live=["active","trialing","past_due"].includes(st);
  const cur=t&&COACH.plan===sel&&(COACH.plan_meses===12)===an;
  const nudge=t&&!an&&pnFree(t)>0?`<p class="pnu">Con el plan anual pagas ${12-pnFree(t)} meses y usas 12: ahorras ${EUR(+t.mensual*12-pnP(t,"anual"))} al año. <a href="#" onclick="nxPn.per('anual');return false">Pasar a anual</a></p>`:"";
- const sum=t?`<div class="v21ctx"><p><b>Resumen.</b> Plan <b>${esc(t.nombre)}</b> ${an?"anual":"mensual"}: ${pnE(p)} ${an?"al año":"al mes"} + IVA (${EUR(p*(1+iva/100))} con el ${iva} % de IVA incluido). ${pnLim(t)}.${tl>0&&tl!==Infinity&&!live?" Tienes "+tl+(tl===1?" día":" días")+" de prueba gratuita"+(cobro?": hasta que acabe no se cobra nada.":" y de momento no se te cobra nada."):(!cobro?" De momento no se te cobra nada.":"")}${pnPromo()} ${an?"Se cobra "+pnE(p)+" + IVA una vez al año y se renueva solo; puedes cancelar la renovación cuando quieras.":"Sin permanencia: cancelas cuando quieras y sigues hasta el final del periodo pagado."}${COM>0?" Además, Nexum retiene el "+Math.round(COM*100)+" % de lo que paguen tus atletas.":" Nexum no cobra comisión por tus atletas."}</p>${nudge}</div>`:"";
+ const sum=t?`<div class="v21ctx"><p><b>Resumen.</b> Plan <b>${esc(t.nombre)}</b> ${an?"anual":"mensual"}: ${pnE(p)} ${an?"al año":"al mes"} + IVA (${EUR(p*(1+iva/100))} con el ${iva} % de IVA incluido). ${pnLim(t)}.${pnExtraN(t,pnN())>0?" Ahora tienes "+pnN()+" clientes: "+pnExtraN(t,pnN())+" de más × "+pnCon(pnExtraP(t,per,1))+" = "+EUR(pnExtraP(t,per,pnExtraN(t,pnN())))+(an?" al año":" al mes")+" + IVA, en total "+EUR(pnTotal(t,per,pnN()))+(an?" al año":" al mes")+" + IVA.":""}${tl>0&&tl!==Infinity&&!live?" Tienes "+tl+(tl===1?" día":" días")+" de prueba gratuita"+(cobro?": hasta que acabe no se cobra nada.":" y de momento no se te cobra nada."):(!cobro?" De momento no se te cobra nada.":"")}${pnPromo()} ${an?"Se cobra "+pnE(p)+" + IVA una vez al año y se renueva solo; puedes cancelar la renovación cuando quieras.":"Sin permanencia: cancelas cuando quieras y sigues hasta el final del periodo pagado."}${COM>0?" Además, Nexum retiene el "+Math.round(COM*100)+" % de lo que paguen tus atletas.":" Nexum no cobra comisión por tus atletas."}</p>${nudge}</div>`:"";
  const label=PN47.busy?"Guardando…":(live?"Cambiar a "+(t?t.nombre:"este plan")+(an?" (anual)":""):(first?"Empezar mi prueba gratuita":"Guardar plan"));
  const btn=`<button class="on" ${t&&!cur&&!PN47.busy?"":"disabled"} onclick="nxPn.save()" style="width:100%;margin-top:10px;padding:12px">${label}</button>`;
  const trust=`<p class="pnr">✓ Cambia de plan o cancela cuando quieras &nbsp;·&nbsp; ✓ Factura con el IVA desglosado${cobro?"":" &nbsp;·&nbsp; ✓ Ahora mismo no se cobra nada"}</p>`;
@@ -7294,10 +7302,11 @@ const pnEst=()=>{const st=COACH.sub_estado||"",d=x=>x?new Date(x).toLocaleDateSt
 function ctCard(full){if(ROLE!=="coach"||!COACH||CL)return"";const p=COACH.plan,st=COACH.sub_estado||"",cobro=pnCobro(),good=["active","trialing","gratis"].includes(st),
  fl=PN47.flash?`<p class="pnf">${esc(PN47.flash)}</p>`:"",er=PN47.err&&!nxCS()?`<p style="color:var(--wine);margin:8px 0"><b>${esc(pnFriendly(PN47.err))}</b></p>`:"";
  if(!p){if(!PN47.opt)pnLoad();const T=pnTiers(),t0=T[0],cap=pnCap(),n=pnN();
-  return`<div class="card">${ih("Elige tu plan de Nexum","<p>Tres planes según cuántos clientes lleves: Inicio (hasta "+T[0].max+"), Crece (hasta "+T[1].max+") y Pro ("+(T[1].max+1)+" o más). Cada uno, mensual o anual (2 meses gratis). Precios sin IVA. Mientras pruebas, puedes tener hasta "+cap+" clientes.</p>")}${fl}<div class="v21r"><span>Planes desde</span><b>${pnE(t0.mensual)}/mes + IVA</b></div><div class="v21r"><span>Tu prueba incluye</span><b>hasta ${cap} clientes</b></div>${cap!=null&&n>0?`<div class="v21r"><span>Clientes ahora</span><b>${n} de ${cap}</b></div><div class="pnm"><i style="width:${Math.min(100,Math.round(n/cap*100))}%"></i></div>`:""}<div class="bar" style="margin:10px 0 0"><button class="on" onclick="nxPn.open()">Elegir plan</button></div></div>`}
+  return`<div class="card">${ih("Elige tu plan de Nexum","<p>Tres planes según cuántos clientes lleves: Inicio (hasta "+T[0].max+"), Crece (hasta "+T[1].max+") y Pro ("+(T[1].max+1)+" a "+pnIncl(T[2])+"; desde el "+(pnIncl(T[2])+1)+", +"+pnCon(pnExtra(T[2]))+" por cliente extra al mes). Cada uno, mensual o anual (2 meses gratis). Precios sin IVA. Mientras pruebas, puedes tener hasta "+cap+" clientes.</p>")}${fl}<div class="v21r"><span>Planes desde</span><b>${pnE(t0.mensual)}/mes + IVA</b></div><div class="v21r"><span>Tu prueba incluye</span><b>hasta ${cap} clientes</b></div>${cap!=null&&n>0?`<div class="v21r"><span>Clientes ahora</span><b>${n} de ${cap}</b></div><div class="pnm"><i style="width:${Math.min(100,Math.round(n/cap*100))}%"></i></div>`:""}<div class="bar" style="margin:10px 0 0"><button class="on" onclick="nxPn.open()">Elegir plan</button></div></div>`}
  const needPay=cobro&&!good&&st!=="past_due",cap=pnCap(),n=pnN(),hot=cap!=null&&cap-n<=Math.ceil(cap*.2);
  if(!full&&!needPay&&st!=="past_due"&&st!=="canceled"&&!PN47.flash&&!er&&!hot)return"";
  const an=COACH.plan_meses===12,R=[["Plan",esc(pnName(p))+(an?" · anual":" · mensual")],["Precio",pnE(COACH.plan_precio)+(an?" / año":" / mes")+" + IVA"],["Desde",COACH.plan_desde?ctDate(new Date(COACH.plan_desde+"T00:00")):"–"]];
+ {const _t=pnT(p),_x=_t?pnExtraN(_t,n):0;if(_x>0)R.push(["Clientes extra",_x+" × "+pnCon(pnExtraP(_t,an?"anual":"mes",1))+" = "+EUR(pnExtraP(_t,an?"anual":"mes",_x))+(an?" / año":" / mes")+" + IVA"])}
  R.push(["Estado",pnEst()]);
  if(COACH.promo_code)R.push(["Código",esc(COACH.promo_code)+(COACH.promo_pct?" · "+COACH.promo_pct+" %"+(COACH.promo_meses?" "+COACH.promo_meses+" meses":""):"")]);
  const tl=trialLeft(),B=[];
@@ -7343,7 +7352,7 @@ const lgO=()=>{const f=(CFG&&CFG.nexum_fiscal)||{},p=(v,l)=>v?esc(v):`<mark clas
 const lgTrial=()=>{const v=CFG&&+CFG.trial_dias;return v>0?v:7};
 window.lgTrial=lgTrial;
 const lgTiers=()=>{const T=(typeof pnTiers==="function")?pnTiers():PN_DEF,iva=(CFG&&CFG.nexum_iva!=null&&isFinite(+CFG.nexum_iva))?+CFG.nexum_iva:21;
- return`<ul>${T.map((t,i)=>{const pv=i>0?T[i-1]:null;return`<li><b>${esc(t.nombre)}</b> (${t.max!=null?"hasta "+t.max+" clientes":(pv&&pv.max!=null?(pv.max+1)+" o más clientes":"sin límite")}): ${pnE(+t.mensual)} al mes o ${pnE(+t.anual>0?+t.anual:+t.mensual*10)} al año, más IVA (${iva} %).</li>`}).join("")}</ul>`};
+ return`<ul>${T.map((t,i)=>{const pv=i>0?T[i-1]:null;return`<li><b>${esc(t.nombre)}</b> (${t.max!=null?"hasta "+t.max+" clientes":(pnIncl(t)!=null?(pv.max+1)+" a "+pnIncl(t)+" clientes; cada cliente extra a partir del "+(pnIncl(t)+1)+": "+pnCon(pnExtra(t))+" al mes":pv&&pv.max!=null?(pv.max+1)+" o más clientes":"sin límite")}): ${pnE(+t.mensual)} al mes o ${pnE(+t.anual>0?+t.anual:+t.mensual*10)} al año, más IVA (${iva} %).</li>`}).join("")}</ul>`};
 const lgPP=()=>{const g=GATE&&GATE.premium_precio,v=g||(CFG&&CFG.premium_precio)||4.9;return EUR(+v)};
 const LGD={
 aviso:()=>{const o=lgO();return`<h3>Aviso legal</h3>
@@ -7464,7 +7473,7 @@ async function pnaLoad(f){if(PAD.lb||(PAD.done&&!f))return;PAD.lb=true;try{const
 const PNL={nombre:"Nombre o razón social del titular",nif:"NIF/NIE válido del titular",direccion:"Dirección del titular",email:"Correo de contacto del titular",territorio:"Territorio fiscal elegido",ticketbai:"Facturación electrónica en modo real (TicketBAI/Verifactu)"};
 window.pnAdmin=function(){pnaLoad();const T0=(CFG&&Array.isArray(CFG.coach_tiers)&&CFG.coach_tiers.length===3)?CFG.coach_tiers:PN_DEF,
  inp=(id,l,v,ex)=>`<label>${l}</label><input id="${id}" type="number" inputmode="decimal" min="0" step="any" value="${v==null?"":esc(v)}"${ex||""}>`;
- const tiers=T0.map((t,i)=>`<div class="v21ctx" style="margin-top:10px"><b>Plan ${i+1}</b><label>Nombre</label><input id="pt_n${i}" maxlength="20" value="${esc(t.nombre)}">${i<2?inp("pt_x"+i,"Hasta cuántos clientes",t.max):`<small>Sin tope: a partir de ${(+T0[1].max||0)+1} clientes.</small>`}${inp("pt_m"+i,"Precio al mes (€, sin IVA)",t.mensual)}${inp("pt_a"+i,"Precio al año (€, sin IVA; vacío = 10 mensualidades)",t.anual!=null?t.anual:"")}</div>`).join("");
+ const tiers=T0.map((t,i)=>`<div class="v21ctx" style="margin-top:10px"><b>Plan ${i+1}</b><label>Nombre</label><input id="pt_n${i}" maxlength="20" value="${esc(t.nombre)}">${i<2?inp("pt_x"+i,"Hasta cuántos clientes",t.max):`<small>Incluye hasta ${pnIncl(t)} clientes; desde ahí se cobra cada cliente extra.</small>${inp("pt_i2","Clientes incluidos en Pro",pnIncl(t))}${inp("pt_e2","Precio por cliente extra al mes (€, sin IVA)",pnExtra(t))}`}${inp("pt_m"+i,"Precio al mes (€, sin IVA)",t.mensual)}${inp("pt_a"+i,"Precio al año (€, sin IVA; vacío = 10 mensualidades)",t.anual!=null?t.anual:"")}</div>`).join("");
  const R=PAD.rd,items=R&&R.items?R.items:[],chk=items.filter(x=>x.ok!==undefined),sw=k=>(items.find(x=>x.k===k)||{}).on===true;
  const list=R?chk.map(x=>`<div class="v21r"><span>${PNL[x.k]||x.k}${x.req?"":" <small>(recomendado)</small>"}</span><b>${x.ok?"✅":(x.req?"⛔":"⚠️")}</b></div>`).join(""):`<small>Cargando…</small>`;
  const listo=R&&R.listo===true;
@@ -7477,8 +7486,9 @@ window.pnAdmin=function(){pnaLoad();const T0=(CFG&&Array.isArray(CFG.coach_tiers
  +`<div class="card"><b>Legal y privacidad</b><br><small>Versión vigente de los textos: ${LEGAL_V}. Si cambias un texto, sube la versión en la app y en la base de datos y se volverá a pedir la aceptación. Las solicitudes de derechos RGPD (acceso, supresión…) deben contestarse en un mes.</small>${R&&R.pendientes_rgpd>0?`<p class="pnf" style="border-color:#d9a441;background:#383219">Tienes ${R.pendientes_rgpd} solicitud${R.pendientes_rgpd===1?"":"es"} pendiente${R.pendientes_rgpd===1?"":"s"}.</p>`:""}${rg||"<small style='display:block;margin-top:8px'>No hay solicitudes.</small>"}<div class="bar" style="margin:10px 0 0"><button onclick="nxLg.open('aviso')">Ver textos legales</button></div></div>`};
 window.pnaDone=async id=>{try{const r=await SB.rpc("admin_do",{p_action:"privacy_done",p_kind:"privacy",p_id:id,p_arg:{}});if(r.error)throw r.error;await pnaLoad(true)}catch(e){alert("No se pudo marcar: "+(e.message||e))}};
 window.pnSavePrices=async function(){const g=i=>(document.getElementById(i)||{}).value,T0=(CFG&&Array.isArray(CFG.coach_tiers)&&CFG.coach_tiers.length===3)?CFG.coach_tiers:PN_DEF,iv=+g("pn_i"),c=!!(document.getElementById("pn_c")||{}).checked,p=!!(document.getElementById("pn_p")||{}).checked;
- const T=[0,1,2].map(i=>{const o={key:PN_DEF[i].key,nombre:(g("pt_n"+i)||"").trim(),mensual:+g("pt_m"+i),anual:(g("pt_a"+i)===""||g("pt_a"+i)==null)?null:+g("pt_a"+i),max:i<2?+g("pt_x"+i):null};if(T0[i]&&T0[i].rec)o.rec=true;return o});
+ const T=[0,1,2].map(i=>{const o={key:PN_DEF[i].key,nombre:(g("pt_n"+i)||"").trim(),mensual:+g("pt_m"+i),anual:(g("pt_a"+i)===""||g("pt_a"+i)==null)?null:+g("pt_a"+i),max:i<2?+g("pt_x"+i):null};if(i===2){o.incl=+g("pt_i2");o.extra=+g("pt_e2")}if(T0[i]&&T0[i].rec)o.rec=true;return o});
  for(const t of T){if(!t.nombre){alert("Cada plan necesita un nombre.");return}if(!isFinite(t.mensual)||t.mensual<=0||t.mensual>1000){alert("Los precios mensuales deben estar entre 1 y 1000 €.");return}if(t.anual!=null&&(!isFinite(t.anual)||t.anual<=0||t.anual>10000)){alert("Un precio anual no es válido.");return}}
+ if(!(T[2].incl>T[1].max&&T[2].incl<=1000&&isFinite(T[2].extra)&&T[2].extra>=0&&T[2].extra<=100)){alert("Pro debe incluir más clientes que el plan anterior y el precio por cliente extra debe estar entre 0 y 100 €.");return}
  if(!(T[0].max>=1&&T[1].max>T[0].max)){alert("Los topes de clientes deben ir en orden creciente (por ejemplo 10 y 20).");return}
  if(!isFinite(iv)||iv<0||iv>30){alert("El IVA debe estar entre 0 y 30.");return}
  if(c&&!(CFG&&CFG.cobro_entrenadores===true)&&!confirm("Vas a empezar a cobrar el plan a los entrenadores. ¿Ya estás dado de alta como autónomo y has completado los datos fiscales?"))return;
