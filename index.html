@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-version" content="2026-12-18.180">
+<meta name="app-version" content="2026-12-18.181">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nexum</title>
@@ -7238,7 +7238,7 @@ Object.assign(window.nxDc,{bono:async()=>{const n=+((document.getElementById("dc
 {const _pc4=window.pushCard;window.pushCard=()=>refCard(false)+_pc4()}
 {const _ch2=coachHomeH;coachHomeH=function(){return refCard(true)+_ch2.apply(this,arguments)}}
 /* ===== v66 · planes del entrenador por tramos de clientes: Inicio · Crece · Pro (mensual o anual) ===== */
-const PN_DEF=[{key:"inicio",nombre:"Inicio",max:10,mensual:17.9,anual:179},{key:"crece",nombre:"Crece",max:20,mensual:29.9,anual:299,rec:true},{key:"pro",nombre:"Pro",max:null,mensual:39.9,anual:399,incl:30,extra:2.49}];
+const PN_DEF=[{key:"inicio",nombre:"Inicio",max:10,mensual:17.9,anual:179},{key:"crece",nombre:"Crece",max:20,mensual:29.9,anual:299,rec:true},{key:"pro",nombre:"Pro",max:null,mensual:34.9,anual:349,incl:30,extra:2.49}];
 let PN47={opt:null,busy:false,sel:"",per:"mes",err:"",flash:"",lb:false,codeFor:null};window.PN47=PN47;
 const pnE=n=>{n=+n||0;return Number.isInteger(n)?n.toLocaleString("es-ES")+" €":EUR(n)};
 const pnTiers=()=>{const t=PN47.opt&&PN47.opt.tiers;if(Array.isArray(t)&&t.length)return t;const c=CFG&&CFG.coach_tiers;return Array.isArray(c)&&c.length?c:PN_DEF};
