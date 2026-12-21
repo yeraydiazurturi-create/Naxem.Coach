@@ -1,0 +1,225 @@
+# Nexum · configuración de Netlify (sin paso de compilación: se publica la raíz del repositorio)
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(self), microphone=(self), geolocation=(self), payment=(self), fullscreen=(self)"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
+
+[[headers]]
+  for = "/*.png"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+
+# Textos legales con enlace propio (para tiendas de apps, Google y correos): abren la app con el texto a la vista
+[[redirects]]
+  from = "/privacidad"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/terminos"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/cookies"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/aviso-legal"
+  to = "/index.html"
+  status = 200
+
+# Archivos del repositorio que NO son parte de la web (SQL, código de las funciones del servidor, copias y notas):
+# no deben poder descargarse desde Internet. Si añades otro archivo de este tipo a la raíz, añádelo aquí.
+[[redirects]]
+  from = "/LEEME-spotify.md"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/activar-version-legal.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/coach-billing.ts"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/create-checkout-v126.ts"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/create-checkout.ts"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/health-files.ts"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/index.v128.bak"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/migracion-avisos.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/migracion-chat-entrenadores.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/migracion-ficha-entrenador.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/migracion-funciones.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/migracion-geografia.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/migracion-grupos.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/migracion-nutricionista-total.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/migracion-patrocinios.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/migracion-plan-unico-complementos.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/migracion-planes-entrenador.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/migracion-premium.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/migracion-protocolo.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/migracion-reservas.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/migracion-rm1-media.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/migracion-salud.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/migracion-stories.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/migracion-temporadas-perfil.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/migracion-temporadas.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/migracion-tramos.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/migracion-vademecum.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/migracion-version-legal-2026-12-10.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/migracion-version-legal-2026-12-14.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/migracion-videollamadas.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/patrocinios-borrado.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/posture-files-cambio-entrenador.md"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/premium-cancel.ts"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/send-email.ts"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/story-files.ts"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/YD*"
+  to = "/404.html"
+  status = 404
+  force = true

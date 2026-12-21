@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /mail/
+
+Sitemap: https://getnaxem.netlify.app/sitemap.xml
