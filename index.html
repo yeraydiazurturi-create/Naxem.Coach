@@ -7623,6 +7623,18 @@ function fxHistH(){const L=fxHist(),ro=!!(RO&&!NUTRI),n=L.length;
  const rows=L.map((x,i)=>{const o=L[i+1],dl=o?+x.vam-+o.vam:null,t=FXT[x.t]?FXT[x.t].n:"Evaluación";
   return`<div class="vhi"><div style="flex:1;min-width:0"><b>${esc(fxDf(x.d))}</b> <small>· ${esc(t)}</small><br><small>VAM ${fxK(+x.vam)} km/h · VO₂máx ${fxK(+x.vo2||0)}${+x.mss>0?" · MSS "+fxK(+x.mss)+" km/h":""}</small></div>${dl!=null&&Math.abs(dl)>=.05?`<span class="vhdl ${dl>0?"up":"dn"}">${dl>0?"▲ +":"▼ −"}${fxK(Math.abs(dl))}</span>`:""}${ro?"":`<button class="x" aria-label="Quitar la evaluación del ${esc(fxDf(x.d))}" onclick="nxFx.hx('${esc(x.d)}')">✕</button>`}</div>`}).join("");
  return`<div class="card vx">${hd}${sp}<div class="vhl">${rows}</div></div>`}
+/* Percentil de VO₂máx (solo entrenador): tabla FRIEND, cicloergómetro con VO₂máx medido (ml/kg/min). Columnas: 20-29 … 70-79. */
+const FXPC=[90,80,70,60,50,40,30,20,10],FXPT={H:[[55.5,41.7,37.1,34.0,29.9,28.1],[51.4,36.2,34.2,30.7,26.7,24.5],[47.9,33.9,30.4,28.2,24.5,21.9],[44.5,31.1,28.6,26.3,23.2,20.4],[41.9,30.1,27.1,24.8,22.4,19.5],[38.3,28.1,25.4,23.6,21.4,18.5],[36.2,26.9,24.0,22.6,20.2,17.5],[33.2,25.4,22.2,21.5,19.0,16.7],[29.5,21.8,20.6,20.4,17.3,15.8]],M:[[42.6,30.0,26.2,22.6,20.5,18.0],[38.8,26.0,23.4,20.7,18.8,16.9],[35.6,24.2,22.0,19.3,17.8,16.1],[33.6,22.5,20.7,18.2,16.7,15.4],[31.0,21.6,19.4,17.3,16.0,14.8],[28.1,20.1,18.4,16.6,15.4,14.2],[25.6,18.8,17.1,15.7,14.7,13.6],[21.6,17.0,15.8,14.9,14.0,12.8],[19.3,20.9,14.6,13.7,13.0,12.0]]};
+function fxPct(vo2){const sx=typeof apxSex==="function"?apxSex():"",age=typeof nxAge==="function"?nxAge():null;
+ if(sx!=="H"&&sx!=="M")return{e:"Falta el sexo del cliente (cuestionario «Sobre ti» o Hybrid Test) para ver su percentil."};
+ if(age==null)return{e:"Falta la fecha de nacimiento del cliente para ver su percentil."};
+ if(age<20||age>79)return{e:"La tabla de referencia solo cubre de 20 a 79 años (el cliente tiene "+age+")."};
+ if(!(vo2>0))return{e:"Aún no hay VO₂máx del cliente."};
+ const g=Math.min(5,Math.floor((age-20)/10)),col=FXPT[sx].map(r=>r[g]);
+ /* mujeres 30-39: el P10 de la tabla (20,9) es mayor que el P20 (17,0); no se usa */
+ const dud=sx==="M"&&g===1;if(dud)col[8]=null;
+ let i=0;while(i<9&&!(col[i]!=null&&vo2>=col[i]))i++;
+ return{g:20+g*10+"-"+(29+g*10),sx,i,p:i<9?FXPC[i]:null,dud}}
 function fxAerOut(){const r=fxAer();if(!r.vam)return r.msg?`<div class="card vx"><small>${esc(r.msg)}</small>${r.need==="fc"?`<div class="bar" style="margin:10px 0 0"><button data-act="hsub" data-v="fc">Abrir Zonas de FC</button></div>`:""}</div>`:"";
  const sv0=r.saved,vam=r.vam,vo2=r.vo2,ms=sv0?{v:+sv0.mss>0?+sv0.mss:null,msg:""}:fxMss(vam),mss=ms.v,asr=mss?mss-vam:null,pr=fxProf(vam,mss),lv=fxLvl(vo2),c=fzCalc(fzGet()),hr=c.ok,mx=mss||Math.ceil(vam*1.6/5)*5;
  const tt0=sv0?sv0.t:FX.t,dd0=sv0?sv0.d:fxD(),tn=FXT[tt0].n,ro=!!(RO&&!NUTRI);
@@ -7634,6 +7646,13 @@ function fxAerOut(){const r=fxAer();if(!r.vam)return r.msg?`<div class="card vx"
  <div class="vxog" role="img" aria-label="VO₂máx ${fxK(vo2)} ml/kg/min, nivel ${FXL[lv.i]}">${[0,1,2,3,4].map(i=>`<i style="width:${+((ed[i+1]-ed[i])/(gb-ga)*100).toFixed(2)}%;background:rgba(var(--wine-rgb),${[.16,.32,.52,.76,1][i]})"></i>`).join("")}<i class="m" style="left:${gp(vo2)}%"></i></div>
  <div class="vxoa">${T.map(t=>`<span style="left:${gp(t)}%">${t}</span>`).join("")}</div>
  <small style="display:block;margin-top:6px">Los números de la escala son los límites entre niveles (ml/kg/min). Escala orientativa para adultos${lv.sx?"":"; indica tu sexo en el cuestionario o en el Hybrid Test para afinarla"}.</small></div>`;
+
+ if(ROLE==="coach"&&!NUTRI){const pc=fxPct(vo2);
+  if(pc.e)h+=`<div class="card vx"><div class="vxh"><h4>Percentil de VO₂máx</h4><small>Solo visible para ti</small></div><small style="display:block;margin-top:8px">${esc(pc.e)}</small></div>`;
+  else{const p=pc.p,col=p==null?"var(--wine)":p>=70?"#99ccab":p>=40?"var(--champ)":"var(--wine)",lb=p==null?(pc.dud?"Por debajo de P20":"Por debajo de P10"):"Percentil "+p+"–"+(p>=90?"100":p+10);
+   h+=`<div class="card vx"><div class="vxh"><h4>Percentil de VO₂máx</h4><small>Solo visible para ti</small></div><div class="vxon"><b style="color:${col}">${lb}</b></div>
+   <small style="display:block;margin-top:6px">Tramo ${p==null?(pc.dud?"por debajo de P20":"por debajo de P10"):"P"+p} (el más cercano por debajo) · ${pc.sx==="H"?"hombres":"mujeres"} de ${pc.g} años · VO₂máx ${fxK(vo2)} ml/kg/min.${pc.dud?" En mujeres de 30-39 el P10 de la tabla (20,9) es incoherente con el P20 (17,0) y no se usa.":""}</small>
+   <small style="display:block;margin-top:6px">Referencia FRIEND (cicloergómetro, VO₂máx medido); aquí el VO₂máx puede ser estimado, así que es orientativo.</small></div>`}}
  /* 1. VAM y reserva de velocidad */
  h+=`<div class="card vx"><div class="vxh"><h4>VAM &amp; reserva de velocidad</h4><small>VAM ${sv0?"de":"desde"} ${esc(tn)} <span style="white-space:nowrap">· ${esc(fxDf(dd0))}</span></small></div>${fxChart(vam,mss)}
  <div class="vxk"><i style="background:var(--wine);background-image:var(--grad)"></i><div><b>VAM · Velocidad aeróbica máxima</b><span class="vxr">0–${fxK(vam)} km/h</span><small>Hasta aquí trabajas en aeróbico: es la velocidad a la que llegas a tu VO₂máx.</small></div></div>
