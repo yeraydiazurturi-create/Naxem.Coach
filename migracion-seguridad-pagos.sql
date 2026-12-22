@@ -140,3 +140,51 @@ end $$;
 drop trigger if exists clients_protect_billing_trg on public.clients;
 create trigger clients_protect_billing_trg before insert or update on public.clients
   for each row execute function public.clients_protect_billing();
+
+-- ============================================================================
+-- Parte B · Abuso de archivos y de correo (añadida el 22 dic 2026)
+--   4. Almacenamiento «welcome» (público): solo imágenes y vídeos, máx. 50 MB.
+--   5. Almacenamiento «chat» (los atletas suben sin sesión de Supabase, así que NO se puede exigir login
+--      sin romper su chat): se limita el nombre del archivo a la forma que genera la app (sin carpetas)
+--      y los tipos a imagen (sin SVG), audio y vídeo. Sigue siendo posible subir sin cuenta; se cierra del
+--      todo con la llave por dispositivo del PR 6.
+--   6. Correo: tope diario por entrenador (la función send-email.ts debe desplegarse con el cambio).
+-- ============================================================================
+
+-- ---------- 4. welcome ----------
+update storage.buckets
+   set file_size_limit = 52428800,
+       allowed_mime_types = array['image/*', 'video/*']
+ where id = 'welcome';
+
+-- ---------- 5. chat ----------
+update storage.buckets
+   set allowed_mime_types = array['audio/*', 'video/*', 'image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/heic', 'image/heif', 'image/avif']
+ where id = 'chat';
+
+drop policy if exists chat_up on storage.objects;
+create policy chat_up on storage.objects for insert to anon, authenticated
+  with check (bucket_id = 'chat' and name ~ '^[0-9]{10,14}_[a-z0-9]{1,16}\.[a-z0-9+-]{1,12}$');
+
+-- ---------- 6. Tope diario de correos por entrenador ----------
+create table if not exists public.email_quota (
+  owner uuid not null,
+  day date not null default current_date,
+  n int not null default 0,
+  primary key (owner, day)
+);
+alter table public.email_quota enable row level security;
+revoke all on public.email_quota from public, anon, authenticated;
+
+-- Reserva p_n envíos del día; devuelve false (y no reserva nada) si superaría p_max.
+create or replace function public.nx_mail_take(p_owner uuid, p_n int, p_max int) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare v int;
+begin
+  insert into email_quota(owner, day, n) values (p_owner, current_date, 0) on conflict do nothing;
+  update email_quota set n = n + p_n where owner = p_owner and day = current_date and n + p_n <= p_max returning n into v;
+  delete from email_quota where day < current_date - 7;
+  return v is not null;
+end $$;
+revoke all on function public.nx_mail_take(uuid, int, int) from public, anon, authenticated;
+grant execute on function public.nx_mail_take(uuid, int, int) to service_role;
