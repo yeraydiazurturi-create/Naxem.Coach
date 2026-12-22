@@ -188,3 +188,52 @@ begin
 end $$;
 revoke all on function public.nx_mail_take(uuid, int, int) from public, anon, authenticated;
 grant execute on function public.nx_mail_take(uuid, int, int) to service_role;
+
+-- ============================================================================
+-- Parte C · Una sola prueba de 14 días por correo (añadida el 22 dic 2026)
+--   Hasta ahora: borrar la cuenta y volver a registrarse con el mismo correo (o con alias como
+--   nombre+1@gmail.com o n.o.m.b.r.e@gmail.com) daba otra prueba. Ahora la prueba se concede una sola
+--   vez por correo normalizado; la segunda vez el entrenador entra sin prueba (prueba_hasta = ahora).
+--   NO frena a quien use un correo totalmente distinto: para eso hace falta tarjeta (la prueba que
+--   aplaza el primer cobro ya sale de Stripe Checkout) o activar los cobros.
+-- ============================================================================
+create table if not exists public.trial_used (
+  email_key text primary key,
+  at timestamptz not null default now()
+);
+alter table public.trial_used enable row level security;
+revoke all on public.trial_used from public, anon, authenticated;
+
+create or replace function public.nx_email_key(p_email text) returns text
+language plpgsql immutable as $$
+declare e text := lower(trim(coalesce(p_email, ''))); l text; d text;
+begin
+  if position('@' in e) = 0 then return e; end if;
+  l := split_part(e, '@', 1); d := split_part(e, '@', 2);
+  l := split_part(l, '+', 1);
+  if d in ('gmail.com', 'googlemail.com') then l := replace(l, '.', ''); d := 'gmail.com'; end if;
+  return l || '@' || d;
+end $$;
+
+create or replace function public.coaches_one_trial() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare k text; n int;
+begin
+  if coalesce(auth.role(), '') = 'service_role' or coalesce(current_setting('nx.admin', true), '') = '1' then return new; end if;
+  select public.nx_email_key(email) into k from auth.users where id = new.id;
+  if k is null or k = '' then return new; end if;
+  insert into trial_used(email_key) values (k) on conflict do nothing;
+  get diagnostics n = row_count;
+  if n = 0 then new.prueba_hasta := now(); end if;  -- ya disfrutó su prueba
+  return new;
+end $$;
+drop trigger if exists coaches_zz_one_trial on public.coaches;
+create trigger coaches_zz_one_trial before insert on public.coaches
+  for each row execute function public.coaches_one_trial();
+-- (el nombre empieza por «zz» para que se ejecute DESPUÉS de coaches_protect_stripe, que fija prueba_hasta)
+
+-- Los entrenadores que ya existen cuentan como que ya usaron su prueba
+insert into public.trial_used(email_key)
+  select public.nx_email_key(u.email) from public.coaches c join auth.users u on u.id = c.id
+  where u.email is not null
+on conflict do nothing;
