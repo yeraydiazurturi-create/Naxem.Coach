@@ -2,7 +2,7 @@
  "name": "Nexum Athletes",
  "short_name": "Nexum Athletes",
  "lang": "es",
- "start_url": "./?app=atletas",
+ "start_url": "./atletas",
  "display": "standalone",
  "background_color": "#101011",
  "theme_color": "#101011",
@@ -25,5 +25,5 @@
   }
  ],
  "scope": "./",
- "id": "./?app=atletas"
+ "id": "./atletas"
 }

@@ -1,5 +1,5 @@
 /* Nexum · service worker (notificaciones push + modo sin conexión) */
-const VER = "nx-2026-12-22-4";
+const VER = "nx-2026-12-22-5";
 const CORE = ["./", "index.html", "manifest.webmanifest", "manifest-entrenadores.webmanifest", "manifest-atletas.webmanifest", "apple-touch-icon.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
@@ -27,8 +27,8 @@ self.addEventListener("fetch", e => {
   if (req.mode === "navigate") {
     e.respondWith(
       fetch(req)
-        .then(r => { if (r.ok) { const c = r.clone(); caches.open(VER).then(x => x.put("index.html", c)); } return r; })
-        .catch(() => caches.match("index.html").then(r => r || caches.match("./")))
+        .then(r => { if (r.ok) { const c = r.clone(); caches.open(VER).then(x => x.put(/^\/(entrenadores|atletas)\/?$/.test(url.pathname) ? url.pathname.replace(/\/$/, "") : "index.html", c)); } return r; })
+        .catch(() => (/^\/(entrenadores|atletas)\/?$/.test(url.pathname) ? caches.match(url.pathname.replace(/\/$/, "")) : Promise.resolve()).then(r => r || caches.match("index.html")).then(r => r || caches.match("./")))
     );
     return;
   }
