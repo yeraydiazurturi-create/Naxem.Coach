@@ -2,7 +2,7 @@
  "name": "Nexum Coach",
  "short_name": "Nexum Coach",
  "lang": "es",
- "start_url": "./entrenadores",
+ "start_url": "./entrenadores.html",
  "display": "standalone",
  "background_color": "#101011",
  "theme_color": "#101011",
@@ -25,5 +25,5 @@
   }
  ],
  "scope": "./",
- "id": "./entrenadores"
+ "id": "./entrenadores.html"
 }
