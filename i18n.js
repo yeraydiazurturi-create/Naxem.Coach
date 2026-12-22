@@ -10,6 +10,7 @@ function pick(){var s;try{s=localStorage.getItem("nx_lang")}catch(e){}
 var lang=pick();
 function tr(s){if(lang==="es"||s==null)return s;var m=String(s).match(/^(\s*)([\s\S]*?)(\s*)$/),e=D[m[2]];return e&&e[lang]?m[1]+e[lang]+m[3]:s}
 window.t=tr;
+window.nxEm=function(s){var r=tr(s),w=r.split(" ");if(w.length<2)return r;var n=lang==="es"?2:1;return w.slice(0,-n).join(" ")+" <em>"+w.slice(-n).join(" ")+"</em>"};
 window.nxLang=function(l){if(l==null)return lang;try{l==="auto"?localStorage.removeItem("nx_lang"):localStorage.setItem("nx_lang",l)}catch(e){}location.reload()};
 window.nxLangs=sup.slice();
 window.nxLangCard=function(){var N=(window.NX_DICT||{})._meta.names||{},cur=null;try{cur=localStorage.getItem("nx_lang")}catch(e){}
