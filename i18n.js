@@ -12,6 +12,8 @@ function tr(s){if(lang==="es"||s==null)return s;var m=String(s).match(/^(\s*)([\
 window.t=tr;
 window.nxLang=function(l){if(l==null)return lang;try{l==="auto"?localStorage.removeItem("nx_lang"):localStorage.setItem("nx_lang",l)}catch(e){}location.reload()};
 window.nxLangs=sup.slice();
+window.nxLangCard=function(){var N=(window.NX_DICT||{})._meta.names||{},cur=null;try{cur=localStorage.getItem("nx_lang")}catch(e){}
+ return '<div class="card"><b>Idioma</b><div style="margin:10px 0 0"><select aria-label="Idioma" onchange="nxLang(this.value)" style="width:100%"><option value="auto"'+(cur?"":" selected")+'>Automático (dispositivo)</option>'+sup.map(function(l){return '<option value="'+l+'"'+(cur===l?" selected":"")+'>'+(N[l]||l)+'</option>'}).join("")+'</select></div></div>'};
 var de=document.documentElement;de.lang=lang;de.dir=RTL[lang]?"rtl":"ltr";
 if(lang==="es")return;
 var AT=["placeholder","title","aria-label","alt"];
