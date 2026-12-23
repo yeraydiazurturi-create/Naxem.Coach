@@ -1,6 +1,5 @@
 /* Nexum · service worker (notificaciones push + modo sin conexión) */
-const VER = "nx-2026-12-23-2";
-const CORE = ["./", "index.html", "manifest.webmanifest", "manifest-entrenadores.webmanifest", "manifest-atletas.webmanifest", "apple-touch-icon.png", "icon-192.png", "icon-512.png"];
+const VER = "nx-2026-12-23-3";
 
 self.addEventListener("install", e => {
   e.waitUntil(

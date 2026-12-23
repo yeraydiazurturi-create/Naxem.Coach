@@ -10715,5 +10715,68 @@ body.a-coach #bnav .nvb{border:1px solid rgba(255,150,80,.18);background:rgba(20
 body.a-coach #bnav .nvb button.on{background:linear-gradient(180deg,rgba(var(--wine-rgb),.30),rgba(var(--wine-rgb),.12));color:#ffe2c6;box-shadow:inset 0 0 0 1px rgba(var(--wine-rgb),.55),0 0 20px -4px rgba(var(--wine-rgb),.55)}
 body.a-coach .card input,body.a-coach .card select,body.a-coach .card textarea{border-radius:12px;background:#0f0b08;border:1px solid rgba(255,150,80,.16)}
 </style>
+<style>
+.tnd-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:4px 0 6px}
+.tnd-s{width:100%;box-sizing:border-box;margin:6px 0 10px;padding:11px 14px;border-radius:12px;border:1px solid rgba(255,150,80,.16);background:#0f0b08;color:var(--white);font:inherit}
+.tnd-c{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px;scrollbar-width:none}.tnd-c::-webkit-scrollbar{display:none}
+.tnd-c button{flex:0 0 auto;border-radius:999px;padding:7px 13px;font-size:13px;border:1px solid rgba(255,150,80,.2);background:transparent;color:#d9cdbd}
+.tnd-c button.on{background:linear-gradient(180deg,rgba(var(--wine-rgb),.35),rgba(var(--wine-rgb),.14));color:#ffe2c6;border-color:rgba(var(--wine-rgb),.6)}
+.tnd-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.tnd-k{display:flex;gap:12px;align-items:flex-start;margin:0;cursor:pointer;text-align:left}
+.tnd-i{flex:0 0 52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;background:rgba(255,150,80,.12)}
+.tnd-k small{display:block;color:#c1b6a9;margin-top:2px}
+.tnd-p{display:inline-block;margin-top:6px;font-weight:700}
+.tnd-b{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(255,150,80,.14);color:#ffd9b8;margin-left:6px;vertical-align:middle}
+.tnd-b.of{background:#8a5a14;color:#fff1d6}.tnd-b.ok{background:#1f5c3a;color:#d7f5e3}
+.tnd-d h2{margin:6px 0 4px}.tnd-d ul{padding-left:18px;margin:8px 0}.tnd-d li{margin:3px 0}
+.tnd-buy{width:100%;margin-top:10px;opacity:.55;cursor:not-allowed}
+.tnd-n{font-size:12px;color:#c1b6a9;margin-top:6px}
+</style>
+<script>
+/* ===== Tienda de Nexum (borrador): planes, nutrición, herramientas, vídeos y ofertas =====
+   Solo catálogo: los botones de compra están desactivados (no hay cobros, ni SQL, ni llamadas a Supabase). */
+(function(){
+const CATS=[["all","Todo"],["ofe","Ofertas"],["pla","Planes"],["nut","Nutrición"],["her","Herramientas"],["vid","Vídeos"]];
+const P="Próximamente";
+/* est: "inc" incluida en el plan · "pro" próximamente · "add" complemento (se lee COACH.addons si existe) */
+const ITEMS=[
+{id:"plan-nexum",c:"pla",ic:"🏆",n:"Plan Nexum",r:"Todo lo esencial para entrenar a tus atletas.",pr:"Gratis hasta 10 atletas · +2,49 €/mes por atleta extra (IVA incluido)",est:"inc",inc:["Clientes, agenda y chat","Sesiones, carga y diario","Tests y protocolo","Biblioteca común de Nexum","Videollamadas y grupos"],d:"El plan único de Nexum: empieza gratis y solo pagas cuando creces. Sin permanencia. En el plan anual tienes dos meses gratis."},
+{id:"plan-prem",c:"pla",ic:"⭐",n:"Premium para atletas",r:"Para atletas que entrenan sin entrenador.",pr:"4,99 €/mes (IVA incluido)",est:"pro",inc:["Entrenamiento y seguimiento por tu cuenta","Evolución y diario","Sin necesidad de entrenador"],d:"Suscripción para atletas sin entrenador."},
+{id:"nut",c:"nut",ic:"🥗",n:"Nutrición",r:"Planes de comida, recetas y seguimiento de tus atletas.",pr:"4,99 €/mes (IVA incluido)",est:"add",add:"nut",inc:["Planes nutricionales por atleta","Recetas y macros","Seguimiento del diario de comidas","Nutricionista colaborador"],d:"Complemento de pago para gestionar la alimentación de tus atletas dentro de Nexum."},
+{id:"h-tests",c:"her",ic:"📊",n:"Protocolo de tests",r:"Evalúa fuerza, saltos y velocidad con un protocolo guiado.",pr:"3,99 €/mes (IVA incluido)",est:"pro",inc:["Sesión de tests paso a paso","Resultados y evolución","Vídeos de técnica"],d:"Herramienta de pago."},
+{id:"h-fotos",c:"her",ic:"📷",n:"Fotos posturales",r:"Análisis postural con porcentaje de descompensación.",pr:"3,99 €/mes (IVA incluido)",est:"pro",inc:["3 fotos por sesión","Líneas y ángulos sobre la foto","Comparativa entre sesiones"],d:"Herramienta de pago."},
+{id:"h-video",c:"her",ic:"🎥",n:"Videollamadas",r:"Reserva y gestiona videollamadas con tus atletas.",pr:"3,99 €/mes (IVA incluido)",est:"pro",inc:["Agenda de llamadas","Aviso por correo y push","Archivo .ics"],d:"Herramienta de pago."},
+{id:"h-grupos",c:"her",ic:"👥",n:"Grupos de atletas",r:"Chat de grupo, quedadas y entrenos compartidos.",pr:"3,99 €/mes (IVA incluido)",est:"pro",inc:["Chat de grupo","Quedadas","Agenda de grupo"],d:"Herramienta de pago."},
+{id:"h-bib",c:"her",ic:"📚",n:"Mi biblioteca",r:"Tu propia biblioteca de ejercicios y rutinas.",pr:"Gratis",est:"inc",inc:["Ejercicios propios con vídeo","Rutinas reutilizables","Compartir con tus atletas"],d:"Gratis para todos los entrenadores, igual que la biblioteca común de ejercicios."},
+{id:"v-bib",c:"vid",ic:"🎬",n:"Biblioteca común de vídeos",r:"Acceso a toda la biblioteca común de vídeos de Nexum.",pr:"Pago único por entrenador · 19,99 € (IVA incluido)",est:"pro",inc:["Toda la biblioteca común de vídeos","Un solo pago por entrenador, sin cuotas","Úsalos en las rutinas de tus atletas"],d:"Un solo pago por el acceso a la biblioteca común de vídeos."},
+{id:"o-1",c:"ofe",ic:"🎁",n:"Oferta de lanzamiento",r:"Primer mes de complementos con descuento.",pr:"Descuento por definir",est:"pro",of:1,inc:["Válida para entrenadores nuevos"],d:"Oferta de ejemplo. Las condiciones se definirán antes de publicar."},
+{id:"o-2",c:"ofe",ic:"📦",n:"Biblioteca de vídeos + Nutrición",r:"La biblioteca común de vídeos y el complemento de nutrición juntos.",pr:"Descuento por definir",est:"pro",of:1,inc:["Biblioteca común de vídeos (pago único)","Complemento de nutrición"],d:"Oferta de ejemplo. Las condiciones se definirán antes de publicar."}
+];
+let TND=false,CAT="all",SEL="";
+const rr=()=>{try{render()}catch(e){}};
+const nz=v=>String(v).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const ok=()=>{try{return TND&&ready&&USER&&ROLE==="coach"&&!NUTRI&&!!COACH&&!CL&&!COACH.suspendido&&!(typeof CQE!=="undefined"&&CQE)}catch(e){return false}};
+const have=it=>{try{return it.add&&Array.isArray(COACH.addons)&&COACH.addons.includes(it.add)}catch(e){return false}};
+const badge=it=>it.est==="inc"?'<span class="tnd-b ok">Incluida</span>':have(it)?'<span class="tnd-b ok">Activa</span>':it.of?'<span class="tnd-b of">Oferta · '+P+'</span>':'<span class="tnd-b">'+P+'</span>';
+const card=it=>'<div class="card tnd-k" data-tnd="open" data-id="'+it.id+'" data-c="'+it.c+'" data-q="'+esc(nz(it.n+" "+it.r))+'" role="button" tabindex="0"><div class="tnd-i">'+it.ic+'</div><div><b>'+esc(it.n)+'</b>'+badge(it)+'<small>'+esc(it.r)+'</small><span class="tnd-p">'+esc(it.pr)+'</span></div></div>';
+function view(){
+ const it=ITEMS.find(x=>x.id===SEL);
+ if(it)return '<div class="card tnd-d"><button data-tnd="back">‹ Tienda</button><div class="tnd-i" style="margin-top:12px">'+it.ic+'</div><h2>'+esc(it.n)+' '+badge(it)+'</h2><div>'+esc(it.d)+'</div><b class="tnd-p">'+esc(it.pr)+'</b><ul>'+it.inc.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul><button class="tnd-buy" disabled aria-disabled="true">'+(it.est==="inc"?"Ya incluida":P)+'</button><div class="tnd-n">'+(it.est==="inc"?"":"La compra aún no está activada: no se cobra nada.")+'</div></div>';
+ return '<div class="tnd-h"><div class="sec" style="margin:0">Tienda <span class="script">Nexum</span></div></div><input class="tnd-s" id="tndq" type="search" placeholder="Buscar en la tienda" aria-label="Buscar en la tienda"><div class="tnd-c">'+CATS.map(c=>'<button data-tnd="cat" data-c="'+c[0]+'" class="'+(c[0]===CAT?"on":"")+'">'+c[1]+'</button>').join("")+'</div><div class="tnd-g" id="tndg">'+ITEMS.map(card).join("")+'</div><div class="tnd-n" id="tnde" hidden>No hay resultados.</div><div class="tnd-n">Precios con IVA incluido. Vista previa: las compras se activarán más adelante.</div>';
+}
+function filt(){let q=(document.getElementById("tndq")||{value:""}).value.trim();q=nz(q);let n=0;document.querySelectorAll("#tndg .tnd-k").forEach(e=>{const v=(CAT==="all"||e.dataset.c===CAT)&&(!q||e.dataset.q.includes(q));e.style.display=v?"":"none";if(v)n++});const m=document.getElementById("tnde");if(m)m.hidden=n>0;document.querySelectorAll(".tnd-c button").forEach(b=>b.classList.toggle("on",b.dataset.c===CAT))}
+try{if(typeof NAV_CM!=="undefined"&&Array.isArray(NAV_CM)&&!NAV_CM.some(x=>x[0]==="tnd"))NAV_CM.push(["tnd","Tienda","lib"])}catch(e){}
+if(typeof render0==="function"){const _r=render0;render0=function(){const r=_r.apply(this,arguments);try{if(ok()){const a=document.getElementById("app");if(a){a.innerHTML=view();NAVOK=true;filt()}}}catch(e){console.error("nxTienda",e)}return r}}
+if(typeof navSync==="function"){const _n=navSync;navSync=function(){const r=_n.apply(this,arguments);try{if(ok()){const n=document.getElementById("bnav");if(n){n.querySelectorAll("button.on").forEach(b=>b.classList.remove("on"));const b=n.querySelector('[data-v="tnd"]'),x=n.querySelector("[data-nvx]");if(b)b.classList.add("on");if(x)x.classList.add("on")}}}catch(e){}return r}}
+document.addEventListener("click",ev=>{const t=ev.target;if(!t||!t.closest)return;
+ const a=t.closest("[data-act]");
+ if(a&&a.dataset.act==="tab"&&a.dataset.v==="tnd"){ev.stopImmediatePropagation();ev.preventDefault();try{nvSet(false)}catch(e){}TND=true;SEL="";CAT="all";try{window.scrollTo(0,0)}catch(e){}rr();return}
+ if(TND&&a){TND=false;return}
+ const b=t.closest("[data-tnd]");if(!b||!TND)return;const k=b.dataset.tnd;
+ if(k==="cat"){CAT=b.dataset.c;filt()}else if(k==="open"){SEL=b.dataset.id;rr();window.scrollTo(0,0)}else if(k==="back"){SEL="";rr()}},true);
+document.addEventListener("input",ev=>{if(ev.target&&ev.target.id==="tndq")filt()});
+document.addEventListener("keydown",ev=>{const e=ev.target;if(TND&&(ev.key==="Enter"||ev.key===" ")&&e&&e.dataset&&e.dataset.tnd==="open"){ev.preventDefault();e.click()}});
+})();
+</script>
 </body>
 </html>
