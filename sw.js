@@ -1,6 +1,6 @@
 /* Nexum · service worker (notificaciones push + modo sin conexión) */
-const VER = "nx-2026-12-23-1";
-const CORE = ["./", "index.html", "manifest.webmanifest", "apple-touch-icon.png", "icon-192.png", "icon-512.png"];
+const VER = "nx-2026-12-23-2";
+const CORE = ["./", "index.html", "manifest.webmanifest", "manifest-entrenadores.webmanifest", "manifest-atletas.webmanifest", "apple-touch-icon.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(
@@ -27,8 +27,8 @@ self.addEventListener("fetch", e => {
   if (req.mode === "navigate") {
     e.respondWith(
       fetch(req)
-        .then(r => { if (r.ok) { const c = r.clone(); caches.open(VER).then(x => x.put("index.html", c)); } return r; })
-        .catch(() => caches.match("index.html").then(r => r || caches.match("./")))
+        .then(r => { if (r.ok) { const c = r.clone(); caches.open(VER).then(x => x.put(/^\/(entrenadores|atletas)\.html$/.test(url.pathname) ? url.pathname : "index.html", c)); } return r; })
+        .catch(() => (/^\/(entrenadores|atletas)\.html$/.test(url.pathname) ? caches.match(url.pathname) : Promise.resolve()).then(r => r || caches.match("index.html")).then(r => r || caches.match("./")))
     );
     return;
   }
