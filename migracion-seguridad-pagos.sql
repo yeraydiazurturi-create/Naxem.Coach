@@ -4,15 +4,10 @@
 --
 -- NO está aplicada: Yeray la pega en el editor SQL de Supabase. Es repetible (idempotente).
 --
--- IMPORTANTE (orden): aplícala JUNTO con la publicación del PR 50 (plan único y complementos),
--- que es el que añade en la web la pantalla para activar «Mi biblioteca». Si se aplica antes,
--- un entrenador sin ese complemento no podrá guardar rutinas ni ejercicios propios.
 -- Requiere que ya exista migracion-plan-unico-complementos.sql (coaches.addons y nx_coach_addons).
 --
 -- Qué hace
---   1. «Mi biblioteca» (complemento bib): el servidor exige el complemento para CREAR o EDITAR
---      ejercicios y rutinas propios. Ver y borrar lo ya guardado sigue permitido. La biblioteca
---      común, los vídeos de bienvenida y las recetas no cambian.
+--   1. «Mi biblioteca» es GRATIS (decisión de Yeray, 23 dic): se dejan sus políticas como estaban.
 --   2. Límite de intentos en el acceso de los atletas: 8 contraseñas erróneas seguidas de un mismo
 --      usuario bloquean ese usuario 15 minutos (sirve para client_login y client_gate).
 --   3. El entrenador ya no puede escribir directamente premium, premium_sub_id ni los datos de
@@ -21,7 +16,10 @@
 -- hay que bloquearlos con un cambio aparte (ver informe).
 -- ============================================================================
 
--- ---------- 1. Complemento «Mi biblioteca» exigido por el servidor ----------
+-- ---------- 1. «Mi biblioteca» es GRATIS (decisión de Yeray, 23 dic 2026) ----------
+-- Este apartado primero exigía el complemento «bib» en el servidor; ya no. Aquí se dejan las políticas de la
+-- biblioteca propia exactamente como estaban antes (el entrenador guarda y edita sus ejercicios y rutinas),
+-- también para quien ya aplicó la versión anterior de este archivo. nx_has_addon se queda por si se vuelve a usar.
 create or replace function public.nx_has_addon(p_key text) returns boolean
 language sql stable security definer set search_path = public as $$
   select coalesce(p_key = any (public.nx_coach_addons(auth.uid())), false)
@@ -33,27 +31,23 @@ drop policy if exists library_insert on public.library;
 create policy library_insert on public.library for insert to authenticated
   with check ((coach = (select auth.uid()))
           and (kind <> all (array['recipe'::text, 'routine'::text]))
-          and ((kind <> 'exercise'::text) or (publica = false))
-          and ((kind <> 'exercise'::text) or public.nx_has_addon('bib')));
+          and ((kind <> 'exercise'::text) or (publica = false)));
 
 drop policy if exists library_update on public.library;
 create policy library_update on public.library for update to authenticated
   using ((coach = (select auth.uid())) and (kind <> all (array['recipe'::text, 'routine'::text])))
   with check ((coach = (select auth.uid()))
           and (kind <> all (array['recipe'::text, 'routine'::text]))
-          and ((kind <> 'exercise'::text) or (publica = false))
-          and ((kind <> 'exercise'::text) or public.nx_has_addon('bib')));
+          and ((kind <> 'exercise'::text) or (publica = false)));
 
 drop policy if exists library_routine_own_insert on public.library;
 create policy library_routine_own_insert on public.library for insert to public
-  with check ((coach = (select auth.uid())) and (kind = 'routine'::text) and (publica = false)
-          and public.nx_has_addon('bib'));
+  with check ((coach = (select auth.uid())) and (kind = 'routine'::text) and (publica = false));
 
 drop policy if exists library_routine_own_update on public.library;
 create policy library_routine_own_update on public.library for update to public
   using ((coach = (select auth.uid())) and (kind = 'routine'::text) and (publica = false))
-  with check ((coach = (select auth.uid())) and (kind = 'routine'::text) and (publica = false)
-          and public.nx_has_addon('bib'));
+  with check ((coach = (select auth.uid())) and (kind = 'routine'::text) and (publica = false));
 
 -- ---------- 2. Límite de intentos en el acceso de atletas ----------
 create table if not exists public.client_login_fail (
