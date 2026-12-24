@@ -1,0 +1,29 @@
+{
+ "name": "Nexum Coach",
+ "short_name": "Nexum Coach",
+ "lang": "es",
+ "start_url": "./entrenadores.html",
+ "display": "standalone",
+ "background_color": "#101011",
+ "theme_color": "#101011",
+ "icons": [
+  {
+   "src": "icons/coach-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/coach-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/coach-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "scope": "./",
+ "id": "./entrenadores.html"
+}
