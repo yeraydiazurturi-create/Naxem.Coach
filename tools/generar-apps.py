@@ -15,11 +15,11 @@ for slug, (rol, nombre, ico) in APPS.items():
         global h
         assert h.count(a) == 1, a
         h = h.replace(a, b)
-    sub("<title>Nexum</title>", f"<title>{nombre}</title>")
+    sub("<title>Nexum · App para entrenadores y atletas</title>", f"<title>{nombre}</title>")
     # El icono va incrustado (data:) para que iOS lo lea aunque la web esté protegida o sin red.
     b64 = base64.b64encode((raiz / "icons" / f"{ico}-180.png").read_bytes()).decode()
     uri = "data:image/png;base64," + b64
-    sub('<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">',
+    sub('<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png"><link rel="manifest" href="manifest.webmanifest">',
         f'<link rel="apple-touch-icon" sizes="180x180" href="{uri}"><link rel="icon" type="image/png" href="icons/{ico}-180.png"><link rel="manifest" href="manifest-{slug}.webmanifest"><script>window.NX_FIX="{slug}"</script>')
     sub('<meta name="apple-mobile-web-app-title" content="Nexum">', f'<meta name="apple-mobile-web-app-title" content="{nombre}">')
     (raiz / f"{slug}.html").write_text(h, encoding="utf-8")
