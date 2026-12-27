@@ -1,4 +1,4 @@
-# Nexum · configuración de Netlify (sin paso de compilación: se publica la raíz del repositorio)
+# Visadus · configuración de Netlify (sin paso de compilación: se publica la raíz del repositorio)
 
 [[headers]]
   for = "/*"
