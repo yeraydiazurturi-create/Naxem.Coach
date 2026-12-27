@@ -31,7 +31,7 @@ const hasIncl = (t: Tier) => t.key === "nexum" || Number(t.incl) > 0;
 export const inclOf = (t: Tier): number | null => (hasIncl(t) ? (Number(t.incl) > 0 ? Number(t.incl) : PLAN_INCL) : null);
 export const extraOf = (t: Tier): number => (hasIncl(t) ? (t.extra != null && isFinite(Number(t.extra)) && Number(t.extra) >= 0 ? Number(t.extra) : PLAN_EXTRA) : 0);
 
-export const ADDON_KEYS = ["nut", "herr"]; // «Mi biblioteca» es gratis desde el 27 dic
+export const ADDON_KEYS = ["nut", "hfv", "hrs", "rnk", "cpo", "log", "vid"]; // «Mi biblioteca» es gratis desde el 27 dic
 export type Addon = { k: string; nombre: string; unit: number };
 /** Complementos elegidos por el entrenador con su precio en el periodo (IVA incluido; anual = 10 mensualidades). Los precios salen de la config, nunca del navegador. */
 export function addonLines(chosen: string[] | null | undefined, cfg: Record<string, any> | null | undefined, anual: boolean): Addon[] {
@@ -39,7 +39,7 @@ export function addonLines(chosen: string[] | null | undefined, cfg: Record<stri
   for (const k of ADDON_KEYS) {
     if (!(chosen || []).includes(k)) continue;
     const o = cfg && cfg[k];
-    const m = o && isFinite(Number(o.mensual)) && Number(o.mensual) >= 0 ? Number(o.mensual) : (k === "nut" ? 4.99 : 7.99);
+    const m = o && isFinite(Number(o.mensual)) && Number(o.mensual) >= 0 ? Number(o.mensual) : ({ nut: 4.99, hfv: 7.99, hrs: 9.99, rnk: 1.99, cpo: 1.49, log: 0.49, vid: 0.99 } as Record<string, number>)[k];
     out.push({ k, nombre: (o && o.nombre) || k, unit: Math.round(m * (anual ? 10 : 1) * 100) / 100 });
   }
   return out;

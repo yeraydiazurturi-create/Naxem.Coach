@@ -8365,7 +8365,6 @@ const FNS=[
  {k:"lab",n:"Saltos y sprints",i:"📏",sub:1,d:"Herramientas › saltos, sprints, cambios de dirección y lanzamientos medidos con el vídeo del móvil.",sel:['[data-lab]','[data-act="hsub"][data-v="ss"]','[data-act="hgo"][data-v="ss"]']},
  {k:"logros",n:"Compartir logros",i:"📸",d:"Imagen de la semana, del entreno o del progreso para redes y la comunidad.",sel:['[data-v21="shs"]','[data-v18="share"]']},
  {k:"nlg",n:"Registro de comidas",i:"🥗",d:"Nutrición › diario de comidas con calorías y macros exactos, y la tarjeta «Nutrición de hoy» en Hoy.",sel:['[data-act="tab"][data-v="nlg"]']},
- {k:"stories",n:"Historias",i:"⭕",d:"Círculos de stories de 24 h en Hoy y en el Chat: verlas, publicar y la pestaña «Publicaciones» del historial.",sel:['#sgbar','.hxt']},
  {k:"video",n:"Videollamadas",i:"📹",d:"Enlace de Meet o Zoom en los chats y en el calendario.",sel:['[data-ag="kd"]','.vcbar']},
  {k:"ptp",n:"Anuncio emergente",i:"📢",d:"Cada 2 horas se muestra, a pantalla grande, un anuncio de un patrocinador. Si lo apagas, no sale.",sel:['#ptpop']}];
 let FNP=false,FNB=false,FNSIG="",FNT=0;
@@ -8373,9 +8372,9 @@ try{FNP=localStorage.getItem("nx_fn_prev")==="1"}catch(e){}
 /* valor real del interruptor (si no está en la configuración, la función está activa) */
 function fnVal(k){const f=CFG&&CFG.funciones;return!(f&&typeof f==="object"&&f[k]===false)}
 /* ¿se muestra esta función a quien está usando la app? El administrador lo ve todo salvo que active "ver como los demás". */
-function fnOn(k){if(adLock(k))return false;if(fnVal(k))return true;return!!(ISADM&&!RO&&!FNP)}
+function fnOn(k){if(k==="stories")return false;if(adLock(k))return false;if(fnVal(k))return true;return!!(ISADM&&!RO&&!FNP)}
 function fnStyle(){
- const off=FNS.filter(f=>!fnOn(f.k)||(f.k==="fcz"&&typeof htlAny==="function"&&!htlAny())).concat(adLock("nut")?[{k:"nut",sel:['[data-act="tab"][data-v="nut"]']}]:[]),sig=off.map(f=>f.k).join();if(sig===FNSIG)return;FNSIG=sig;
+ const off=FNS.filter(f=>!fnOn(f.k)||(f.k==="fcz"&&typeof htlAny==="function"&&!htlAny())).concat([{k:"stories",sel:['#sgbar','.hxt']}],adLock("nut")?[{k:"nut",sel:['[data-act="tab"][data-v="nut"]']}]:[]),sig=off.map(f=>f.k).join();if(sig===FNSIG)return;FNSIG=sig;
  let e=document.getElementById("fnoff");if(!e){e=document.createElement("style");e.id="fnoff";document.head.appendChild(e)}
  e.textContent=off.map(f=>f.sel.join(",")+"{display:none!important}").join("\n")}
 /* si alguien estaba dentro de una sección que se apaga, se le lleva a la pantalla madre */
@@ -8410,18 +8409,18 @@ setInterval(fnRefresh,240000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)fnRefresh()});
 Object.assign(window,{fnOn,fnAdmin,nxFn:{on:fnOn,val:fnVal,refresh:fnRefresh,style:fnStyle,flags:()=>FNS.map(f=>f.k),htl:()=>htlAny()}});
 /* ===== Complementos de pago: Nutrición · Herramientas · Mi biblioteca (la biblioteca común es gratis) ===== */
-const AD_DEF=[{k:"nut",n:"Nutrición",i:"🥗",p:4.99,d:"Plan de comidas y registro de comidas (calorías y macros) de tus atletas."},{k:"herr",n:"Herramientas",i:"🧰",p:7.99,d:"Zonas de FC, VAM y VO₂máx, 1RM por velocidad, saltos y sprints."}]
-const AD_KEY={nlg:"nut",nut:"nut",fcz:"herr",hfc:"herr",hvam:"herr",hrm:"herr",lab:"herr"};
+const AD_DEF=[{k:"nut",n:"Nutrición",i:"🥗",p:4.99,d:"Plan de comidas y registro de comidas (calorías y macros) de tus atletas."},{k:"hfv",n:"Zonas de FC y VAM/VO₂máx",i:"❤️",p:7.99,d:"Calculadora de zonas de frecuencia cardiaca y analizador de VAM y VO₂máx."},{k:"hrs",n:"1RM y saltos/sprints",i:"🏋️",p:9.99,d:"1RM por velocidad de la barra y medición de saltos y sprints con el vídeo del móvil."},{k:"rnk",n:"Ranking",i:"🏆",p:1.99,d:"Compara los tests de cada atleta con los de su grupo."},{k:"cpo",n:"Cuerpo (mapa muscular)",i:"💪",p:1.49,d:"Mapa muscular: estímulo, fuerza relativa y recuperación."},{k:"log",n:"Compartir logros",i:"📸",p:0.49,d:"Imagen de la semana, del entreno o del progreso para redes."},{k:"vid",n:"Videollamadas",i:"📹",p:0.99,d:"Enlace de Meet o Zoom en los chats y en el calendario."}]
+const AD_KEY={nlg:"nut",nut:"nut",hfc:"hfv",hvam:"hfv",hrm:"hrs",lab:"hrs",rnk:"rnk",cpo:"cpo",logros:"log",video:"vid"};
 let ADC,ADCB=false,ADB=false,ADM="";
 /* precio y nombre: salen de la configuración (clave `complementos`) y, si no está, de los valores por defecto */
 function adList(){const c=CFG&&CFG.complementos&&typeof CFG.complementos==="object"?CFG.complementos:{};return AD_DEF.map(a=>{const o=c[a.k]||{};return Object.assign({},a,{p:isFinite(+o.mensual)&&o.mensual!==""&&o.mensual!=null&&+o.mensual>=0?+o.mensual:a.p})})}
 const adCobro=()=>!!(CFG&&CFG.cobro_entrenadores===true);
 /* el complemento cuenta como contratado si el entrenador lo eligió y, con los cobros encendidos, su suscripción está en marcha */
-function adOwn(g){const a=COACH&&COACH.addons;if(!Array.isArray(a)||!a.includes(g))return false;return!adCobro()||["active","trialing","gratis","past_due"].includes(COACH.sub_estado||"")}
+function adOwn(g){const a=COACH&&COACH.addons;if(!Array.isArray(a)||!(a.includes(g)||((g==="hfv"||g==="hrs")&&a.includes("herr"))))return false;return!adCobro()||["active","trialing","gratis","past_due"].includes(COACH.sub_estado||"")}
 /* ¿está bloqueada esta función para quien usa la app? El administrador y las nutricionistas lo ven todo; los atletas sin entrenador no dependen de ningún entrenador */
-function adLock(k){const g=AD_KEY[k];if(!g||ISADM||NUTRI)return false;
+function adLock(k){if(k==="fcz")return!ISADM&&!NUTRI&&adLock("hfc")&&adLock("hrm");const g=AD_KEY[k];if(!g||ISADM||NUTRI)return false;
  if(ROLE==="coach")return!!COACH&&!adOwn(g);
- if(ROLE==="client"&&!SOLO()&&CL){if(ADC===undefined&&!ADCB)adLoadC();return Array.isArray(ADC)?!ADC.includes(g):false}
+ if(ROLE==="client"&&!SOLO()&&CL){if(ADC===undefined&&!ADCB)adLoadC();return Array.isArray(ADC)?!(ADC.includes(g)||((g==="hfv"||g==="hrs")&&ADC.includes("herr"))):false}
  return false}
 /* el atleta lee los complementos de su entrenador (si no los tiene, no ve esas secciones) */
 async function adLoadC(){if(ADCB||!CL)return;ADCB=true;try{const r=await SB.rpc("client_addons",{p_u:CL.usr,p_p:CL.pwd});ADC=r.error?null:(Array.isArray(r.data)?r.data:null)}catch(e){ADC=null}ADCB=false;fnRefresh&&fnRefresh();render()}
@@ -10857,18 +10856,21 @@ body.a-coach .card input,body.a-coach .card select,body.a-coach .card textarea{b
 /* ===== Tienda de Nexum (borrador): planes, nutrición, herramientas, vídeos y ofertas =====
    Solo catálogo: los botones de compra están desactivados (no hay cobros, ni SQL, ni llamadas a Supabase). */
 (function(){
-const CATS=[["all","Todo"],["ofe","Ofertas"],["pla","Planes"],["nut","Nutrición"],["her","Herramientas"],["vid","Vídeos"]];
+const CATS=[["all","Todo"],["ofe","Ofertas"],["pla","Planes"],["nut","Nutrición"],["her","Herramientas"],["fun","Funciones"],["vid","Vídeos"]];
 const P="Próximamente";
 /* est: "inc" incluida en el plan · "pro" próximamente · "add" complemento (se lee COACH.addons si existe) */
 const ITEMS=[
-{id:"plan-nexum",pk:"extra",c:"pla",ic:"🏆",n:"Plan Nexum",r:"Todo lo esencial, gratis hasta 10 atletas.",est:"inc",img:["plan-1"],inc:["Atletas, agenda y chat","Sesiones, carga y diario","Tests y protocolo","Biblioteca común de ejercicios","Videollamadas y grupos"],d:"El plan único de Nexum. Empiezas gratis con hasta 10 atletas y solo pagas cuando creces: cada atleta extra suma una pequeña cuota mensual. Sin permanencia y sin tarjeta para empezar."},
+{id:"plan-nexum",pk:"extra",c:"pla",ic:"🏆",n:"Plan Nexum",r:"Todo lo esencial, gratis hasta 10 atletas.",est:"inc",img:["plan-1"],inc:["Atletas, agenda y chat","Sesiones, carga y diario","Tests y protocolo","Biblioteca común y Mi biblioteca","Cuestionario y cobros a tus atletas"],d:"El plan único de Nexum. Empiezas gratis con hasta 10 atletas y solo pagas cuando creces: cada atleta extra suma una pequeña cuota mensual. Sin permanencia y sin tarjeta para empezar."},
 {id:"plan-prem",pk:"premium",c:"pla",ic:"⭐",n:"Premium para atletas",r:"Para quien entrena sin entrenador.",est:"pro",img:["prem-1"],inc:["Entrenamiento y seguimiento por tu cuenta","Evolución, diario y estadísticas","Sin necesidad de entrenador"],d:"Suscripción para atletas que quieren organizar su propio entrenamiento y ver su evolución sin depender de un entrenador."},
 {id:"nut",c:"nut",ic:"🥗",n:"Nutrición",r:"Diario de comidas, calorías y macros.",est:"add",add:"nut",img:["nut-1","nut-2"],inc:["Registro de comidas con calorías y macros exactos","Objetivo diario de energía y macronutrientes","Tarjeta «Nutrición de hoy» en la pantalla de inicio","Plan de comidas para cada atleta"],d:"Lleva el control de lo que come cada atleta: registra desayuno, comida, merienda y cena, y compara con su objetivo del día. Tú ves su seguimiento y ellos ven su progreso en la app."},
-{id:"herr",c:"her",ic:"🧰",n:"Herramientas",r:"Cuatro herramientas de rendimiento.",est:"add",add:"herr",img:["menu-1"],inc:["Zonas de frecuencia cardiaca","VAM y VO₂máx","1RM por velocidad","Saltos y sprints"],d:"Un menú con las cuatro herramientas de rendimiento de Nexum. Con una sola suscripción las tienes todas, para ti y para tus atletas. Mientras no la tengas, el menú Herramientas no aparece en tu app."},
-{id:"h-fc",c:"her",ic:"❤️",n:"Zonas de FC",r:"Tus 5 zonas de frecuencia cardiaca.",est:"add",add:"herr",img:["fc-1","fc-2"],inc:["Cálculo de FC máxima por edad (Tanaka), 220 − edad o valor propio","Reserva cardiaca y método Karvonen","5 zonas de entrenamiento editables"],d:"Calcula las zonas de frecuencia cardiaca con el método Karvonen a partir de la FC en reposo y la FC máxima. Cada zona incluye para qué sirve, y puedes ajustar los porcentajes. Se incluye en el complemento «Herramientas»."},
-{id:"h-vam",c:"her",ic:"🏃",n:"VAM y VO₂máx",r:"Mide tu resistencia aeróbica.",est:"add",add:"herr",img:["vam-1","vam-2"],inc:["Cooper 12 min, test de 6 min, course navette y Yo-Yo IR1","VAM, VO₂máx y velocidad máxima de sprint (MSS)","Veredicto, zonas y histórico de evaluaciones"],d:"Introduce el resultado de un test de campo y obtén la VAM, el VO₂máx y las zonas de carrera, con un veredicto claro y el histórico de tus evaluaciones. Se incluye en el complemento «Herramientas»."},
-{id:"h-rm",c:"her",ic:"🏋️",n:"1RM por velocidad",r:"Tu 1RM a partir de la velocidad de la barra.",est:"add",add:"herr",img:["rm-1","rm-2"],inc:["Estima el 1RM con la carga y la velocidad de la barra","Perfil carga-velocidad por ejercicio","Sin necesidad de ir al máximo"],d:"Estima tu repetición máxima a partir de la carga y la velocidad media de la barra, sin tener que levantar al máximo. Se incluye en el complemento «Herramientas»."},
-{id:"h-ss",c:"her",ic:"📏",n:"Saltos y sprints",r:"Mide con el vídeo del móvil.",est:"add",add:"herr",img:["ss-1","ss-2"],inc:["Saltos, sprints, cambios de dirección y lanzamientos","Medición con el vídeo del móvil","Resultados guardados por atleta"],d:"Graba un salto, un sprint o un cambio de dirección con el móvil y mide el resultado sobre el propio vídeo. Se incluye en el complemento «Herramientas»."},
+{id:"h-fc",c:"her",ic:"❤️",n:"Zonas de FC",r:"Tus 5 zonas de frecuencia cardiaca.",est:"add",add:"hfv",img:["fc-1","fc-2"],inc:["Cálculo de FC máxima por edad (Tanaka), 220 − edad o valor propio","Reserva cardiaca y método Karvonen","5 zonas de entrenamiento editables"],d:"Calcula las zonas de frecuencia cardiaca con el método Karvonen a partir de la FC en reposo y la FC máxima. Cada zona incluye para qué sirve, y puedes ajustar los porcentajes. Va junto con «VAM y VO₂máx» en un mismo complemento."},
+{id:"h-vam",c:"her",ic:"🏃",n:"VAM y VO₂máx",r:"Mide tu resistencia aeróbica.",est:"add",add:"hfv",img:["vam-1","vam-2"],inc:["Cooper 12 min, test de 6 min, course navette y Yo-Yo IR1","VAM, VO₂máx y velocidad máxima de sprint (MSS)","Veredicto, zonas y histórico de evaluaciones"],d:"Introduce el resultado de un test de campo y obtén la VAM, el VO₂máx y las zonas de carrera, con un veredicto claro y el histórico de tus evaluaciones. Va junto con «Zonas de FC» en un mismo complemento."},
+{id:"h-rm",c:"her",ic:"🏋️",n:"1RM por velocidad",r:"Tu 1RM a partir de la velocidad de la barra.",est:"add",add:"hrs",img:["rm-1","rm-2"],inc:["Estima el 1RM con la carga y la velocidad de la barra","Perfil carga-velocidad por ejercicio","Sin necesidad de ir al máximo"],d:"Estima tu repetición máxima a partir de la carga y la velocidad media de la barra, sin tener que levantar al máximo. Va junto con «Saltos y sprints» en un mismo complemento."},
+{id:"h-ss",c:"her",ic:"📏",n:"Saltos y sprints",r:"Mide con el vídeo del móvil.",est:"add",add:"hrs",img:["ss-1","ss-2"],inc:["Saltos, sprints, cambios de dirección y lanzamientos","Medición con el vídeo del móvil","Resultados guardados por atleta"],d:"Graba un salto, un sprint o un cambio de dirección con el móvil y mide el resultado sobre el propio vídeo. Va junto con «1RM por velocidad» en un mismo complemento."},
+{id:"f-rnk",c:"fun",ic:"🏆",n:"Ranking",r:"Compara a cada atleta con su grupo.",est:"add",add:"rnk",inc:["Ranking por test y por grupo","Compara el progreso entre atletas"],d:"Compara los resultados de los tests de cada atleta con los de su grupo. Mientras no lo tengas, la sección no aparece en tu app."},
+{id:"f-cpo",c:"fun",ic:"💪",n:"Cuerpo",r:"Mapa muscular de cada atleta.",est:"add",add:"cpo",inc:["Estímulo por músculo","Fuerza relativa","Recuperación"],d:"Un mapa muscular que muestra el estímulo, la fuerza relativa y la recuperación de cada atleta."},
+{id:"f-log",c:"fun",ic:"📸",n:"Compartir logros",r:"Imágenes para redes y comunidad.",est:"add",add:"log",inc:["Imagen de la semana","Imagen del entreno","Imagen del progreso"],d:"Genera imágenes de la semana, del entreno o del progreso para compartir en redes y en la comunidad."},
+{id:"f-vid",c:"fun",ic:"📹",n:"Videollamadas",r:"Meet o Zoom desde el chat.",est:"add",add:"vid",inc:["Enlace de Meet o Zoom en los chats","Enlace en el calendario"],d:"Añade un enlace de videollamada (Meet o Zoom) en los chats y en el calendario."},
 {id:"h-bib",c:"her",ic:"📚",n:"Mi biblioteca",r:"Tus propios ejercicios y rutinas.",est:"inc",inc:["Ejercicios propios con vídeo","Rutinas reutilizables","Compartir con tus atletas"],d:"Gratis para todos los entrenadores, igual que la biblioteca común de ejercicios."},
 {id:"v-bib",pk:"video_lib",c:"vid",ic:"🎬",n:"Biblioteca común de vídeos",r:"Toda la biblioteca de vídeos de Nexum.",est:"pro",inc:["Toda la biblioteca común de vídeos","Suscripción mensual del entrenador, sin permanencia","Úsalos con cualquiera de tus atletas"],d:"Suscripción mensual por el acceso a la biblioteca común de vídeos de Nexum."},
 {id:"o-1",c:"ofe",ic:"🎁",n:"Oferta de lanzamiento",r:"Primer mes de complementos con descuento.",est:"pro",of:1,inc:["Válida para entrenadores nuevos"],d:"Oferta de ejemplo. Las condiciones se definirán antes de publicar."},
@@ -10904,7 +10906,7 @@ function adminCard(){
  return'<div class="card"><b>Editar precios (IVA incluido)</b>'
   +f("tp_extra","Cliente extra (desde el cliente "+(+t.incl+1)+")",t.extra,"€ al mes por atleta")
   +f("tp_nut","Nutrición",pv("nut"),"€ al mes")
-  +f("tp_herr","Herramientas (las cuatro)",pv("herr"),"€ al mes")
+  +L.filter(a=>a.k!=="nut").map(a=>f("tp_a_"+a.k,a.n,a.p,"€ al mes")).join("")
   +f("tp_vid","Biblioteca común de vídeos",num(TT().video_lib,3.99),"€ al mes por entrenador")
   +f("tp_prem","Premium para atletas",num(TT().premium,4.99),"€ al mes")
   +'<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input id="tp_buy" type="checkbox"'+(compraOn()?" checked":"")+'> Permitir que los entrenadores compren en la tienda</label><small>Apagado: los botones salen como «Próximamente» y no se cobra nada.</small>'
@@ -10912,12 +10914,12 @@ function adminCard(){
   +'<div class="bar" style="margin:12px 0 0"><button class="on" data-tnd="save"'+(TBUSY?" disabled":"")+'>Guardar</button><button data-tnd="cancel">Cancelar</button></div></div>'}
 async function saveP(){
  const g=i=>(document.getElementById(i)||{}).value,n=i=>+String(g(i)).replace(",","."),bad=v=>!isFinite(v)||v<0||v>1000;
- const ex=n("tp_extra"),nu=n("tp_nut"),he=n("tp_herr"),vi=n("tp_vid"),pr=n("tp_prem"),bu=!!(document.getElementById("tp_buy")||{}).checked;
- if([ex,nu,he,vi,pr].some(bad)){TMSG="Cada precio debe estar entre 0 y 1000 €.";rr();return}
+ const ex=n("tp_extra"),nu=n("tp_nut"),vi=n("tp_vid"),pr=n("tp_prem"),bu=!!(document.getElementById("tp_buy")||{}).checked;
+ if([ex,nu,vi,pr].concat(adl().filter(a=>a.k!=="nut").map(a=>n("tp_a_"+a.k))).some(bad)){TMSG="Cada precio debe estar entre 0 y 1000 €.";rr();return}
  if(bu&&!compraOn()&&!confirm("Vas a permitir que los entrenadores compren en la tienda. ¿Seguro?"))return;
  TBUSY=true;TMSG="";rr();
  try{
-  const t=Object.assign({},tier(),{extra:ex}),C={};adl().forEach(a=>{C[a.k]={nombre:a.n,mensual:a.k==="nut"?nu:a.k==="herr"?he:a.p}});
+  const t=Object.assign({},tier(),{extra:ex}),C={};adl().forEach(a=>{C[a.k]={nombre:a.n,mensual:a.k==="nut"?nu:n("tp_a_"+a.k)}});
   const r0=await SB.rpc("admin_set_pricing",{p_tiers:[t],p_complementos:C});if(r0.error)throw r0.error;
   const r1=await SB.rpc("admin_set_tienda",{p:{compra:bu,video_lib:vi,premium:pr}});if(r1.error)throw r1.error;
   if(typeof cfgLoad==="function")await cfgLoad();TE=false;TMSG="Precios guardados."}
