@@ -70,9 +70,14 @@ Deno.serve(async (req) => {
     uid = u?.user?.id || null;
     if (!uid) return J({ error: "No autorizado" }, 401);
   }
-  const items: any[] = Array.isArray(body.items) ? body.items : [body];
+  // Un entrenador (no la base de datos) manda como mucho 10 correos por llamada y 40 al día
+  const items: any[] = (Array.isArray(body.items) ? body.items : [body]).slice(0, internal ? 200 : 10);
+  if (!internal && items.length) {
+    const { data: okq } = await db.rpc("nx_mail_take", { p_owner: uid, p_n: items.length, p_max: 40 });
+    if (!okq) return J({ error: "Has llegado al límite diario de correos. Inténtalo mañana." }, 429);
+  }
   const out: any[] = [];
-  for (const it of items.slice(0, 200)) {
+  for (const it of items) {
     try {
       let to = String(it.to || "").trim(), data = it.data || {}, tpl = it.template;
       if (!internal) {

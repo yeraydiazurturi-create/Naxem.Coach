@@ -1,7 +1,7 @@
-// Edge Function: coach-billing  (JWT: activado)  ·  v3 (plan único + complementos)
+// Edge Function: coach-billing  (JWT: activado)  ·  v4 (plan único + complementos, IVA incluido)
 // El ENTRENADOR paga su plan de Nexum con una suscripción de Stripe.
 // Plan único: gratis hasta 10 clientes; cada cliente a partir del 11 cuesta +2,49 €/mes (anual = 10 mensualidades). Se edita en Administración (config `coach_tiers`).
-// Complementos de pago (config `complementos`, elegidos en coaches.addons): nutrición (nut), herramientas (herr) y biblioteca personal (bib); cada uno es una línea más de la suscripción.
+// Complementos de pago (config `complementos`, elegidos en coaches.addons): nutrición (nut, 4,99 €) y herramientas (herr, 7,99 €); «Mi biblioteca» es gratis. Todos los precios llevan el IVA incluido.
 // acciones:
 //   "checkout" → empezar la suscripción (la prueba gratuita se respeta; con un código del 100 % sin fin no se cobra nada)
 //   "change"   → cambiar de tramo o de periodo con la suscripción ya en marcha (prorrateo de Stripe)
@@ -31,15 +31,15 @@ const hasIncl = (t: Tier) => t.key === "nexum" || Number(t.incl) > 0;
 export const inclOf = (t: Tier): number | null => (hasIncl(t) ? (Number(t.incl) > 0 ? Number(t.incl) : PLAN_INCL) : null);
 export const extraOf = (t: Tier): number => (hasIncl(t) ? (t.extra != null && isFinite(Number(t.extra)) && Number(t.extra) >= 0 ? Number(t.extra) : PLAN_EXTRA) : 0);
 
-export const ADDON_KEYS = ["nut", "herr", "bib"];
+export const ADDON_KEYS = ["nut", "herr"]; // «Mi biblioteca» es gratis desde el 27 dic
 export type Addon = { k: string; nombre: string; unit: number };
-/** Complementos elegidos por el entrenador con su precio en el periodo (sin IVA; anual = 10 mensualidades). Los precios salen de la config, nunca del navegador. */
+/** Complementos elegidos por el entrenador con su precio en el periodo (IVA incluido; anual = 10 mensualidades). Los precios salen de la config, nunca del navegador. */
 export function addonLines(chosen: string[] | null | undefined, cfg: Record<string, any> | null | undefined, anual: boolean): Addon[] {
   const out: Addon[] = [];
   for (const k of ADDON_KEYS) {
     if (!(chosen || []).includes(k)) continue;
     const o = cfg && cfg[k];
-    const m = o && isFinite(Number(o.mensual)) && Number(o.mensual) >= 0 ? Number(o.mensual) : 9.9;
+    const m = o && isFinite(Number(o.mensual)) && Number(o.mensual) >= 0 ? Number(o.mensual) : (k === "nut" ? 4.99 : 7.99);
     out.push({ k, nombre: (o && o.nombre) || k, unit: Math.round(m * (anual ? 10 : 1) * 100) / 100 });
   }
   return out;
@@ -49,10 +49,10 @@ export const extraClients = (t: Tier, clientes: number): number => {
   const i = inclOf(t);
   return i == null ? 0 : Math.max(0, clientes - i);
 };
-/** Precio de UN cliente extra en el periodo (sin IVA). Anual = 10 mensualidades, igual que el plan. */
+/** Precio de UN cliente extra en el periodo (IVA incluido). Anual = 10 mensualidades, igual que el plan. */
 export const extraUnit = (t: Tier, anual: boolean): number => Math.round(extraOf(t) * (anual ? 10 : 1) * 100) / 100;
 
-/** Precio del periodo (sin IVA). Anual = precio anual del tramo, o 10 mensualidades si no está definido. */
+/** Precio del periodo (IVA incluido). Anual = precio anual del tramo, o 10 mensualidades si no está definido. */
 export function tierPrice(t: Tier, anual: boolean): number {
   if (!anual) return Number(t.mensual);
   const a = Number(t.anual);
@@ -112,13 +112,13 @@ async function stripe(path: string, params?: Record<string, string>, method = "P
   return d;
 }
 
-// Tipo de IVA fijo (no incluido en el precio). Se crea una vez y se reutiliza.
+// Tipo de IVA fijo, INCLUIDO en el precio (Stripe lo desglosa en la factura). Se crea una vez y se reutiliza.
 async function taxRate(pct: number): Promise<string> {
   const l = await stripe("/tax_rates?active=true&limit=100", undefined, "GET");
-  const f = (l.data || []).find((t: any) => Number(t.percentage) === pct && !t.inclusive && t.metadata && t.metadata.nexum === "iva");
+  const f = (l.data || []).find((t: any) => Number(t.percentage) === pct && t.inclusive === true && t.metadata && t.metadata.nexum === "iva_inc");
   if (f) return f.id;
   const c = await stripe("/tax_rates", {
-    display_name: "IVA", percentage: String(pct), inclusive: "false", country: "ES", "metadata[nexum]": "iva",
+    display_name: "IVA", percentage: String(pct), inclusive: "true", country: "ES", "metadata[nexum]": "iva_inc",
   });
   return c.id;
 }
