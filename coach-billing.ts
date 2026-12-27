@@ -1,11 +1,12 @@
-// Edge Function: coach-billing  (JWT: activado)  ·  v2 (tramos por nº de clientes)
+// Edge Function: coach-billing  (JWT: activado)  ·  v3 (plan único + complementos)
 // El ENTRENADOR paga su plan de Nexum con una suscripción de Stripe.
-// Planes: Inicio (hasta 10 clientes) · Crece (hasta 20) · Pro (21 a 30; cada cliente a partir del 31 cuesta +2,49 €/mes), cada uno mensual o anual. Se editan en Administración (config `coach_tiers`).
+// Plan único: gratis hasta 10 clientes; cada cliente a partir del 11 cuesta +2,49 €/mes (anual = 10 mensualidades). Se edita en Administración (config `coach_tiers`).
+// Complementos de pago (config `complementos`, elegidos en coaches.addons): nutrición (nut), herramientas (herr) y biblioteca personal (bib); cada uno es una línea más de la suscripción.
 // acciones:
 //   "checkout" → empezar la suscripción (la prueba gratuita se respeta; con un código del 100 % sin fin no se cobra nada)
 //   "change"   → cambiar de tramo o de periodo con la suscripción ya en marcha (prorrateo de Stripe)
 //   "portal"   → gestionar tarjeta, facturas y cancelación
-//   "sync"     → (Pro) ajustar la línea de clientes extra (>30) al nº actual de clientes
+//   "sync"     → ajustar las líneas de clientes extra (>10) y de complementos a la situación actual del entrenador
 // El precio sale SIEMPRE de la base de datos (config coach_tiers), nunca del navegador.
 // Antes de cobrar se exige: cobros activados por el administrador, términos aceptados (versión vigente), datos de facturación del entrenador
 // (NIF válido, nombre y dirección) y que el nº de clientes quepa en el tramo.
@@ -23,11 +24,26 @@ const fail = (error: string, code: string, s = 409) => json({ error, code }, s);
 // ---------- lógica pura (se prueba aparte) ----------
 export type Tier = { key: string; nombre: string; max: number | null; mensual: number; anual?: number | null; incl?: number | null; extra?: number | null };
 
-/** Pro incluye hasta 30 clientes (config `incl`); cada cliente de más cuesta 2,49 €/mes (config `extra`). Los demás planes no tienen extra. */
-export const PRO_INCL = 30;
-export const PRO_EXTRA = 2.49;
-export const inclOf = (t: Tier): number | null => (t.key === "pro" ? (Number(t.incl) > 0 ? Number(t.incl) : PRO_INCL) : null);
-export const extraOf = (t: Tier): number => (t.key === "pro" ? (t.extra != null && isFinite(Number(t.extra)) && Number(t.extra) >= 0 ? Number(t.extra) : PRO_EXTRA) : 0);
+/** El plan único incluye hasta 10 clientes gratis (config `incl`); cada cliente de más cuesta 2,49 €/mes (config `extra`). */
+export const PLAN_INCL = 10;
+export const PLAN_EXTRA = 2.49;
+const hasIncl = (t: Tier) => t.key === "nexum" || Number(t.incl) > 0;
+export const inclOf = (t: Tier): number | null => (hasIncl(t) ? (Number(t.incl) > 0 ? Number(t.incl) : PLAN_INCL) : null);
+export const extraOf = (t: Tier): number => (hasIncl(t) ? (t.extra != null && isFinite(Number(t.extra)) && Number(t.extra) >= 0 ? Number(t.extra) : PLAN_EXTRA) : 0);
+
+export const ADDON_KEYS = ["nut", "herr", "bib"];
+export type Addon = { k: string; nombre: string; unit: number };
+/** Complementos elegidos por el entrenador con su precio en el periodo (sin IVA; anual = 10 mensualidades). Los precios salen de la config, nunca del navegador. */
+export function addonLines(chosen: string[] | null | undefined, cfg: Record<string, any> | null | undefined, anual: boolean): Addon[] {
+  const out: Addon[] = [];
+  for (const k of ADDON_KEYS) {
+    if (!(chosen || []).includes(k)) continue;
+    const o = cfg && cfg[k];
+    const m = o && isFinite(Number(o.mensual)) && Number(o.mensual) >= 0 ? Number(o.mensual) : 9.9;
+    out.push({ k, nombre: (o && o.nombre) || k, unit: Math.round(m * (anual ? 10 : 1) * 100) / 100 });
+  }
+  return out;
+}
 /** Clientes por encima de lo incluido en el plan (0 si no hay extra). */
 export const extraClients = (t: Tier, clientes: number): number => {
   const i = inclOf(t);
@@ -68,8 +84,19 @@ export function limiteOk(tier: Tier, clientes: number): boolean {
 async function extraProduct(): Promise<string> {
   const f = await stripe("/products/search?query=" + encodeURIComponent("metadata['nx']:'extra' AND active:'true'"), undefined, "GET");
   if (f?.data?.[0]?.id) return f.data[0].id;
-  const c = await stripe("/products", { name: "Nexum · cliente extra (Pro)", "metadata[nx]": "extra" });
+  const c = await stripe("/products", { name: "Nexum · cliente extra", "metadata[nx]": "extra" });
   return c.id;
+}
+/** Producto de Stripe de un complemento (se busca por metadata y, si no existe, se crea). */
+async function addonProduct(k: string, nombre: string): Promise<string> {
+  const f = await stripe("/products/search?query=" + encodeURIComponent(`metadata['nx']:'addon_${k}' AND active:'true'`), undefined, "GET");
+  if (f?.data?.[0]?.id) return f.data[0].id;
+  const c = await stripe("/products", { name: "Nexum · complemento " + nombre, "metadata[nx]": "addon_" + k });
+  return c.id;
+}
+async function addonCfg(db: any): Promise<Record<string, any>> {
+  const { data } = await db.from("app_config").select("value").eq("key", "complementos").maybeSingle();
+  return data && data.value && typeof data.value === "object" ? data.value : {};
 }
 
 async function stripe(path: string, params?: Record<string, string>, method = "POST") {
@@ -117,7 +144,7 @@ Deno.serve(async (req) => {
       return json({ url: p.url });
     }
 
-    // "sync": con la suscripción en marcha en Pro, ajusta la línea de clientes extra al nº actual de clientes (se llama al añadir/borrar clientes)
+    // "sync": con la suscripción en marcha, ajusta la línea de clientes extra y las de complementos a la situación actual (se llama al añadir/borrar clientes o al cambiar complementos)
     if (action === "sync") {
       if (!co.stripe_subscription_id || !["active", "trialing"].includes(co.sub_estado || "")) return json({ ok: true, skipped: true });
       const { data: tr } = await db.rpc("nx_tier", { p_key: co.plan || "" });
@@ -125,27 +152,55 @@ Deno.serve(async (req) => {
       const tt = tr as Tier;
       const { count: n2 } = await db.from("clients").select("id", { count: "exact", head: true }).or(`coach.eq.${co.id},coach_id.eq.${co.id}`);
       const sb = await stripe("/subscriptions/" + co.stripe_subscription_id, undefined, "GET");
-      const base = sb.items?.data?.[0];
-      const ex = (sb.items?.data || []).find((i: any) => i.metadata?.nx === "extra");
-      const want = extraClients(tt, n2 || 0);
-      if (!base || (!ex && want === 0) || (ex && Number(ex.quantity) === want)) return json({ ok: true, extra: want, changed: false });
+      const base = sb.items?.data?.find((i: any) => !i.metadata?.nx) || sb.items?.data?.[0];
+      if (!base) return json({ ok: true, skipped: true });
       const anualS = (base.price?.recurring?.interval || "month") === "year";
       const { data: cf } = await db.from("app_config").select("value").eq("key", "nexum_iva").maybeSingle();
       const ivaS = cf && isFinite(Number(cf.value)) ? Number(cf.value) : 21;
       const taxS = ivaS > 0 ? await taxRate(ivaS) : "";
+      // Lo que debe haber: [clave, cantidad, precio unitario, producto]
+      const want: { nx: string; qty: number; unit: number; product: () => Promise<string> }[] = [];
+      const exW = extraClients(tt, n2 || 0);
+      if (exW > 0) want.push({ nx: "extra", qty: exW, unit: extraUnit(tt, anualS), product: extraProduct });
+      for (const a of addonLines(co.addons, await addonCfg(db), anualS)) want.push({ nx: "addon_" + a.k, qty: 1, unit: a.unit, product: () => addonProduct(a.k, a.nombre) });
+      const have: any[] = (sb.items?.data || []).filter((i: any) => i.id !== base.id && String(i.metadata?.nx || "") !== "");
       const up: Record<string, string> = { proration_behavior: "create_prorations" };
-      if (want > 0 && ex) { up["items[0][id]"] = ex.id; up["items[0][quantity]"] = String(want); }
-      else if (want > 0) {
-        up["items[0][quantity]"] = String(want);
-        up["items[0][price_data][currency]"] = "eur";
-        up["items[0][price_data][product]"] = await extraProduct();
-        up["items[0][price_data][unit_amount]"] = String(centsOf(extraUnit(tt, anualS)));
-        up["items[0][price_data][recurring][interval]"] = anualS ? "year" : "month";
-        up["items[0][metadata][nx]"] = "extra";
-        if (taxS) up["items[0][tax_rates][0]"] = taxS;
-      } else { up["items[0][id]"] = ex.id; up["items[0][deleted]"] = "true"; }
+      let n = 0, changed = false;
+      for (const w of want) {
+        const h = have.find((i: any) => i.metadata?.nx === w.nx);
+        if (h) {
+          if (Number(h.quantity) !== w.qty || Number(h.price?.unit_amount) !== centsOf(w.unit)) {
+            // Si cambia el precio hay que sustituir la línea: se borra la antigua y se crea otra
+            if (Number(h.price?.unit_amount) !== centsOf(w.unit)) {
+              up[`items[${n}][id]`] = h.id; up[`items[${n}][deleted]`] = "true"; n++;
+              up[`items[${n}][quantity]`] = String(w.qty);
+              up[`items[${n}][price_data][currency]`] = "eur";
+              up[`items[${n}][price_data][product]`] = await w.product();
+              up[`items[${n}][price_data][unit_amount]`] = String(centsOf(w.unit));
+              up[`items[${n}][price_data][recurring][interval]`] = anualS ? "year" : "month";
+              up[`items[${n}][metadata][nx]`] = w.nx;
+              if (taxS) up[`items[${n}][tax_rates][0]`] = taxS;
+              n++;
+            } else { up[`items[${n}][id]`] = h.id; up[`items[${n}][quantity]`] = String(w.qty); n++; }
+            changed = true;
+          }
+        } else {
+          up[`items[${n}][quantity]`] = String(w.qty);
+          up[`items[${n}][price_data][currency]`] = "eur";
+          up[`items[${n}][price_data][product]`] = await w.product();
+          up[`items[${n}][price_data][unit_amount]`] = String(centsOf(w.unit));
+          up[`items[${n}][price_data][recurring][interval]`] = anualS ? "year" : "month";
+          up[`items[${n}][metadata][nx]`] = w.nx;
+          if (taxS) up[`items[${n}][tax_rates][0]`] = taxS;
+          n++; changed = true;
+        }
+      }
+      for (const h of have) {
+        if (!want.some((w) => w.nx === h.metadata?.nx)) { up[`items[${n}][id]`] = h.id; up[`items[${n}][deleted]`] = "true"; n++; changed = true; }
+      }
+      if (!changed) return json({ ok: true, extra: exW, changed: false });
       await stripe("/subscriptions/" + co.stripe_subscription_id, up);
-      return json({ ok: true, extra: want, changed: true });
+      return json({ ok: true, extra: exW, addons: want.filter((w) => w.nx !== "extra").length, changed: true });
     }
 
     if (action !== "checkout" && action !== "change") return json({ error: "acción desconocida" }, 400);
@@ -178,6 +233,13 @@ Deno.serve(async (req) => {
       return json({ free: true });
     }
 
+    const acfg = await addonCfg(db);
+    const exCheck = extraClients(t, nCl || 0);
+    const adCheck = addonLines(co.addons, acfg, anual);
+    if (action === "checkout" && Number(t.mensual) === 0 && exCheck === 0 && adCheck.length === 0) {
+      return json({ free: true, msg: `Tu plan es gratuito hasta ${inclOf(t) ?? PLAN_INCL} clientes: no hace falta pagar nada.` });
+    }
+
     if (cfg.cobro_entrenadores !== true) {
       return fail("Los cobros de planes aún no están activados. Puedes seguir usando Nexum durante tu prueba.", "COBRO_OFF");
     }
@@ -205,7 +267,7 @@ Deno.serve(async (req) => {
       if (co.sub_estado === "past_due") return fail("Primero actualiza tu método de pago desde «Gestionar suscripción».", "PAGO_PENDIENTE");
       const sub = await stripe("/subscriptions/" + co.stripe_subscription_id, undefined, "GET");
       if (!["active", "trialing"].includes(sub.status)) return fail("Tu suscripción no está activa.", "SIN_SUB");
-      const item = sub.items?.data?.[0];
+      const item = sub.items?.data?.find((i: any) => !i.metadata?.nx) || sub.items?.data?.[0];
       if (!item) return fail("No se encontró tu suscripción.", "SIN_SUB", 500);
       const prevInterval: string = item.price?.recurring?.interval || "month";
       const { data: prevTier } = await db.rpc("nx_tier", { p_key: co.plan || "" });
@@ -223,7 +285,8 @@ Deno.serve(async (req) => {
         "metadata[coach_id]": String(co.id),
       };
       if (taxId) upd["items[0][tax_rates][0]"] = taxId;
-      // Línea de clientes extra (solo Pro, por encima de 30): se añade, se actualiza o se quita según corresponda
+      // Línea de clientes extra (por encima de los incluidos): se añade, se actualiza o se quita según corresponda.
+      // Los complementos se reajustan con «sync» justo después (aquí solo se toca la línea base y la de clientes extra).
       const exN = extraClients(t, nCl || 0);
       const exItem = (sub.items?.data || []).find((i: any) => i.metadata?.nx === "extra" || i.price?.product_metadata?.nx === "extra");
       if (exN > 0) {
@@ -243,7 +306,7 @@ Deno.serve(async (req) => {
       await db.from("coaches").update({
         plan: planKey, plan_precio: tierPrice(t, anual), plan_meses: anual ? 12 : 1, plan_desde: new Date().toISOString().slice(0, 10),
       }).eq("id", co.id);
-      return json({ ok: true, plan: planKey, anual, proration: prorr });
+      return json({ ok: true, plan: planKey, anual, proration: prorr, resync: true });
     }
 
     // ---- Empezar la suscripción ----
@@ -277,6 +340,20 @@ Deno.serve(async (req) => {
       p["line_items[1][price_data][product]"] = await extraProduct();
       if (taxId) p["line_items[1][tax_rates][0]"] = taxId;
       p["subscription_data[metadata][extra_clientes]"] = String(exN0);
+    }
+    // Complementos de pago elegidos: una línea por complemento (precio desde la config; el navegador no manda precios)
+    {
+      let li = exN0 > 0 ? 2 : 1;
+      for (const a of adCheck) {
+        p[`line_items[${li}][quantity]`] = "1";
+        p[`line_items[${li}][price_data][currency]`] = "eur";
+        p[`line_items[${li}][price_data][unit_amount]`] = String(centsOf(a.unit));
+        p[`line_items[${li}][price_data][recurring][interval]`] = interval;
+        p[`line_items[${li}][price_data][product]`] = await addonProduct(a.k, a.nombre);
+        if (taxId) p[`line_items[${li}][tax_rates][0]`] = taxId;
+        li++;
+      }
+      if (adCheck.length) p["subscription_data[metadata][addons]"] = adCheck.map((a) => a.k).join(",");
     }
     if (co.stripe_customer_id) p.customer = co.stripe_customer_id;
     else if (co.email) p.customer_email = co.email;
