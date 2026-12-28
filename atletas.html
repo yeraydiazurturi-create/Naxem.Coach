@@ -4056,7 +4056,7 @@ function cdAgg(s,get,only){const L=[];(only?[only]:(s.ex||[])).forEach(e=>{const
 function cdTbl(e,s0,nl){s0=s0||cur();const K=cdk(e,s0)||CDM[sty(s0||{})]||"run",L=e.log||[],c=v=>v>0?v:"–",A=cdTot(L.map(l=>cdLg(l,K)));
  const row=(l,k)=>{const g=cdLg(l,K);return `<tr><td>${k+1}</td><td>${g.m>0?cdDs(g.m,K,l.du):"–"}</td><td>${g.s>0?cdFs(g.s):"–"}</td><td>${cdPaceT(K,g.m,g.s)||"–"}</td><td>${c(Math.round(g.f))}</td><td>${c(Math.round(g.fm))}</td></tr>`};
  const tot=A.n>1?`<tr class="cdtot"><td>Total</td><td>${A.m>0?cdDs(A.m,K):"–"}</td><td>${A.s>0?cdFs(A.s):"–"}</td><td>${cdPaceT(K,A.mm,A.ss)||"–"}</td><td>${c(A.f)}</td><td>${c(A.fm)}</td></tr>`:"";
- return `${nl?"":"<label>Lo que registraste</label>"}<table class="exro cdt"><tr><th>Serie</th><th>Dist.</th><th>Tiempo</th><th>${CDP[K]}</th><th>FC med.</th><th>FC máx.</th></tr>${L.map(row).join("")}${tot}</table>+rzBlk(e,K,s0)}
+ return `${nl?"":"<label>Lo que registraste</label>"}<table class="exro cdt"><tr><th>Serie</th><th>Dist.</th><th>Tiempo</th><th>${CDP[K]}</th><th>FC med.</th><th>FC máx.</th></tr>${L.map(row).join("")}${tot}</table>`+rzBlk(e,K,s0)}
 /* ritmo medio de la sesión: con los bloques registrados (en movimiento) o, si no, distancia y duración totales */
 function cdSP(s){const K=CDM[sty(s)];if(!K||s.rec)return"";let A={mm:0,ss:0};try{A=cdAgg(s,(e,k)=>(e.log||[])[k])}catch(_){}if(A.mm>0&&A.ss>0)return cdPaceT(K,A.mm,A.ss,1);const d=cdNum(s.dist),m=cdNum(s.total);return d>0&&m>0?cdPaceT(K,d*1000,m*60,1):""}
 /* al terminar: distancia y FC de la sesión salen de los bloques si no se escribieron */
