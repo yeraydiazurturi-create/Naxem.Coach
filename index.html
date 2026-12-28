@@ -10796,6 +10796,54 @@ window.nxPTcalc=calc;window.nxPTdef=DEF;
   setInterval(tick,1500);
 })();
 </script>
+<!-- Visadus: más contraste y color (dic 2026) -->
+<style id="nx-contraste">
+/* Superficies por capas: fondo más oscuro, tarjetas claramente más claras, bordes visibles */
+:where(html:not([data-theme=light])){--a-card:#181c25;--a-card2:#222733;--a-line:rgba(255,255,255,.2);--a-mut:#b9bfc9;--a-mut2:#a2a9b5;--a-or2:#3ddc84;--a-or3:#d4f040;--mut:#b9bfc9;--mut2:#a2a9b5;--line:rgba(255,255,255,.2);--hair:rgba(255,255,255,.18);--hairl:rgba(255,255,255,.15);--graphite:#2a2f3b}
+:where(html:not([data-theme=light])) .card,:where(html:not([data-theme=light])) .mt,:where(html:not([data-theme=light])) .lbc,:where(html:not([data-theme=light])) .rcc,:where(html:not([data-theme=light])) .a-card{background:linear-gradient(180deg,#232836,#181c25);border-color:rgba(255,255,255,.2);box-shadow:0 14px 34px -22px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.06)}
+:where(html:not([data-theme=light])) input,:where(html:not([data-theme=light])) select,:where(html:not([data-theme=light])) textarea{background:#222733;border-color:rgba(255,255,255,.24)}
+/* Botones: principal brillante, secundario con borde verde bien visible */
+:where(html:not([data-theme=light])) button{background:#303644;border-color:rgba(255,255,255,.24)}
+:where(html:not([data-theme=light])) button.on,:where(html:not([data-theme=light])) button.pr,:where(html:not([data-theme=light])) button.go,:where(html:not([data-theme=light])) a.v,:where(html:not([data-theme=light])) a.vcj,:where(html:not([data-theme=light])) .a-btn:not(.ghost):not(.dk):not(.done),:where(html:not([data-theme=light])) .lgb{background-image:linear-gradient(135deg,#46e58f 0%,#1fb862 55%,#13903f 100%);color:#04180c;box-shadow:0 10px 28px -8px rgba(var(--wine-rgb),.75),inset 0 1px 0 rgba(255,255,255,.45)}
+:where(html:not([data-theme=light])) .a-btn.ghost{background:rgba(var(--wine-rgb),.2);border:1.5px solid rgba(61,220,132,.85);color:#fff;box-shadow:none}
+:where(html:not([data-theme=light])) .a-btn.done{background:rgba(var(--wine-rgb),.22);border:1.5px solid rgba(61,220,132,.7);color:#d4f040}
+:where(html:not([data-theme=light])) .a-chip{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.24)}
+:where(html:not([data-theme=light])) .a-chip.on{background:rgba(var(--wine-rgb),.28);border-color:rgba(61,220,132,.8)}
+/* Etiquetas de estado con color propio */
+:where(html:not([data-theme=light])) .a-tg.t0{background:rgba(var(--wine-rgb),.3);color:#d4f040;border:1px solid rgba(61,220,132,.7)}
+:where(html:not([data-theme=light])) .a-tg.t1{background:rgba(255,168,64,.2);color:#ffc680;border:1px solid rgba(255,168,64,.55)}
+:where(html:not([data-theme=light])) .a-tg.t2{background:rgba(255,255,255,.12);color:#e3e6eb;border:1px solid rgba(255,255,255,.22)}
+:where(html:not([data-theme=light])) .a-tg.t3{background:rgba(61,220,132,.18);color:#9ff0c0;border:1px solid rgba(61,220,132,.5)}
+:where(html:not([data-theme=light])) .a-av{background:linear-gradient(135deg,#1f6b44,#123324);border-color:#3ddc84}
+:where(html:not([data-theme=light])) .a-rw.first{border-color:rgba(61,220,132,.85);background:linear-gradient(90deg,rgba(var(--wine-rgb),.28),#181c25 62%)}
+/* Datos clave en lima, avisos más legibles */
+:where(html:not([data-theme=light])) .a-tile .a-v{color:#d4f040}
+:where(html:not([data-theme=light])) .a-hint{color:#d4f040;font-weight:600}
+:where(html:not([data-theme=light])) .a-cap{color:#b9bfc9}
+:where(html:not([data-theme=light])) .a-cap.or{color:#3ddc84;font-weight:600}
+:where(html:not([data-theme=light])) .a-wd.f{border-color:rgba(255,255,255,.3)}
+:where(html:not([data-theme=light])) .a-hm i{background:rgba(255,255,255,.1)}
+:where(html:not([data-theme=light])) .a-pb{background:rgba(255,255,255,.14)}
+/* Tarjeta principal de Hoy (entreno o descanso): verde de marca, sin marrón */
+:where(html:not([data-theme=light])) .a-hero{background:linear-gradient(155deg,#17674a 0%,#0e3324 52%,#0b1712 100%);border:1px solid rgba(61,220,132,.65);box-shadow:0 22px 50px -24px rgba(var(--wine-rgb),.8),inset 0 1px 0 rgba(255,255,255,.1)}
+:where(html:not([data-theme=light])) .a-hero .a-hv{background:radial-gradient(70% 60% at 88% 6%,rgba(212,240,64,.26),transparent 70%),linear-gradient(180deg,rgba(8,16,12,0) 28%,rgba(8,16,12,.72) 88%)}
+:where(html:not([data-theme=light])) .a-hero .a-m{color:#e4e9ee}
+:where(html:not([data-theme=light])) .a-hero h2 i.or{color:#d4f040}
+:where(html:not([data-theme=light])) .a-hero .a-cap.or{color:#d4f040}
+/* Barra inferior */
+:where(html:not([data-theme=light])) #bnav .nvb{background:rgba(22,26,34,.96)!important;border:1px solid rgba(255,255,255,.22)!important}
+:where(html:not([data-theme=light])) #bnav .nvb button{color:#aab1bc}
+:where(html:not([data-theme=light])) #bnav .nvb button.on{color:#d4f040!important;background:rgba(var(--wine-rgb),.26)!important}
+/* Cabecera: mismo margen que el contenido, controles del mismo tamaño y centrados con aire arriba y abajo */
+:where(html:not([data-theme=light])) header{padding:10px 16px;background:rgba(12,13,18,.94);border-bottom:1px solid rgba(61,220,132,.38)}
+:where(html:not([data-theme=light])) header .row{align-items:center;min-height:40px}
+:where(html:not([data-theme=light])) header .hr{gap:8px}
+:where(html:not([data-theme=light])) header h1 .nx{width:40px;height:40px}
+:where(html:not([data-theme=light])) .avt,:where(html:not([data-theme=light])) .nbell{width:40px;height:40px}
+:where(html:not([data-theme=light])) header #who button,:where(html:not([data-theme=light])) header .rsw{height:40px;min-height:0;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:0 14px;font-size:13px;line-height:1;box-sizing:border-box}
+:where(html:not([data-theme=light])) header #who button{background:#303644;border:1px solid rgba(255,255,255,.28);color:#fff}
+:where(html:not([data-theme=light])) header .rsw{padding:0 12px}
+</style>
 <!-- Visadus: aviso "Instalar app" -->
 <style>
 #nxin{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:99999;max-width:460px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:#141012;border:1px solid rgba(236,231,222,.14);box-shadow:0 10px 30px rgba(0,0,0,.45);color:#e3e6ea;font:500 14px/1.35 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;transform:translateY(140%);transition:transform .35s ease}
