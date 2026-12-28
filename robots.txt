@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /mail/
 
-Sitemap: https://getnaxem.netlify.app/sitemap.xml
+Sitemap: https://visadus.com/sitemap.xml
