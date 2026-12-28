@@ -44,11 +44,6 @@
 # Archivos del repositorio que NO son parte de la web (SQL, código de las funciones del servidor, copias y notas):
 # no deben poder descargarse desde Internet. Si añades otro archivo de este tipo a la raíz, añádelo aquí.
 [[redirects]]
-  from = "/LEEME-spotify.md"
-  to = "/404.html"
-  status = 404
-  force = true
-[[redirects]]
   from = "/activar-version-legal.sql"
   to = "/404.html"
   status = 404
