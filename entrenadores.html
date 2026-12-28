@@ -10843,6 +10843,11 @@ window.nxPTcalc=calc;window.nxPTdef=DEF;
 :where(html:not([data-theme=light])) header #who button,:where(html:not([data-theme=light])) header .rsw{height:40px;min-height:0;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:0 14px;font-size:13px;line-height:1;box-sizing:border-box}
 :where(html:not([data-theme=light])) header #who button{background:#303644;border:1px solid rgba(255,255,255,.28);color:#fff}
 :where(html:not([data-theme=light])) header .rsw{padding:0 12px}
+/* Hoy del atleta: el saludo baja bajo la cabecera flotante y la racha ya no pisa el nombre */
+body.a-hoy main{padding-top:64px}
+:where(html:not([data-theme=light])) .a-top{padding-right:0;min-height:0}
+:where(html:not([data-theme=light])) .a-top .a-sn{position:static;flex:none;align-self:flex-start;margin-top:2px}
+:where(html:not([data-theme=light])) .a-top>div{min-width:0}
 </style>
 <!-- Visadus: aviso "Instalar app" -->
 <style>
