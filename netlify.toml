@@ -1,4 +1,4 @@
-# Nexum · configuración de Netlify (sin paso de compilación: se publica la raíz del repositorio)
+# Visadus · configuración de Netlify (sin paso de compilación: se publica la raíz del repositorio)
 
 [[headers]]
   for = "/*"
@@ -23,6 +23,16 @@
   [headers.values]
     Cache-Control = "public, max-age=86400"
 
+# Dos entradas separadas: los entrenadores entran con correo y los atletas con usuario (sin @)
+[[redirects]]
+  from = "/entrenadores"
+  to = "/entrenadores.html"
+  status = 200
+[[redirects]]
+  from = "/atletas"
+  to = "/atletas.html"
+  status = 200
+
 # Textos legales con enlace propio (para tiendas de apps, Google y correos): abren la app con el texto a la vista
 [[redirects]]
   from = "/privacidad"
@@ -43,11 +53,6 @@
 
 # Archivos del repositorio que NO son parte de la web (SQL, código de las funciones del servidor, copias y notas):
 # no deben poder descargarse desde Internet. Si añades otro archivo de este tipo a la raíz, añádelo aquí.
-[[redirects]]
-  from = "/LEEME-spotify.md"
-  to = "/404.html"
-  status = 404
-  force = true
 [[redirects]]
   from = "/activar-version-legal.sql"
   to = "/404.html"
@@ -225,6 +230,11 @@
   force = true
 [[redirects]]
   from = "/migracion-tienda-precios.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/migracion-barrera-login.sql"
   to = "/404.html"
   status = 404
   force = true
