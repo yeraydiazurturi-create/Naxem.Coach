@@ -1,6 +1,6 @@
 // Edge Function: create-checkout  (JWT: ACTIVADO · verify_jwt = true)
 // Atletas: pago del plan de su entrenador (3/6/9 meses), portal de facturación, confirmación del pago y,
-// desde la v63, suscripción Nexum Premium (atletas sin entrenador, mensual, IVA incluido).
+// desde la v63, suscripción Visadus Premium (atletas sin entrenador, mensual, IVA incluido).
 // v126 · el código de descuento introducido en el registro (clients.promo_code/pct/meses) se aplica al contratar Premium.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -35,12 +35,12 @@ async function premiumPrice(db: any): Promise<string> {
   if (cfg.premium_price_id && Number(cfg.premium_price_cents) === cents) return String(cfg.premium_price_id);
   let product = cfg.premium_product_id ? String(cfg.premium_product_id) : "";
   if (!product) {
-    const p = await stripe("/products", { name: "Nexum Premium", description: "Nexum sin entrenador: seguimiento completo y chat con otros atletas Premium" });
+    const p = await stripe("/products", { name: "Visadus Premium", description: "Visadus sin entrenador: seguimiento completo y chat con otros atletas Premium" });
     product = p.id;
   }
   const pr = await stripe("/prices", {
     product, currency: "eur", unit_amount: String(cents), "recurring[interval]": "month",
-    tax_behavior: "inclusive", nickname: "Nexum Premium mensual",
+    tax_behavior: "inclusive", nickname: "Visadus Premium mensual",
   });
   await db.from("app_config").upsert([
     { key: "premium_product_id", value: product },
@@ -158,7 +158,7 @@ Deno.serve(async (req) => {
       return json({ paid: true });
     }
 
-    // v63 · Suscripción Nexum Premium (solo atletas sin entrenador)
+    // v63 · Suscripción Visadus Premium (solo atletas sin entrenador)
     if (action === "premium") {
       if (cl.coach_id || cl.coach) return json({ error: "Ya tienes entrenador" }, 409);
       if (cl.suspendido) return json({ error: "Cuenta suspendida" }, 403);
@@ -172,9 +172,9 @@ Deno.serve(async (req) => {
           }
         } catch (_e) { /* la suscripción ya no existe: se crea otra */ }
       }
-      // v66 · Nexum no cobra Premium hasta que el administrador activa «cobro_premium» (alta de autónomo + datos fiscales) …
+      // v66 · Visadus no cobra Premium hasta que el administrador activa «cobro_premium» (alta de autónomo + datos fiscales) …
       const { data: cpRow } = await db.from("app_config").select("value").eq("key", "cobro_premium").maybeSingle();
-      if (cpRow?.value !== true) return json({ error: "Premium todavía no está disponible. Mientras tanto puedes seguir usando Nexum sin coste.", code: "COBRO_OFF" }, 409);
+      if (cpRow?.value !== true) return json({ error: "Premium todavía no está disponible. Mientras tanto puedes seguir usando Visadus sin coste.", code: "COBRO_OFF" }, 409);
       // … y solo tras aceptar las condiciones de Premium (desistimiento de 14 días y servicio inmediato)
       const { data: lv } = await db.rpc("nx_legal_version");
       const { data: acc } = await db.from("legal_acceptances").select("id").eq("subject_kind", "client").eq("subject_id", cl.id)

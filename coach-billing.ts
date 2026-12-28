@@ -1,5 +1,5 @@
 // Edge Function: coach-billing  (JWT: activado)  ·  v4 (plan único + complementos, IVA incluido)
-// El ENTRENADOR paga su plan de Nexum con una suscripción de Stripe.
+// El ENTRENADOR paga su plan de Visadus con una suscripción de Stripe.
 // Plan único: gratis hasta 10 clientes; cada cliente a partir del 11 cuesta +2,49 €/mes (anual = 10 mensualidades). Se edita en Administración (config `coach_tiers`).
 // Complementos de pago (config `complementos`, elegidos en coaches.addons): nutrición (nut, 4,99 €) y herramientas (herr, 7,99 €); «Mi biblioteca» es gratis. Todos los precios llevan el IVA incluido.
 // acciones:
@@ -84,14 +84,14 @@ export function limiteOk(tier: Tier, clientes: number): boolean {
 async function extraProduct(): Promise<string> {
   const f = await stripe("/products/search?query=" + encodeURIComponent("metadata['nx']:'extra' AND active:'true'"), undefined, "GET");
   if (f?.data?.[0]?.id) return f.data[0].id;
-  const c = await stripe("/products", { name: "Nexum · cliente extra", "metadata[nx]": "extra" });
+  const c = await stripe("/products", { name: "Visadus · cliente extra", "metadata[nx]": "extra" });
   return c.id;
 }
 /** Producto de Stripe de un complemento (se busca por metadata y, si no existe, se crea). */
 async function addonProduct(k: string, nombre: string): Promise<string> {
   const f = await stripe("/products/search?query=" + encodeURIComponent(`metadata['nx']:'addon_${k}' AND active:'true'`), undefined, "GET");
   if (f?.data?.[0]?.id) return f.data[0].id;
-  const c = await stripe("/products", { name: "Nexum · complemento " + nombre, "metadata[nx]": "addon_" + k });
+  const c = await stripe("/products", { name: "Visadus · complemento " + nombre, "metadata[nx]": "addon_" + k });
   return c.id;
 }
 async function addonCfg(db: any): Promise<Record<string, any>> {
@@ -241,7 +241,7 @@ Deno.serve(async (req) => {
     }
 
     if (cfg.cobro_entrenadores !== true) {
-      return fail("Los cobros de planes aún no están activados. Puedes seguir usando Nexum durante tu prueba.", "COBRO_OFF");
+      return fail("Los cobros de planes aún no están activados. Puedes seguir usando Visadus durante tu prueba.", "COBRO_OFF");
     }
 
     const { data: lv } = await db.rpc("nx_legal_version");
@@ -258,7 +258,7 @@ Deno.serve(async (req) => {
 
     const interval: "month" | "year" = anual ? "year" : "month";
     const cents = centsOf(tierPrice(t, anual));
-    const etiqueta = "Nexum · plan " + t.nombre + (anual ? " (anual)" : " (mensual)");
+    const etiqueta = "Visadus · plan " + t.nombre + (anual ? " (anual)" : " (mensual)");
     const taxId = iva > 0 ? await taxRate(iva) : "";
 
     // ---- Cambiar de plan con la suscripción en marcha ----
