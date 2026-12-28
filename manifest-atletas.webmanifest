@@ -1,11 +1,11 @@
 {
- "name": "Nexum Athletes",
- "short_name": "Nexum Athletes",
+ "name": "Visadus Athletes",
+ "short_name": "Visadus Athletes",
  "lang": "es",
  "start_url": "./atletas.html",
  "display": "standalone",
- "background_color": "#101011",
- "theme_color": "#101011",
+ "background_color": "#0c0d12",
+ "theme_color": "#0c0d12",
  "icons": [
   {
    "src": "icons/athletes-192.png",
