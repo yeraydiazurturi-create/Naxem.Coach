@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-version" content="2026-12-28.185">
+<meta name="app-version" content="2026-12-28.188">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Visadus Coach</title>
@@ -3910,25 +3910,31 @@ const RZPK={run:{n:"Running",u:"min/km",ty:["running"]},bike:{n:"Bici y spinning
 function rzPts(K){const ty=RZPK[K].ty;return rzDone().filter(s=>ty.includes(sty(s))).map(s=>{let A={mm:0,ss:0};try{A=cdAgg(s,(e,k)=>(e.log||[])[k])}catch(_){}
  let m=A.mm,t=A.ss;if(!(m>0&&t>0)){m=cdNum(s.dist)*1000;t=cdNum(s.total)*60}
  if(!(m>0&&t>0))return null;const v=m/t;if(v<.15||v>25)return null;
- return{d:s.date,v:K==="bike"?v*3.6:(K==="swim"?100:1000)/v,n:s.name}}).filter(Boolean).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
-const rzPf=(K,v)=>K==="bike"?stzF(v,1):rzPc(v);
-function rzPaceH(){const K=RZPK[rzPS]?rzPS:"run",all=rzPts(K),P=rzPR>0?all.filter(p=>rzAgo(p.d)<=rzPR):all,inv=K!=="bike";
+ return{d:s.date,v:K==="bike"?v*3.6:(K==="swim"?100:1000)/v,n:s.name,fc:rzN(s.fc)}}).filter(Boolean).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
+/* zona de FC de un entreno según su FC media y las «Zonas de FC» del atleta (0-4), o -1 sin datos */
+function rzPz(B,fc){if(!B||!(fc>0))return-1;for(let i=0;i<B.length;i++)if(fc<=B[i][1])return i;return B.length-1}
+const rzPf=(K,v)=>K==="bike"?stzF(v,1):cdFs(v);
+/* gráfico de ritmos genérico: P = [{x (posición), v (ritmo), fc, tip}], o = {a, z (etiqueta inicial y final), sum, nota} */
+function rzFB(){let FB=null;try{const c=fzCalc(fzGet());if(c.ok)FB=c.b}catch(_){}return FB}
+function rzGraph(P,K,o){const FB=rzFB(),inv=K!=="bike",zc=i=>i<0?"#6b7280":FZ0[i][6],W=320,H=150,L=40,R=10,T=10,B=24,vs=P.map(p=>p.v);let a=Math.min(...vs),b=Math.max(...vs);const g=(b-a)*.15||(K==="bike"?1:5);a-=g;b+=g;
+ const x0=P[0].x,sp=Math.max(1e-9,P[P.length-1].x-x0),X=x=>L+(W-L-R)*(x-x0)/sp,Y=v=>{const f=(v-a)/(b-a);return T+(H-T-B)*(inv?f:1-f)};
+ const ticks=[0,1,2,3].map(i=>a+(b-a)*i/3),q=P.map(p=>[X(p.x),Y(p.v)]),best=inv?Math.min(...vs):Math.max(...vs),last=P[P.length-1],avg=o.avg!=null?o.avg:vs.reduce((x,y)=>x+y)/vs.length,lab=P.length<=10;
+ return`<svg viewBox="0 0 ${W} ${H}" style="width:100%" role="img" aria-label="Ritmo de ${esc(RZPK[K].n)}">${ticks.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.14)"/><text x="${L-5}" y="${Y(v)+3}" font-size="9" text-anchor="end" fill="#9aa0aa">${rzPf(K,v)}</text>`).join("")}
+${q.slice(1).map((z,i)=>`<line x1="${q[i][0]}" y1="${q[i][1]}" x2="${z[0]}" y2="${z[1]}" stroke="${zc(rzPz(FB,P[i+1].fc))}" stroke-width="3.5" stroke-linecap="round"/>`).join("")}${q.map((z,i)=>{const zi=rzPz(FB,P[i].fc);return`<circle cx="${z[0]}" cy="${z[1]}" r="5.5" fill="${zc(zi)}" stroke="#0f1115" stroke-width="1.5"><title>${esc(P[i].tip+" · "+rzPf(K,P[i].v)+" "+RZPK[K].u+(zi>=0?" · "+FZ0[zi][1]+" ("+Math.round(P[i].fc)+" ppm)":""))}</title></circle>`+(lab?`<text x="${z[0]}" y="${z[1]-9}" font-size="9" text-anchor="middle" fill="#f2f4f6">${rzPf(K,P[i].v)}</text>`:"")}).join("")}
+<text x="${L}" y="${H-6}" font-size="9" fill="#9aa0aa">${o.a}</text><text x="${W-R}" y="${H-6}" font-size="9" text-anchor="end" fill="#9aa0aa">${o.z}</text></svg>
+<div class="sum"><span>${o.l1||"Último"} <b>${rzPf(K,last.v)}</b></span><span>Mejor <b>${rzPf(K,best)}</b></span><span>Media <b>${rzPf(K,avg)}</b></span><span>${o.cnt}</span></div>
+<div class="qch pfq" style="margin-top:8px">${FZ0.map(z=>`<span class="qc" style="cursor:default"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${z[6]};margin-right:5px"></i>${z[1]}</span>`).join("")}${P.some(p=>rzPz(FB,p.fc)<0)?`<span class="qc" style="cursor:default"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#6b7280;margin-right:5px"></i>Sin FC</span>`:""}</div>
+<small>Arriba = más rápido. ${o.nota}. El color es la zona de FC${FB?"":" (rellena «Zonas de FC» para verlas)"}.</small>`}
+function rzPaceH(){const K=RZPK[rzPS]?rzPS:"run",all=rzPts(K),P=rzPR>0?all.filter(p=>rzAgo(p.d)<=rzPR):all;
  const chips=`<div class="qch pfq">${Object.keys(RZPK).map(k=>`<button class="qc${k===K?" on":""}" data-act="rzps" data-v="${k}" aria-pressed="${k===K}">${RZPK[k].n}</button>`).join("")}</div><div class="qch pfq">${[[30,"1 mes"],[90,"3 meses"],[180,"6 meses"],[0,"Todo"]].map(x=>`<button class="qc${x[0]===rzPR?" on":""}" data-act="rzpr" data-v="${x[0]}" aria-pressed="${x[0]===rzPR}">${x[1]}</button>`).join("")}</div>`;
  let body;
  if(P.length<2)body=`<small>${all.length?"Hay pocos entrenos en este periodo: se necesitan al menos 2 con distancia y tiempo.":"Aún no hay entrenos de "+RZPK[K].n.toLowerCase()+" con distancia y tiempo. Se apuntan al terminar cada entreno."}</small>`;
- else{const W=320,H=150,L=40,R=10,T=10,B=24,vs=P.map(p=>p.v);let a=Math.min(...vs),b=Math.max(...vs);const g=(b-a)*.15||(K==="bike"?1:5);a-=g;b+=g;
-  const t0=new Date(P[0].d+"T00:00").getTime(),t1=new Date(P[P.length-1].d+"T00:00").getTime(),sp=Math.max(1,t1-t0);
-  const X=d=>L+(W-L-R)*(new Date(d+"T00:00").getTime()-t0)/sp,Y=v=>{const f=(v-a)/(b-a);return T+(H-T-B)*(inv?f:1-f)};
-  const ticks=[0,1,2,3].map(i=>a+(b-a)*i/3),q=P.map(p=>[X(p.d),Y(p.v)]);
-  const best=inv?Math.min(...vs):Math.max(...vs),last=P[P.length-1],avg=vs.reduce((x,y)=>x+y)/vs.length;
-  /* media móvil de 3 entrenos */
-  const ma=P.map((p,i)=>{const w=vs.slice(Math.max(0,i-2),i+1);return[X(p.d),Y(w.reduce((x,y)=>x+y)/w.length)]});
-  body=`<svg viewBox="0 0 ${W} ${H}" style="width:100%" role="img" aria-label="Ritmo de ${esc(RZPK[K].n)} en el tiempo">${ticks.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.14)"/><text x="${L-5}" y="${Y(v)+3}" font-size="9" text-anchor="end" fill="#9aa0aa">${rzPf(K,v)}</text>`).join("")}
-<polyline points="${ma.map(z=>z.join(",")).join(" ")}" fill="none" stroke="#c9e83a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>${q.map((z,i)=>`<circle cx="${z[0]}" cy="${z[1]}" r="${i===q.length-1?5:3.5}" fill="${i===q.length-1?"#c9e83a":"#1fa35a"}" stroke="#150b06" stroke-width="1"><title>${esc(stzDt(P[i].d)+" · "+rzPf(K,P[i].v)+" "+RZPK[K].u+(P[i].n?" · "+P[i].n:""))}</title></circle>`).join("")}
-<text x="${L}" y="${H-6}" font-size="9" fill="#9aa0aa">${stzDt(P[0].d)}</text><text x="${W-R}" y="${H-6}" font-size="9" text-anchor="end" fill="#9aa0aa">${stzDt(last.d)}</text></svg>
-<div class="sum"><span>Último <b>${rzPf(K,last.v)}</b></span><span>Mejor <b>${rzPf(K,best)}</b></span><span>Media <b>${rzPf(K,avg)}</b></span><span>${P.length} entrenos</span></div>
-<small>Arriba = más rápido. Puntos = ritmo medio de cada entreno (${RZPK[K].u}); línea clara = media de los últimos 3 entrenos.</small>`}
+ else body=rzGraph(P.map(p=>({x:new Date(p.d+"T00:00").getTime(),v:p.v,fc:p.fc,tip:stzDt(p.d)+(p.n?" · "+p.n:"")})),K,{a:stzDt(P[0].d),z:stzDt(P[P.length-1].d),cnt:P.length+" entrenos",nota:"Cada punto es el ritmo medio exacto de un entreno ("+RZPK[K].u+") y una sola línea los une por fecha; cada tramo toma el color de la zona de FC del entreno al que llega"});
  return`<div class="card" data-rz="pace"><b>⏱ Ritmos en el tiempo</b><div class="rzs">Ritmo medio de cada entreno hecho, calculado con su distancia y tiempo.</div>${chips}${body}</div>`}
+/* ritmo de cada serie de un ejercicio de cardio (para el gráfico dentro de la sesión) */
+function rzBlk(e,K,s0){const L=e.log||[];let cum=0;const P=[];L.forEach((l,i)=>{const g=cdLg(l,K);if(!(g.m>0&&g.s>0))return;const v=g.m/g.s;if(v<.15||v>25)return;cum+=g.m;P.push({x:cum,v:K==="bike"?v*3.6:(K==="swim"?100:1000)/v,fc:g.f||g.fm,tip:"Serie "+(i+1),m:g.m,s:g.s})});
+ if(P.length<2)return"";const mm=P.reduce((t,p)=>t+p.m,0),ss=P.reduce((t,p)=>t+p.s,0),avg=K==="bike"?mm/ss*3.6:(K==="swim"?100:1000)/(mm/ss),tot=cum,fm=m=>K==="swim"||m<1000?Math.round(m)+" m":String(Math.round(m/10)/100).replace(".",",")+" km";
+ return`<div class="rzblk"><label>Ritmo de cada serie</label>${rzGraph(P,K,{a:"0",z:fm(tot),avg,l1:"Última",cnt:P.length+" series",nota:"Cada punto es el ritmo exacto de una serie ("+RZPK[K].u+"), colocado según la distancia acumulada"})}</div>`}
 function rzH(){const RM=rzRM(),EN=rzEnd();let h="";
  const total=EN.n;
  h+=`<div class="card" data-rz="intro"><div class="rzs" style="margin:0">Se actualiza solo con cada entreno marcado como hecho: no hay que hacer nada más. ${total?"Ahora mismo se usan "+total+(total===1?" entreno":" entrenos")+" del historial.":"Todavía no hay entrenos hechos."}</div></div>`;
@@ -4054,7 +4060,7 @@ function cdAgg(s,get,only){const L=[];(only?[only]:(s.ex||[])).forEach(e=>{const
 function cdTbl(e,s0,nl){s0=s0||cur();const K=cdk(e,s0)||CDM[sty(s0||{})]||"run",L=e.log||[],c=v=>v>0?v:"–",A=cdTot(L.map(l=>cdLg(l,K)));
  const row=(l,k)=>{const g=cdLg(l,K);return `<tr><td>${k+1}</td><td>${g.m>0?cdDs(g.m,K,l.du):"–"}</td><td>${g.s>0?cdFs(g.s):"–"}</td><td>${cdPaceT(K,g.m,g.s)||"–"}</td><td>${c(Math.round(g.f))}</td><td>${c(Math.round(g.fm))}</td></tr>`};
  const tot=A.n>1?`<tr class="cdtot"><td>Total</td><td>${A.m>0?cdDs(A.m,K):"–"}</td><td>${A.s>0?cdFs(A.s):"–"}</td><td>${cdPaceT(K,A.mm,A.ss)||"–"}</td><td>${c(A.f)}</td><td>${c(A.fm)}</td></tr>`:"";
- return `${nl?"":"<label>Lo que registraste</label>"}<table class="exro cdt"><tr><th>Serie</th><th>Dist.</th><th>Tiempo</th><th>${CDP[K]}</th><th>FC med.</th><th>FC máx.</th></tr>${L.map(row).join("")}${tot}</table>`}
+ return `${nl?"":"<label>Lo que registraste</label>"}<table class="exro cdt"><tr><th>Serie</th><th>Dist.</th><th>Tiempo</th><th>${CDP[K]}</th><th>FC med.</th><th>FC máx.</th></tr>${L.map(row).join("")}${tot}</table>`+rzBlk(e,K,s0)}
 /* ritmo medio de la sesión: con los bloques registrados (en movimiento) o, si no, distancia y duración totales */
 function cdSP(s){const K=CDM[sty(s)];if(!K||s.rec)return"";let A={mm:0,ss:0};try{A=cdAgg(s,(e,k)=>(e.log||[])[k])}catch(_){}if(A.mm>0&&A.ss>0)return cdPaceT(K,A.mm,A.ss,1);const d=cdNum(s.dist),m=cdNum(s.total);return d>0&&m>0?cdPaceT(K,d*1000,m*60,1):""}
 /* al terminar: distancia y FC de la sesión salen de los bloques si no se escribieron */
