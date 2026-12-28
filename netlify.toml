@@ -23,6 +23,16 @@
   [headers.values]
     Cache-Control = "public, max-age=86400"
 
+# Dos entradas separadas: los entrenadores entran con correo y los atletas con usuario (sin @)
+[[redirects]]
+  from = "/entrenadores"
+  to = "/entrenadores.html"
+  status = 200
+[[redirects]]
+  from = "/atletas"
+  to = "/atletas.html"
+  status = 200
+
 # Textos legales con enlace propio (para tiendas de apps, Google y correos): abren la app con el texto a la vista
 [[redirects]]
   from = "/privacidad"
