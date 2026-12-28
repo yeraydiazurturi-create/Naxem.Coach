@@ -5,7 +5,7 @@ import nodemailer from "npm:nodemailer@6.9.14";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const J = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-client-info" } });
 const esc = (v: unknown) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;");
-const SITE = Deno.env.get("SITE_URL") || "https://visadus.com";
+const SITE = Deno.env.get("SITE_URL") || "https://getnaxem.netlify.app";
 
 function shell(title: string, inner: string) {
   const G = "#1fa35a";
