@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png"><link rel="manifest" href="manifest.webmanifest"><script>(function(){var A="";try{var q=window.NX_FIX||new URLSearchParams(location.search).get("app")||localStorage.getItem("nx_app")||"",m={entrenadores:"coach",entrenador:"coach",coach:"coach",atletas:"client",atleta:"client",client:"client"};A=m[q]||"";if(A)localStorage.setItem("nx_app",q.replace(/^(entrenador|coach)$/,"entrenadores").replace(/^(atleta|client)$/,"atletas"))}catch(e){}window.NX_APP=A;if(A){var l=document.querySelector("link[rel=manifest]");l.href=A==="coach"?"manifest-entrenadores.webmanifest":"manifest-atletas.webmanifest";document.documentElement.setAttribute("data-app",A);var k=A==="coach"?"coach":"athletes";if(!window.NX_FIX)document.querySelectorAll("link[rel=icon],link[rel=apple-touch-icon]").forEach(function(e){e.href="icons/"+k+"-180.png"})}})()</script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Visadus"><script>if(window.NX_APP)(function(){var n=window.NX_APP==="coach"?"Visadus Coach":"Visadus Athletes";document.title=n;document.querySelector("meta[name=apple-mobile-web-app-title]").content=n})()</script><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#0c0d12">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script>(function(){try{document.documentElement.setAttribute("data-theme","dark");var z=localStorage.getItem("nx_season");if(z&&localStorage.getItem("nx_szoff")!=="1"&&/^(navidad|halloween|blanca)$/.test(z))document.documentElement.setAttribute("data-season",z)}catch(e){}})()</script>
+<script>(function(){try{document.documentElement.setAttribute("data-theme",/[?&]tema=oscuro/.test(location.search)?"dark":"light");var z=localStorage.getItem("nx_season");if(z&&localStorage.getItem("nx_szoff")!=="1"&&/^(navidad|halloween|blanca)$/.test(z))document.documentElement.setAttribute("data-season",z)}catch(e){}})()</script>
 <style>
 :root{--red:var(--wine);--wine:#1fa35a;--ember:#c9e83a;--champ:#17864a;--rosa:#c4414e;--bone:#e3e6ea;--graphite:#1a1a1c;--white:#f2f4f6;--black:#0c0d12;--soft:#f2f4f6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
@@ -7295,9 +7295,9 @@ setInterval(()=>{if(!document.hidden&&tab==="chat"&&!chn&&!dmOn)csLoad()},9000);
 
 /* ===== v21i · apariencia ===== */
 const THM=()=>{try{return localStorage.getItem("nx_theme")||"auto"}catch(e){return"auto"}};
-const thRes=m=>/[?&]tema=claro/.test(location.search)?"light":"dark";
+const thRes=m=>/[?&]tema=oscuro/.test(location.search)?"dark":"light";
 function thApply(){const r=thRes(THM());document.documentElement.setAttribute("data-theme",r);
- let mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content","#0c0d12");
+ let mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content",r==="light"?"#f3f7f5":"#0c0d12");
  const sb=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(sb)sb.setAttribute("content",r==="light"?"default":"black")}
 window.nxTheme=function(m){try{if(m==="auto")localStorage.removeItem("nx_theme");else localStorage.setItem("nx_theme",m)}catch(e){}thApply();if(typeof render==="function")render()};
 try{matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{if(THM()==="auto"){thApply();render()}})}catch(e){}
@@ -10887,9 +10887,9 @@ html:not([data-theme=light]) .a-wd.f{background:rgba(var(--o-rgb),.22);border-co
 <!-- Visadus: tema claro 50/30/20 (prueba) -->
 <style id="nx-claro">
 /* 50% neutro claro · 30% verde de marca · 20% naranja de acción */
-html[data-theme=light]{color-scheme:light;--wine:#14975a;--wine-rgb:20,151,90;--red:#14975a;--ember:#0e7a4a;--champ:#0e9384;--bone:#eef3f1;--soft:#ffffff;--graphite:#e6ece9;--white:#14202b;--black:#f3f7f5;--hair:rgba(20,40,50,.12);--hairl:rgba(20,40,50,.10);--line:rgba(20,40,50,.14);--mut:#5a6b78;--mut2:#8795a0;--on:#2a1100;
+html[data-theme=light]{color-scheme:light;--wine:#0e7a4a;--wine-rgb:14,122,74;--red:#0e7a4a;--ember:#0e7a4a;--champ:#0b7a6e;--bone:#eef3f1;--soft:#ffffff;--graphite:#e6ece9;--white:#14202b;--black:#f3f7f5;--hair:rgba(20,40,50,.12);--hairl:rgba(20,40,50,.10);--line:rgba(20,40,50,.14);--mut:#52626f;--mut2:#66757f;--on:#2a1100;
 --grad:linear-gradient(135deg,#ffa05a 0%,#ff8a3d 50%,#f26a1b 100%);
---a-card:#ffffff;--a-card2:#fbfdfc;--a-line:rgba(20,40,50,.14);--a-or2:#14975a;--a-or3:#0e7a4a;--a-mut:#5a6b78;--a-mut2:#8795a0;--a-cream:#14202b}
+--a-card:#ffffff;--a-card2:#fbfdfc;--a-line:rgba(20,40,50,.14);--a-or2:#14975a;--a-or3:#0e7a4a;--a-mut:#52626f;--a-mut2:#66757f;--a-cream:#14202b}
 html[data-theme=light],html[data-theme=light] body{background:#f3f7f5}
 html[data-theme=light] body{background:radial-gradient(90% 42% at 100% -6%,rgba(46,196,182,.20),transparent 64%),radial-gradient(90% 45% at -10% 108%,rgba(61,220,132,.16),transparent 62%),#f3f7f5 fixed;color:#14202b}
 html[data-theme=light] ::placeholder{color:#8f9ca6}
@@ -10941,8 +10941,33 @@ html[data-theme=light] body.a-coach{background:radial-gradient(90% 40% at 100% -
 html[data-theme=light] body.a-coach .hero{background:linear-gradient(150deg,#27b57d,#1d9a9a 60%,#2f7fb0);color:#fff}
 html[data-theme=light] body.a-coach .hh,html[data-theme=light] body.a-coach .hero .script{color:#fff;text-shadow:none}
 html[data-theme=light] .dot{background:#e3ebe8;border-color:rgba(20,40,50,.14)}
-html[data-theme=light] .dot.on{background:#14975a;color:#fff}
+html[data-theme=light] .dot.on{background:#0e7a4a;color:#fff}
 html[data-theme=light] .a-wd{background:#e8efec}
+/* Legibilidad: textos con color fijo pensado para fondo oscuro */
+html[data-theme=light] .mt b,html[data-theme=light] .card b,html[data-theme=light] .tile b{color:#14202b}
+html[data-theme=light] .card>b:first-child,html[data-theme=light] .card>.row:first-child>b:first-child,html[data-theme=light] .cat,html[data-theme=light] .gtt,html[data-theme=light] .v21tg{color:#0e7a4a}
+html[data-theme=light] [style*="color:#a0a6b0"],html[data-theme=light] [style*="color:#aaa"],html[data-theme=light] [style*="color:#c8ccd2"],html[data-theme=light] [style*="color:#b9bfc9"],html[data-theme=light] [style*="color:#a3a9b3"],html[data-theme=light] .nfm,html[data-theme=light] .a-wn{color:#52626f!important}
+html[data-theme=light] [style*="color:#fff"]:not(.a-hero *):not(button.pr):not(button.go):not(.a-btn):not(.dot){color:#14202b!important}
+html[data-theme=light] a:not(.v):not(.vcj):not(.a-btn){color:#0b6a8a}
+html[data-theme=light] #bnav .nvb button{color:#5b6b77}
+html[data-theme=light] .a-tile .a-v,html[data-theme=light] .a-hint{color:#0e7a4a}
+html[data-theme=light] .lgs,html[data-theme=light] .lgkp,html[data-theme=light] .lgln,html[data-theme=light] .lgdoc,html[data-theme=light] .lgdoc *{color:#33424e}
+html[data-theme=light] .lgdoc h1,html[data-theme=light] .lgdoc h2,html[data-theme=light] .lgdoc h3,html[data-theme=light] .lgdoc b{color:#14202b}
+html[data-theme=light] .ser,html[data-theme=light] .a-sb{color:#14202b}
+html[data-theme=light] .a-sb{color:#52626f}
+html[data-theme=light] .a-av{background:linear-gradient(135deg,#d6f2e3,#a9e0c5);color:#0e7a4a;border-color:#14975a}
+html[data-theme=light] .a-pb{background:#dbe5e1}
+html[data-theme=light] button.inf{color:#52626f;border-color:rgba(20,40,50,.3)}
+html[data-theme=light] body.a-coach .tile{background:#ffffff}
+html[data-theme=light] body.a-coach .tile small{color:#52626f!important}
+html[data-theme=light] body.a-coach .hero small{color:#e9fff4!important}
+html[data-theme=light] .ser:not(.a-hero *),html[data-theme=light] h2.ser{color:#14202b}
+html[data-theme=light] .empty,html[data-theme=light] .pzr,html[data-theme=light] .pzh,html[data-theme=light] .ptd,html[data-theme=light] .pzr *,html[data-theme=light] .a-sb,html[data-theme=light] .ser span,html[data-theme=light] .a-rt span{color:#52626f!important}
+html[data-theme=light] .rcc,html[data-theme=light] .rcc .pzl span,html[data-theme=light] .rcc li span{color:#14202b}
+html[data-theme=light] .rcc em{color:#52626f}
+html[data-theme=light] .day,html[data-theme=light] .hab,html[data-theme=light] .tw,html[data-theme=light] .pv,html[data-theme=light] .lbs,html[data-theme=light] .qc,html[data-theme=light] .qdc,html[data-theme=light] .pinb,html[data-theme=light] .tmr,html[data-theme=light] .crw,html[data-theme=light] .npc,html[data-theme=light] .lbth,html[data-theme=light] .hxgm,html[data-theme=light] .ptgl,html[data-theme=light] .v8b,html[data-theme=light] .v21u,html[data-theme=light] .pnc,html[data-theme=light] .pnf,html[data-theme=light] .hli,html[data-theme=light] .ptcv,html[data-theme=light] .ptlg,html[data-theme=light] .ptlk,html[data-theme=light] .ptcode,html[data-theme=light] .ptpv,html[data-theme=light] .ptbl,html[data-theme=light] .cro,html[data-theme=light] .prgi,html[data-theme=light] .salc .sali,html[data-theme=light] .salpv,html[data-theme=light] .nld .nlnv,html[data-theme=light] .nle,html[data-theme=light] .nla,html[data-theme=light] .nlpv,html[data-theme=light] .scv,html[data-theme=light] .card .szo,html[data-theme=light] .vadc .vadsrc,html[data-theme=light] .vadc .vadb,html[data-theme=light] .mntt,html[data-theme=light] .cpr,html[data-theme=light] .rzb,html[data-theme=light] .plsm,html[data-theme=light] .pkve,html[data-theme=light] .nmnota,html[data-theme=light] .nfr,html[data-theme=light] .ptpc,html[data-theme=light] .ptpl,html[data-theme=light] .rrx,html[data-theme=light] .labtip,html[data-theme=light] .vctabs button,html[data-theme=light] .vcmk button{background:#eaf1ee;color:#14202b;border-color:rgba(20,40,50,.16)}
+html[data-theme=light] .day.sel,html[data-theme=light] .hab.ok,html[data-theme=light] .crw.on,html[data-theme=light] .npc.on{background:#d3efe1;color:#0b5a37}
+html[data-theme=light] .day *,html[data-theme=light] .hab *,html[data-theme=light] .tw *,html[data-theme=light] .pv *,html[data-theme=light] .lbs *,html[data-theme=light] .qdc *{color:inherit}
 html[data-theme=light] body.a-coach .tile b{color:#0e7a4a;text-shadow:none}
 </style>
 <!-- Visadus: aviso "Instalar app" -->
