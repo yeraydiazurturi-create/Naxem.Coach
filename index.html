@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png"><link rel="manifest" href="manifest.webmanifest"><script>(function(){var A="";try{var q=window.NX_FIX||new URLSearchParams(location.search).get("app")||localStorage.getItem("nx_app")||"",m={entrenadores:"coach",entrenador:"coach",coach:"coach",atletas:"client",atleta:"client",client:"client"};A=m[q]||"";if(A)localStorage.setItem("nx_app",q.replace(/^(entrenador|coach)$/,"entrenadores").replace(/^(atleta|client)$/,"atletas"))}catch(e){}window.NX_APP=A;if(A){var l=document.querySelector("link[rel=manifest]");l.href=A==="coach"?"manifest-entrenadores.webmanifest":"manifest-atletas.webmanifest";document.documentElement.setAttribute("data-app",A);var k=A==="coach"?"coach":"athletes";if(!window.NX_FIX)document.querySelectorAll("link[rel=icon],link[rel=apple-touch-icon]").forEach(function(e){e.href="icons/"+k+"-180.png"})}})()</script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Visadus"><script>if(window.NX_APP)(function(){var n=window.NX_APP==="coach"?"Visadus Coach":"Visadus Athletes";document.title=n;document.querySelector("meta[name=apple-mobile-web-app-title]").content=n})()</script><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#0c0d12">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script>(function(){try{document.documentElement.setAttribute("data-theme","dark");var z=localStorage.getItem("nx_season");if(z&&localStorage.getItem("nx_szoff")!=="1"&&/^(navidad|halloween|blanca)$/.test(z))document.documentElement.setAttribute("data-season",z)}catch(e){}})()</script>
+<script>(function(){try{document.documentElement.setAttribute("data-theme",/[?&]tema=oscuro/.test(location.search)?"dark":"light");var z=localStorage.getItem("nx_season");if(z&&localStorage.getItem("nx_szoff")!=="1"&&/^(navidad|halloween|blanca)$/.test(z))document.documentElement.setAttribute("data-season",z)}catch(e){}})()</script>
 <style>
 :root{--red:var(--wine);--wine:#1fa35a;--ember:#c9e83a;--champ:#17864a;--rosa:#c4414e;--bone:#e3e6ea;--graphite:#1a1a1c;--white:#f2f4f6;--black:#0c0d12;--soft:#f2f4f6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
@@ -7295,9 +7295,9 @@ setInterval(()=>{if(!document.hidden&&tab==="chat"&&!chn&&!dmOn)csLoad()},9000);
 
 /* ===== v21i · apariencia ===== */
 const THM=()=>{try{return localStorage.getItem("nx_theme")||"auto"}catch(e){return"auto"}};
-const thRes=m=>"dark";
+const thRes=m=>/[?&]tema=oscuro/.test(location.search)?"dark":"light";
 function thApply(){const r=thRes(THM());document.documentElement.setAttribute("data-theme",r);
- let mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content","#0c0d12");
+ let mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content",r==="light"?"#f3f7f5":"#0c0d12");
  const sb=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(sb)sb.setAttribute("content",r==="light"?"default":"black")}
 window.nxTheme=function(m){try{if(m==="auto")localStorage.removeItem("nx_theme");else localStorage.setItem("nx_theme",m)}catch(e){}thApply();if(typeof render==="function")render()};
 try{matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{if(THM()==="auto"){thApply();render()}})}catch(e){}
@@ -10849,6 +10849,185 @@ body.a-hoy main{padding-top:64px}
 :where(html:not([data-theme=light])) .a-top .a-sn{position:static;flex:none;align-self:flex-start;margin-top:2px}
 :where(html:not([data-theme=light])) .a-top>div{min-width:0}
 </style>
+<!-- Visadus: más color y luz, regla 50/30/20 (dic 2026) -->
+<style id="nx-color">
+/* Regla 50/30/20 y psicología de ventas:
+   50% base neutra azul pizarra (calma, lectura cómoda) · 30% verde de marca con un toque turquesa (salud, progreso, confianza) ·
+   20% naranja cálido SOLO para acciones (botón principal, +, racha): contrasta con el verde y empuja a pulsar. */
+html:not([data-theme=light]){--n-bg:#181d2c;--n-card:#252c40;--n-card2:#1d2335;--g:#3ddc84;--g-rgb:61,220,132;--t:#2ec4b6;--o:#ff8a3d;--o2:#ff6a1f;--o-rgb:255,138,61;--grad:linear-gradient(135deg,#ffa05a 0%,#ff8a3d 50%,#ff6a1f 100%);--on:#2a1100}
+html:not([data-theme=light]) #bnav .nvx{background:#ff8a3d;color:#2a1100;box-shadow:0 12px 28px -8px rgba(255,138,61,.7)}
+/* 50% — fondo y tarjetas neutros, más claros que antes, con un halo verde-turquesa muy suave */
+html:not([data-theme=light]) body,html:not([data-theme=light]) body.a-coach{background:radial-gradient(90% 42% at 100% -6%,rgba(46,196,182,.16),transparent 64%),radial-gradient(90% 45% at -10% 108%,rgba(61,220,132,.13),transparent 62%),var(--n-bg) fixed}
+html:not([data-theme=light]) header{background:rgba(24,29,44,.94)}
+html:not([data-theme=light]) .card,html:not([data-theme=light]) .mt,html:not([data-theme=light]) .lbc,html:not([data-theme=light]) .a-card,body.a-coach .card,body.a-coach .mt,body.a-coach .tile{background:linear-gradient(180deg,var(--n-card),var(--n-card2));border-color:rgba(255,255,255,.18)}
+/* 30% — verde de marca en títulos, bordes superiores, barras, etiquetas y barra inferior */
+html:not([data-theme=light]) .card,body.a-coach .card{border-top:2px solid rgba(var(--g-rgb),.75)}
+html:not([data-theme=light]) .card>b:first-child,html:not([data-theme=light]) .card>.row:first-child>b:first-child{color:var(--g)}
+html:not([data-theme=light]) .pb i{background:linear-gradient(90deg,var(--t),var(--g))}
+html:not([data-theme=light]) .pb{background:rgba(255,255,255,.16)}
+html:not([data-theme=light]) .ten button{background:#394159}
+html:not([data-theme=light]) .ten button.on{background-image:linear-gradient(135deg,var(--g),var(--t));color:#06241a}
+html:not([data-theme=light]) .card input[type=range]{accent-color:var(--g)}
+html:not([data-theme=light]) .a-hero{background:linear-gradient(150deg,#1f9a6c 0%,#177f86 55%,#245f86 100%);border:1px solid rgba(var(--g-rgb),.7);box-shadow:0 22px 50px -22px rgba(46,196,182,.55),inset 0 1px 0 rgba(255,255,255,.22)}
+html:not([data-theme=light]) .a-hero .a-hv{background:radial-gradient(70% 60% at 88% 6%,rgba(212,240,64,.28),transparent 68%),linear-gradient(180deg,rgba(8,16,30,0) 40%,rgba(8,16,30,.38) 94%)}
+html:not([data-theme=light]) .a-tg.t0,html:not([data-theme=light]) .a-tg.t3{background:rgba(var(--g-rgb),.2);color:#aef2c9;border-color:rgba(var(--g-rgb),.6)}
+html:not([data-theme=light]) .a-tg.t2{background:rgba(46,196,182,.2);color:#9fe9e1;border-color:rgba(46,196,182,.55)}
+html:not([data-theme=light]) .a-chip.on{background:rgba(46,196,182,.24);border-color:rgba(46,196,182,.8)}
+html:not([data-theme=light]) #bnav .nvb{background:rgba(32,38,58,.96)!important}
+html:not([data-theme=light]) #bnav .nvb button.on{color:#d4f040!important;background:rgba(var(--g-rgb),.24)!important}
+body.a-coach .hero{background:radial-gradient(90% 120% at 0% 0%,rgba(46,196,182,.30),transparent 58%),radial-gradient(70% 90% at 100% 100%,rgba(var(--g-rgb),.20),transparent 60%),linear-gradient(180deg,#2a3148,#1c2336)}
+body.a-coach .tile b{color:var(--g)}
+/* 20% — naranja de acción: botón principal, botón +, avisos de racha y destacados */
+html:not([data-theme=light]) button.pr,html:not([data-theme=light]) button.go,html:not([data-theme=light]) a.v,html:not([data-theme=light]) a.vcj,html:not([data-theme=light]) .a-btn:not(.ghost):not(.dk):not(.done),html:not([data-theme=light]) .lgb{background-image:linear-gradient(135deg,#ffa05a 0%,var(--o) 50%,var(--o2) 100%);color:#2a1100;box-shadow:0 10px 28px -8px rgba(var(--o-rgb),.7),inset 0 1px 0 rgba(255,255,255,.4)}
+html:not([data-theme=light]) .ten button.on{background-image:linear-gradient(135deg,var(--g),var(--t));color:#06241a;box-shadow:none}
+html:not([data-theme=light]) .a-sn{background:rgba(var(--o-rgb),.22);border-color:rgba(var(--o-rgb),.75);color:#ffc08f}
+html:not([data-theme=light]) .a-tg.t1{background:rgba(var(--o-rgb),.2);color:#ffc08f;border-color:rgba(var(--o-rgb),.6)}
+html:not([data-theme=light]) .a-wd.f{background:rgba(var(--o-rgb),.22);border-color:rgba(var(--o-rgb),.8)}
+</style>
+<!-- Visadus: tema claro 50/30/20 (prueba) -->
+<style id="nx-claro">
+/* 50% neutro claro · 30% verde de marca · 20% naranja de acción */
+html[data-theme=light]{color-scheme:light;--wine:#0e7a4a;--wine-rgb:14,122,74;--red:#0e7a4a;--ember:#0e7a4a;--champ:#0b7a6e;--bone:#eef3f1;--soft:#ffffff;--graphite:#e6ece9;--white:#14202b;--black:#f3f7f5;--hair:rgba(20,40,50,.12);--hairl:rgba(20,40,50,.10);--line:rgba(20,40,50,.14);--mut:#52626f;--mut2:#66757f;--on:#2a1100;
+--grad:linear-gradient(135deg,#ffa05a 0%,#ff8a3d 50%,#f26a1b 100%);
+--a-card:#ffffff;--a-card2:#fbfdfc;--a-line:rgba(20,40,50,.14);--a-or2:#14975a;--a-or3:#0e7a4a;--a-mut:#52626f;--a-mut2:#66757f;--a-cream:#14202b}
+html[data-theme=light],html[data-theme=light] body{background:#f3f7f5}
+html[data-theme=light] body{background:radial-gradient(90% 42% at 100% -6%,rgba(46,196,182,.20),transparent 64%),radial-gradient(90% 45% at -10% 108%,rgba(61,220,132,.16),transparent 62%),#f3f7f5 fixed;color:#14202b}
+html[data-theme=light] ::placeholder{color:#8f9ca6}
+html[data-theme=light] header{background:rgba(243,247,245,.92);border-bottom:1px solid rgba(20,151,90,.3)}
+html[data-theme=light] h1,html[data-theme=light] .hh,html[data-theme=light] .big{color:#14202b;text-shadow:none}
+/* tarjetas blancas con borde superior verde */
+html[data-theme=light] .card,html[data-theme=light] .mt,html[data-theme=light] .lbc,html[data-theme=light] .rcc,html[data-theme=light] .a-card,html[data-theme=light] body.a-coach .card,html[data-theme=light] .tile{background:#ffffff;border:1px solid rgba(20,40,50,.14);box-shadow:0 14px 30px -22px rgba(20,60,50,.35);color:#14202b}
+html[data-theme=light] .card,html[data-theme=light] body.a-coach .card{border-top:2px solid #14975a}
+html[data-theme=light] .card>b:first-child,html[data-theme=light] .card>.row:first-child>b:first-child{color:#0e7a4a}
+html[data-theme=light] input,html[data-theme=light] select,html[data-theme=light] textarea{background:#f7faf9;color:#14202b;border-color:rgba(20,40,50,.22)}
+html[data-theme=light] option{background:#fff;color:#14202b}
+html[data-theme=light] button{background:#e8efec;color:#14202b;border-color:rgba(20,40,50,.16)}
+html[data-theme=light] .pb{background:#dbe5e1}
+html[data-theme=light] .pb i{background:linear-gradient(90deg,#2ec4b6,#14975a)}
+html[data-theme=light] .ten button{background:#e3ebe8;color:#14202b}
+html[data-theme=light] .ten button.on{background-image:linear-gradient(135deg,#3ddc84,#14975a);color:#04210f;box-shadow:none}
+html[data-theme=light] .a-cap,html[data-theme=light] .a-m,html[data-theme=light] small{color:#5a6b78}
+html[data-theme=light] .a-cap.or,html[data-theme=light] .a-hint,html[data-theme=light] .a-tile .a-v{color:#0e7a4a}
+html[data-theme=light] .a-chip{background:rgba(20,40,50,.05);color:#14202b;border-color:rgba(20,40,50,.18)}
+html[data-theme=light] .a-chip.on{background:rgba(46,196,182,.18);border-color:#0e9384;color:#0b5e54}
+html[data-theme=light] .a-in>div,html[data-theme=light] .a-fin textarea{background:#f2f7f5}
+html[data-theme=light] .a-wd.f{background:rgba(242,106,27,.16);border-color:#f26a1b}
+html[data-theme=light] .a-rpe button{background:rgba(20,40,50,.07)}
+html[data-theme=light] svg circle[stroke*="255,255,255"]{stroke:rgba(20,40,50,.10)}
+/* tarjeta principal de Hoy: verde-turquesa luminoso con texto blanco */
+html[data-theme=light] .a-hero{background:linear-gradient(150deg,#27b57d 0%,#1d9a9a 58%,#2f7fb0 100%);border:1px solid rgba(20,151,90,.5);box-shadow:0 18px 40px -22px rgba(20,151,120,.6);color:#fff}
+html[data-theme=light] .a-hero .a-hv{background:radial-gradient(70% 60% at 88% 6%,rgba(255,236,150,.40),transparent 68%),linear-gradient(180deg,rgba(8,40,40,0) 42%,rgba(8,40,40,.30) 94%)}
+html[data-theme=light] .a-hero h2,html[data-theme=light] .a-hero .a-m{color:#fff}
+html[data-theme=light] .a-hero h2 i.or,html[data-theme=light] .a-hero .a-cap.or{color:#fff4b0}
+html[data-theme=light] .a-hero .a-btn.ghost{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.85);color:#fff}
+/* etiquetas */
+html[data-theme=light] .a-tg.t0,html[data-theme=light] .a-tg.t3{background:rgba(20,151,90,.14);color:#0e7a4a;border:1px solid rgba(20,151,90,.5)}
+html[data-theme=light] .a-tg.t1{background:rgba(242,106,27,.14);color:#b8470c;border:1px solid rgba(242,106,27,.5)}
+html[data-theme=light] .a-tg.t2{background:rgba(46,196,182,.16);color:#0b6d64;border:1px solid rgba(14,147,132,.5)}
+html[data-theme=light] .a-sn{background:rgba(242,106,27,.14);border-color:rgba(242,106,27,.6);color:#b8470c}
+/* 20% naranja: solo acciones */
+html[data-theme=light] button.pr,html[data-theme=light] button.go,html[data-theme=light] a.v,html[data-theme=light] a.vcj,html[data-theme=light] .a-btn:not(.ghost):not(.dk):not(.done),html[data-theme=light] .lgb,html[data-theme=light] button.w{background-image:linear-gradient(135deg,#ffa05a 0%,#ff8a3d 50%,#f26a1b 100%);color:#2a1100;border:0;box-shadow:0 10px 24px -8px rgba(242,106,27,.6),inset 0 1px 0 rgba(255,255,255,.45)}
+html[data-theme=light] .a-btn.ghost{background:rgba(20,151,90,.10);border:1.5px solid #14975a;color:#0e7a4a;box-shadow:none}
+html[data-theme=light] .a-btn.dk{background:#14202b;color:#fff}
+html[data-theme=light] .a-btn.a-cta{box-shadow:0 0 0 9px rgba(243,247,245,.95),0 12px 30px -8px rgba(242,106,27,.6)}
+/* barra inferior */
+html[data-theme=light] #bnav .nvb,html[data-theme=light] #bnav .nvm{background:rgba(255,255,255,.96)!important;border:1px solid rgba(20,40,50,.14)!important;box-shadow:0 14px 34px -16px rgba(20,60,50,.4)}
+html[data-theme=light] #bnav .nvb button{color:#7a8a95}
+html[data-theme=light] #bnav .nvb button.on,html[data-theme=light] #bnav .nvm button.on{color:#0e7a4a!important;background:rgba(20,151,90,.14)!important}
+html[data-theme=light] #bnav .nvx{background:#ff8a3d;color:#2a1100;box-shadow:0 12px 28px -8px rgba(242,106,27,.6)}
+html[data-theme=light] #bnav .nvs{background:rgba(20,40,50,.22)}
+html[data-theme=light] .rstb{background:#fff;color:#14202b;border-color:rgba(20,151,90,.3)}
+html[data-theme=light] body.a-coach{background:radial-gradient(90% 40% at 100% -6%,rgba(46,196,182,.20),transparent 64%),radial-gradient(90% 45% at -10% 108%,rgba(61,220,132,.16),transparent 62%),#f3f7f5 fixed}
+html[data-theme=light] body.a-coach .hero{background:linear-gradient(150deg,#27b57d,#1d9a9a 60%,#2f7fb0);color:#fff}
+html[data-theme=light] body.a-coach .hh,html[data-theme=light] body.a-coach .hero .script{color:#fff;text-shadow:none}
+html[data-theme=light] .dot{background:#e3ebe8;border-color:rgba(20,40,50,.14)}
+html[data-theme=light] .dot.on{background:#0e7a4a;color:#fff}
+html[data-theme=light] .a-wd{background:#e8efec}
+/* Legibilidad: textos con color fijo pensado para fondo oscuro */
+html[data-theme=light] .mt b,html[data-theme=light] .card b,html[data-theme=light] .tile b{color:#14202b}
+html[data-theme=light] .card>b:first-child,html[data-theme=light] .card>.row:first-child>b:first-child,html[data-theme=light] .cat,html[data-theme=light] .gtt,html[data-theme=light] .v21tg{color:#0e7a4a}
+html[data-theme=light] .nfm,html[data-theme=light] .a-wn{color:#52626f!important}
+html[data-theme=light] a:not(.v):not(.vcj):not(.a-btn){color:#0b6a8a}
+html[data-theme=light] #bnav .nvb button{color:#5b6b77}
+html[data-theme=light] .a-tile .a-v,html[data-theme=light] .a-hint{color:#0e7a4a}
+html[data-theme=light] .lgs,html[data-theme=light] .lgkp,html[data-theme=light] .lgln,html[data-theme=light] .lgdoc,html[data-theme=light] .lgdoc *{color:#33424e}
+html[data-theme=light] .lgdoc h1,html[data-theme=light] .lgdoc h2,html[data-theme=light] .lgdoc h3,html[data-theme=light] .lgdoc b{color:#14202b}
+html[data-theme=light] .ser,html[data-theme=light] .a-sb{color:#14202b}
+html[data-theme=light] .a-sb{color:#52626f}
+html[data-theme=light] .a-av{background:linear-gradient(135deg,#d6f2e3,#a9e0c5);color:#0e7a4a;border-color:#14975a}
+html[data-theme=light] .a-pb{background:#dbe5e1}
+html[data-theme=light] button.inf{color:#52626f;border-color:rgba(20,40,50,.3)}
+html[data-theme=light] body.a-coach .tile{background:#ffffff}
+html[data-theme=light] body.a-coach .tile small{color:#52626f!important}
+html[data-theme=light] body.a-coach .hero small{color:#e9fff4!important}
+html[data-theme=light] .ser:not(.a-hero *),html[data-theme=light] h2.ser{color:#14202b}
+html[data-theme=light] .empty,html[data-theme=light] .pzr,html[data-theme=light] .pzh,html[data-theme=light] .ptd,html[data-theme=light] .pzr *,html[data-theme=light] .a-sb,html[data-theme=light] .ser span,html[data-theme=light] .a-rt span{color:#52626f!important}
+html[data-theme=light] .rcc,html[data-theme=light] .rcc .pzl span,html[data-theme=light] .rcc li span{color:#14202b}
+html[data-theme=light] .rcc em{color:#52626f}
+html[data-theme=light] .day,html[data-theme=light] .hab,html[data-theme=light] .tw,html[data-theme=light] .pv,html[data-theme=light] .lbs,html[data-theme=light] .qc,html[data-theme=light] .qdc,html[data-theme=light] .pinb,html[data-theme=light] .tmr,html[data-theme=light] .crw,html[data-theme=light] .npc,html[data-theme=light] .lbth,html[data-theme=light] .hxgm,html[data-theme=light] .ptgl,html[data-theme=light] .v8b,html[data-theme=light] .v21u,html[data-theme=light] .pnc,html[data-theme=light] .pnf,html[data-theme=light] .hli,html[data-theme=light] .ptcv,html[data-theme=light] .ptlg,html[data-theme=light] .ptlk,html[data-theme=light] .ptcode,html[data-theme=light] .ptpv,html[data-theme=light] .ptbl,html[data-theme=light] .cro,html[data-theme=light] .prgi,html[data-theme=light] .salc .sali,html[data-theme=light] .salpv,html[data-theme=light] .nld .nlnv,html[data-theme=light] .nle,html[data-theme=light] .nla,html[data-theme=light] .nlpv,html[data-theme=light] .scv,html[data-theme=light] .card .szo,html[data-theme=light] .vadc .vadsrc,html[data-theme=light] .vadc .vadb,html[data-theme=light] .mntt,html[data-theme=light] .cpr,html[data-theme=light] .rzb,html[data-theme=light] .plsm,html[data-theme=light] .pkve,html[data-theme=light] .nmnota,html[data-theme=light] .nfr,html[data-theme=light] .ptpc,html[data-theme=light] .ptpl,html[data-theme=light] .rrx,html[data-theme=light] .labtip,html[data-theme=light] .vctabs button,html[data-theme=light] .vcmk button{background:#eaf1ee;color:#14202b;border-color:rgba(20,40,50,.16)}
+html[data-theme=light] .day.sel,html[data-theme=light] .hab.ok,html[data-theme=light] .crw.on,html[data-theme=light] .npc.on{background:#d3efe1;color:#0b5a37}
+html[data-theme=light] .day *,html[data-theme=light] .hab *,html[data-theme=light] .tw *,html[data-theme=light] .pv *,html[data-theme=light] .lbs *,html[data-theme=light] .qdc *{color:inherit}
+html[data-theme=light] body.a-coach .tile b{color:#0e7a4a;text-shadow:none}
+</style>
+<!-- Visadus: red de seguridad de contraste en el tema claro -->
+<script>
+(function(){
+  var T=null,BASE=[243,247,245];
+  function P(c){var m=c&&c.match(/rgba?\(([^)]+)\)/);if(!m)return null;var v=m[1].split(/[ ,\/]+/).map(Number);return{r:v[0],g:v[1],b:v[2],a:v.length>3&&!isNaN(v[3])?v[3]:1}}
+  function L(r,g,b){function f(x){x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)}return .2126*f(r)+.7152*f(g)+.0722*f(b)}
+  function bgOf(el){
+    var layers=[];
+    for(var e=el;e&&e.nodeType===1;e=e.parentElement){
+      var cs=getComputedStyle(e),tag=e.tagName;
+      if(tag==="HTML"||tag==="BODY")break;
+      if(cs.backgroundImage&&cs.backgroundImage!=="none")return null;
+      var c=P(cs.backgroundColor);
+      if(c&&c.a>0){layers.push(c);if(c.a>=.99)break}
+    }
+    var b=BASE.slice();
+    for(var i=layers.length-1;i>=0;i--){var l=layers[i];b=[l.r*l.a+b[0]*(1-l.a),l.g*l.a+b[1]*(1-l.a),l.b*l.a+b[2]*(1-l.a)]}
+    return b;
+  }
+  function pick(fg,b){
+    var out;
+    if(L(b[0],b[1],b[2])<.3)return "#f2f4f6";
+    if(fg.g>fg.r+25&&fg.g>fg.b+25)out="#0e7a4a";
+    else if(fg.r>235&&fg.g>235&&fg.b>235)out="#14202b";
+    else out="#52626f";
+    function cr(h){var r=parseInt(h.substr(1,2),16),g=parseInt(h.substr(3,2),16),bb=parseInt(h.substr(5,2),16),a=L(r,g,bb),c=L(b[0],b[1],b[2]);return(Math.max(a,c)+.05)/(Math.min(a,c)+.05)}
+    if(cr(out)<4.5)out="#14202b";
+    return out;
+  }
+  function fix(){
+    T=null;
+    if(document.documentElement.getAttribute("data-theme")!=="light"||!document.body)return;
+    var els=document.body.querySelectorAll("*");
+    for(var i=0;i<els.length;i++){
+      var el=els[i],tag=el.tagName;
+      if(tag==="SCRIPT"||tag==="STYLE"||tag==="svg"||tag==="path"||tag==="IMG"||tag==="VIDEO")continue;
+      var has=false;
+      for(var n=el.firstChild;n;n=n.nextSibling){if(n.nodeType===3&&n.nodeValue.trim()){has=true;break}}
+      if(!has)continue;
+      var cs=getComputedStyle(el);
+      if(cs.display==="none"||cs.visibility==="hidden"||+cs.opacity===0)continue;
+      var svg=el instanceof SVGElement,fgc=P(svg?cs.fill:cs.color);
+      if(!fgc||fgc.a===0)continue;
+      var b=bgOf(el);if(!b)continue;
+      var f=[fgc.r*fgc.a+b[0]*(1-fgc.a),fgc.g*fgc.a+b[1]*(1-fgc.a),fgc.b*fgc.a+b[2]*(1-fgc.a)];
+      var a=L(f[0],f[1],f[2]),c=L(b[0],b[1],b[2]),r=(Math.max(a,c)+.05)/(Math.min(a,c)+.05);
+      var fs=parseFloat(cs.fontSize)||14,need=(fs>=24||(fs>=18.6&&+cs.fontWeight>=700))?3:4.5;
+      if(r<need){var col=pick(fgc,b);if(svg){el.style.setProperty("fill",col,"important")}else{el.style.setProperty("color",col,"important")}}
+    }
+  }
+  function sched(){if(T)return;T=setTimeout(fix,150)}
+  function start(){
+    sched();
+    try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
+  }
+  window.nxContrast=fix;
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
+})();
+</script>
 <!-- Visadus: aviso "Instalar app" -->
 <style>
 #nxin{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:99999;max-width:460px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:#141012;border:1px solid rgba(236,231,222,.14);box-shadow:0 10px 30px rgba(0,0,0,.45);color:#e3e6ea;font:500 14px/1.35 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;transform:translateY(140%);transition:transform .35s ease}
