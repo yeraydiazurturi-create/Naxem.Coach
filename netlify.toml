@@ -23,6 +23,13 @@
   [headers.values]
     Cache-Control = "public, max-age=86400"
 
+# El dominio antiguo redirige al nuevo, conservando la ruta y los parámetros (enlaces viejos y correos ya enviados)
+[[redirects]]
+  from = "https://getnaxem.netlify.app/*"
+  to = "https://visadus.com/:splat"
+  status = 301
+  force = true
+
 # Dos entradas separadas: los entrenadores entran con correo y los atletas con usuario (sin @)
 [[redirects]]
   from = "/entrenadores"
