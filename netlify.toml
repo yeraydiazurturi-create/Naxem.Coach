@@ -238,3 +238,33 @@
   to = "/404.html"
   status = 404
   force = true
+[[redirects]]
+  from = "/migracion-complementos-nuevos.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/migracion-cuenta-libre.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/migracion-precios-27dic.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/migracion-seguridad-pagos.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/migracion-sync-biblioteca.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/migracion-seguridad-fase2.sql"
+  to = "/404.html"
+  status = 404
+  force = true
