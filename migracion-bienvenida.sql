@@ -1,4 +1,4 @@
--- Correos de bienvenida con el diseño nuevo (28 dic 2026)
+-- Correos de bienvenida con el diseño nuevo (29 dic 2026, versión 2: sin prueba de 7 días para entrenadores)
 -- Ejecutar UNA vez en el editor SQL de Supabase. Es idempotente. No cambia nada más.
 -- Qué hace:
 --  1) Entrenador nuevo: correo de bienvenida con plantilla bonita, al instante de crear su cuenta.
@@ -24,14 +24,14 @@ $$ select case when coalesce(p_to,'')~'^[^@\s]+@[^@\s]+\.[^@\s]+$' then jsonb_bu
 create or replace function public.trg_av_co_ins() returns trigger language plpgsql security definer set search_path=public,extensions as $$
 declare it jsonb:='[]'; a record; nm text:=coalesce(nullif(NEW.nombre,''),'entrenador'); lbl text:=trim(coalesce(NEW.nombre,'')||' '||coalesce(NEW.apellidos,''));
 begin
- it:=it||nx_item(NEW.id,'staff','prueba','Bienvenido a Nexum 🚀','Tienes 7 días de prueba gratis. Configura tu cuenta y da de alta a tu primer atleta.','./#cob',1,null,'welcome',null,false);
+ it:=it||nx_item(NEW.id,'staff','prueba','Bienvenido a Nexum 🚀','Tu cuenta es gratis hasta 10 clientes. Configura tu cuenta y da de alta a tu primer atleta.','./#cob',1,null,'welcome',null,false);
  if coalesce(NEW.avisos_mail,true) and coalesce(NEW.email,'')<>'' then
   it:=it||nx_item(NEW.id,'staff','prueba','','','./',1,null,'welcome-mail',
    nx_mail_t('bienvenida_entrenador',NEW.email,jsonb_build_object('name',nm)),false,false);
  end if;
  for a in select a2.user_id,coalesce(a2.nombre,'') nom,(select u.email from auth.users u where u.id=a2.user_id) em from admins a2 loop
   it:=it||nx_item(a.user_id,'staff','admin','🚀 Nuevo entrenador en Nexum',lbl||case when coalesce(NEW.localidad,'')<>'' then ' · '||NEW.localidad else '' end||case when coalesce(NEW.email,'')<>'' then ' · '||NEW.email else '' end,'./#adm',2,null,'adm-newco-'||NEW.id,
-    nx_mail(a.em,coalesce(nullif(a.nom,''),'Yeray'),'Nuevo entrenador en Nexum',lbl||' se ha registrado y está en su prueba de 7 días.'||case when coalesce(NEW.email,'')<>'' then E'\nCorreo: '||NEW.email else '' end,'Abrir el panel'));
+    nx_mail(a.em,coalesce(nullif(a.nom,''),'Yeray'),'Nuevo entrenador en Nexum',lbl||' se ha registrado como entrenador (gratis hasta 10 clientes).'||case when coalesce(NEW.email,'')<>'' then E'\nCorreo: '||NEW.email else '' end,'Abrir el panel'));
  end loop;
  perform notify(it);
  return NEW;
