@@ -10946,8 +10946,7 @@ html[data-theme=light] .a-wd{background:#e8efec}
 /* Legibilidad: textos con color fijo pensado para fondo oscuro */
 html[data-theme=light] .mt b,html[data-theme=light] .card b,html[data-theme=light] .tile b{color:#14202b}
 html[data-theme=light] .card>b:first-child,html[data-theme=light] .card>.row:first-child>b:first-child,html[data-theme=light] .cat,html[data-theme=light] .gtt,html[data-theme=light] .v21tg{color:#0e7a4a}
-html[data-theme=light] [style*="color:#a0a6b0"],html[data-theme=light] [style*="color:#aaa"],html[data-theme=light] [style*="color:#c8ccd2"],html[data-theme=light] [style*="color:#b9bfc9"],html[data-theme=light] [style*="color:#a3a9b3"],html[data-theme=light] .nfm,html[data-theme=light] .a-wn{color:#52626f!important}
-html[data-theme=light] [style*="color:#fff"]:not(.a-hero *):not(button.pr):not(button.go):not(.a-btn):not(.dot){color:#14202b!important}
+html[data-theme=light] .nfm,html[data-theme=light] .a-wn{color:#52626f!important}
 html[data-theme=light] a:not(.v):not(.vcj):not(.a-btn){color:#0b6a8a}
 html[data-theme=light] #bnav .nvb button{color:#5b6b77}
 html[data-theme=light] .a-tile .a-v,html[data-theme=light] .a-hint{color:#0e7a4a}
@@ -10991,6 +10990,7 @@ html[data-theme=light] body.a-coach .tile b{color:#0e7a4a;text-shadow:none}
   }
   function pick(fg,b){
     var out;
+    if(L(b[0],b[1],b[2])<.3)return "#f2f4f6";
     if(fg.g>fg.r+25&&fg.g>fg.b+25)out="#0e7a4a";
     else if(fg.r>235&&fg.g>235&&fg.b>235)out="#14202b";
     else out="#52626f";
