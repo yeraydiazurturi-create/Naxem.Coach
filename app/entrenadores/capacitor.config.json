@@ -1,0 +1,11 @@
+{
+  "appId": "app.visadus.coach",
+  "appName": "Visadus Coach",
+  "webDir": "www",
+  "backgroundColor": "#F4F6F4",
+  "server": { "androidScheme": "https" },
+  "plugins": {
+    "SplashScreen": { "launchAutoHide": true, "backgroundColor": "#F4F6F4" },
+    "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
+  }
+}

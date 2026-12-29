@@ -1,0 +1,15 @@
+{
+  "name": "visadus-apps",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Envoltorio nativo (Capacitor) de Visadus Athletes y Visadus Coach para App Store y Google Play",
+  "scripts": {
+    "web:atletas": "node scripts/copiar-web.js atletas",
+    "web:entrenadores": "node scripts/copiar-web.js entrenadores",
+    "init:atletas": "node scripts/preparar.js atletas",
+    "init:entrenadores": "node scripts/preparar.js entrenadores"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3"
+  }
+}
